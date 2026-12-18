@@ -22,9 +22,12 @@ import java.util.Objects;
 
 /** Verifies a complete credential pair before atomically replacing the active site session. */
 public final class LoginService {
+    public static final int STATE_AUTHENTICATED = 1;
+    public static final int STATE_EMAIL_UNCONFIRMED = 2;
+
     /** Distinguishes field validation, rejected credentials, server failures, and stale sessions. */
     public enum Failure {
-        INVALID_LOGIN, INVALID_PASSWORD, REJECTED, MALFORMED_RESPONSE, NETWORK_ERROR,
+        INVALID_LOGIN, INVALID_PASSWORD, REJECTED, EMAIL_UNCONFIRMED, MALFORMED_RESPONSE, NETWORK_ERROR,
         SESSION_CHANGED
     }
 
@@ -185,7 +188,11 @@ public final class LoginService {
                     fail(Failure.REJECTED);
                     return;
                 }
-                if (state != 1) throw new JSONException("Unexpected account state");
+                if (state == STATE_EMAIL_UNCONFIRMED) {
+                    fail(Failure.EMAIL_UNCONFIRMED);
+                    return;
+                }
+                if (state != STATE_AUTHENTICATED) throw new JSONException("Unexpected account state");
                 profile = new Profile(response, login);
             } catch (JSONException exception) {
                 fail(Failure.MALFORMED_RESPONSE);
@@ -198,7 +205,7 @@ public final class LoginService {
             preferences.edit()
                     .putString("dvc_login", profile.login)
                     .putString("dvc_password", password)
-                    .putInt("auth_state", 1)
+                    .putInt("auth_state", STATE_AUTHENTICATED)
                     .putInt("user_id", profile.userId)
                     .putInt("user_group", profile.userGroup)
                     .putInt("pm_unread", profile.pmUnread)

@@ -263,6 +263,8 @@
     <string name="site_login_required_login">Введите логин</string>
     <string name="site_login_required_password">Введите пароль</string>
     <string name="site_login_rejected">Неверный логин или пароль. Проверьте данные и повторите вход.</string>
+    <string name="site_login_email_unconfirmed">Подтвердите адрес почты по ссылке из письма. Без подтверждения аккаунт будет удалён через 3 дня после регистрации. Если письмо не пришло, войдите на dimonvideo.ru и запросите его повторно.</string>
+    <string name="site_login_retry">Повторить вход</string>
     <string name="site_login_network_error">Не удалось проверить данные. Проверьте интернет и повторите вход.</string>
     <string name="site_login_in_progress">Выполняется вход…</string>
     <string name="site_login_session_changed">Во время входа аккаунт изменился. Проверьте данные и повторите вход.</string>

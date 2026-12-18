@@ -204,7 +204,8 @@ public final class SiteLoginDialogFragment extends DialogFragment {
             passwordLayout.setError(getString(R.string.password_invalid));
             passwordInput.requestFocus();
         } else {
-            int message = failure == LoginService.Failure.REJECTED ? R.string.site_login_rejected
+            int message = failure == LoginService.Failure.EMAIL_UNCONFIRMED ? R.string.site_login_email_unconfirmed
+                    : failure == LoginService.Failure.REJECTED ? R.string.site_login_rejected
                     : failure == LoginService.Failure.SESSION_CHANGED ? R.string.site_login_session_changed
                     : R.string.site_login_network_error;
             errorText.setText(message);

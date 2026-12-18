@@ -82,6 +82,26 @@ public class SiteLoginDialogFragmentTest {
         ShadowLooper.shadowMainLooper().idle();
     }
 
+    /** Причина отказа видна в окне входа, повторная попытка не требует вводить пароль заново. */
+    @Test
+    @Config(qualifiers = "ru")
+    public void unconfirmedEmailShowsInstructionsAndAllowsRetry() {
+        enter("new-user", "candidate-password");
+        positive().performClick();
+        verifier.callback(0).onError(LoginService.Failure.EMAIL_UNCONFIRMED);
+        TextView notice = dialog().findViewById(R.id.site_login_error);
+        assertEquals(View.VISIBLE, notice.getVisibility());
+        assertEquals(dialog().getContext().getString(R.string.site_login_email_unconfirmed),
+                notice.getText().toString());
+        assertTrue(notice.getText().toString().contains("3 дня после регистрации"));
+        assertEquals(0, successResults);
+        assertTrue(positive().isEnabled());
+        positive().performClick();
+        assertEquals(View.GONE, notice.getVisibility());
+        assertEquals(2, verifier.callbacks.size());
+        assertEquals("candidate-password", verifier.password);
+    }
+
     /** Rejected credentials must retain the candidate, preserve the existing session and allow a retry. */
     @Test
     public void rejectionStaysOpenAndRetainsCandidateWithoutChangingVerifiedAccount() {
