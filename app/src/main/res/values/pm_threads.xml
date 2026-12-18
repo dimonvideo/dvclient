@@ -1,0 +1,33 @@
+<resources>
+    <string name="pm_threads">Conversations</string>
+    <string name="pm_threads_summary">Group messages by person, topic or file. Turn off to use the classic list.</string>
+    <string name="pm_all_threads">All</string>
+    <string name="pm_service_threads">Notifications</string>
+    <string name="pm_user_threads">People</string>
+    <string name="pm_forum_reply">Reply on the forum</string>
+    <string name="pm_comment_reply">Post a comment</string>
+    <string name="pm_reply_author">Reply to %1$s</string>
+    <string name="pm_reply_privately">Reply privately</string>
+    <string name="pm_public_confirm">Your reply and any attached image will be public. The original message will stay in its folder.</string>
+    <string name="pm_published">Reply published</string>
+    <string name="pm_publish_failed">Publication could not be confirmed. Check the discussion before trying again.</string>
+    <string name="pm_remove_thread">Delete this conversation from all your folders? The other person keeps their copy.</string>
+    <string name="pm_remove_message">Delete this message for you only?</string>
+    <string name="pm_remove_failed">Could not confirm deletion. Refresh the conversation.</string>
+    <string name="pm_you">You</string>
+    <string name="pm_guest">Guest</string>
+    <string name="pm_no_date">No date</string>
+    <string name="pm_unread_count">Unread messages: %1$d</string>
+    <string name="pm_service_forum">Forum</string>
+    <string name="pm_service_files">Files</string>
+    <string name="pm_service_reputation">Reputation</string>
+    <string name="pm_service_receipts">Read receipts</string>
+    <string name="pm_service_thanks">Thanks</string>
+    <string name="pm_service_comments">Comments and chat</string>
+    <string name="pm_service_guest">Guest messages</string>
+    <string name="pm_service_other">Other notifications</string>
+    <string name="pm_back_threads">Back to conversations</string>
+    <string name="pm_load_threads_failed">Could not load conversations. You can switch to the classic list in Settings.</string>
+    <color name="pm_bubble_in">#EFF2F6</color>
+    <color name="pm_bubble_out">#D9EAFF</color>
+</resources>

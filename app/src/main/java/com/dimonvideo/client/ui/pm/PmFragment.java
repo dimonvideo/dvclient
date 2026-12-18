@@ -121,6 +121,7 @@ public class PmFragment extends Fragment {
 
     /** Resolves the API folder, including the outgoing messages tab. */
     private int resolveFolder() {
+        if (getArguments() != null && getArguments().containsKey("folder")) return getArguments().getInt("folder");
         String title = getArguments() == null ? null : getArguments().getString("tab");
         if (getString(R.string.tab_trash).equals(title)) return 5;
         if (getString(R.string.tab_outbox).equals(title)) return 1;
@@ -172,7 +173,7 @@ public class PmFragment extends Fragment {
         if (page == 0) return;
         final int token = generation;
         AppController controller = AppController.getInstance();
-        String url = Config.PM_URL + page + "&pm=" + folder
+        String url = Config.PM_URL + page + "&pm=" + folder + "&targets=1"
                 + "&login_name=" + encode(controller.userName(""))
                 + "&login_password=" + encode(controller.userPassword());
         binding.ProgressBarBottom.setVisibility(messages.isEmpty() ? View.GONE : View.VISIBLE);
@@ -205,6 +206,7 @@ public class PmFragment extends Fragment {
                 message.setRecipientName(recipient);
                 message.setOutgoing(outgoing);
                 message.setSourceFolder(folder);
+                if (!outgoing && folder != 5) message.setPublicTarget(json.optString("target"));
                 message.setLast_poster_name(outgoing ? recipient : sender);
                 message.setIs_new(outgoing ? 0 : json.optInt(Config.TAG_HITS));
                 message.setFullHtml(json.getString(Config.TAG_TEXT));

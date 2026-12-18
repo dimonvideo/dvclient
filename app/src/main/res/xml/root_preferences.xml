@@ -17,6 +17,11 @@
 
     <PreferenceCategory app:title="@string/tab_pm">
 
+        <SwitchPreferenceCompat
+            app:key="dvc_pm_threads"
+            app:defaultValue="true"
+            app:title="@string/pm_threads"
+            app:summary="@string/pm_threads_summary" />
         <ListPreference
             app:defaultValue="off"
             app:entries="@array/pm_entries"

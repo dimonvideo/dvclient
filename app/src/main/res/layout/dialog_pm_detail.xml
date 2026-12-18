@@ -175,6 +175,12 @@
                     app:backgroundTint="?attr/colorPrimary" />
             </LinearLayout>
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/pm_publish"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/pm_reply_send_delete"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"

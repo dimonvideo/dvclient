@@ -7,4 +7,6 @@
     <color name="form_on_primary">#00315B</color>
     <color name="form_outline">#91969F</color>
     <color name="form_error">#FFB4AB</color>
+    <color name="pm_bubble_in">#30343D</color>
+    <color name="pm_bubble_out">#203E61</color>
 </resources>

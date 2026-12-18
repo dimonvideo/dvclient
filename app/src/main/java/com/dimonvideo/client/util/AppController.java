@@ -406,6 +406,10 @@ public class AppController extends Application {
         return getSharedPreferences().getBoolean("dvc_pm_outbox", true);
     }
 
+    public boolean isPmThreads() {
+        return getSharedPreferences().getBoolean("dvc_pm_threads", true);
+    }
+
     public boolean isPmArchive() {
         return getSharedPreferences().getBoolean("dvc_pm_arc", false);
     }
@@ -415,6 +419,16 @@ public class AppController extends Application {
     }
     public boolean isOpros() {
         return getSharedPreferences().getBoolean("dvc_add_vote", true);
+    }
+
+    /** Базовый размер текста для классического списка и бесед в sp. */
+    public float pmFontSize() {
+        String size = isFontSize();
+        if ("smallest".equals(size)) return 12;
+        if ("small".equals(size)) return 13;
+        if ("large".equals(size)) return 16;
+        if ("largest".equals(size)) return 20;
+        return 14;
     }
 
     /**

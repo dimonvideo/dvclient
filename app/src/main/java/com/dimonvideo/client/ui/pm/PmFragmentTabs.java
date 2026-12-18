@@ -88,7 +88,9 @@ public class PmFragmentTabs extends Fragment {
             Log.e("MainFragment", "Failed to find NavController", e);
         }
 
-        tabTiles.add(getString(R.string.tab_inbox));
+        tabTiles.clear();
+        tabIcons.clear();
+        tabTiles.add(getString(AppController.getInstance().isPmThreads() ? R.string.pm_threads : R.string.tab_inbox));
         tabIcons.add(R.drawable.outline_inbox_24);
         tabTiles.add(getString(R.string.tab_members));
         tabIcons.add(R.drawable.outline_people_24);
@@ -113,31 +115,6 @@ public class PmFragmentTabs extends Fragment {
 
         adapt.clearList();
         Bundle bundle = new Bundle();
-        bundle.putString("tab",getString(R.string.tab_inbox));
-        PmFragment fragment_inbox = new PmFragment();
-        fragment_inbox.setArguments(bundle);
-
-        bundle = new Bundle();
-        bundle.putString("tab",getString(R.string.tab_trash));
-        PmFragment fragment_trash = new PmFragment();
-        fragment_trash.setArguments(bundle);
-
-        bundle = new Bundle();
-        bundle.putString("tab",getString(R.string.tab_outbox));
-        PmFragment fragment_outbox = new PmFragment();
-        fragment_outbox.setArguments(bundle);
-
-        bundle = new Bundle();
-        bundle.putString("tab",getString(R.string.pm_send));
-        PmFragment fragment_send = new PmFragment();
-        fragment_send.setArguments(bundle);
-
-        bundle = new Bundle();
-        bundle.putString("tab",getString(R.string.tab_arhiv));
-        PmFragment fragment_arc = new PmFragment();
-        fragment_arc.setArguments(bundle);
-
-        bundle = new Bundle();
         bundle.putString("tab",getString(R.string.tab_members));
         PmFragmentMembers fragment_members = new PmFragmentMembers();
         fragment_members.setArguments(bundle);
@@ -152,14 +129,14 @@ public class PmFragmentTabs extends Fragment {
         PmFragmentMembers fragment_ignore = new PmFragmentMembers();
         fragment_ignore.setArguments(bundle);
 
-        adapt.addFragment(fragment_inbox);
+        adapt.addFragment(PmMailboxFragment.create(0));
         adapt.addFragment(fragment_members);
         adapt.addFragment(fragment_friends);
         adapt.addFragment(fragment_ignore);
-        adapt.addFragment(fragment_trash);
-        if (!is_outbox) adapt.addFragment(fragment_outbox);
-        if (!is_outbox) adapt.addFragment(fragment_send);
-        if (!is_arc) adapt.addFragment(fragment_arc);
+        adapt.addFragment(PmMailboxFragment.create(5));
+        if (!is_outbox) adapt.addFragment(PmMailboxFragment.create(1));
+        if (!is_outbox) adapt.addFragment(PmMailboxFragment.create(3));
+        if (!is_arc) adapt.addFragment(PmMailboxFragment.create(2));
 
         viewPager.setAdapter(adapt);
         viewPager.setCurrentItem(0,false);
@@ -200,6 +177,7 @@ public class PmFragmentTabs extends Fragment {
         TabLayoutMediator tabLayoutMediator = new TabLayoutMediator(tabs, viewPager, (tab, position) -> {
 
 
+            tab.setContentDescription(tabTiles.get(position));
             if (dvc_tab_icons) {
                 tab.setIcon(tabIcons.get(position));
             } else {
@@ -239,6 +217,18 @@ public class PmFragmentTabs extends Fragment {
             }
         };
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), callback);
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        String inbox = getString(AppController.getInstance().isPmThreads() ? R.string.pm_threads : R.string.tab_inbox);
+        tabTiles.set(0, inbox);
+        TabLayout.Tab tab = binding.tabLayout.getTabAt(0);
+        if (tab != null) {
+            tab.setContentDescription(inbox);
+            if (tab.getIcon() == null) tab.setText(inbox);
+            if (tab.isSelected()) MainActivity.binding.appBarMain.toolbar.setSubtitle(inbox);
+        }
     }
 
     @Override

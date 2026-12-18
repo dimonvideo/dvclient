@@ -54,6 +54,10 @@ public class PmComposerFragment extends DialogFragment {
     /** Allows FragmentManager to reconstruct the sheet after configuration change or process death. */
     public PmComposerFragment() { }
 
+    public static void openThread(Context context, FeedPm feed, boolean member) {
+        open(context, feed, member, new PmMessageDialog.Draft());
+    }
+
     /** Opens one lifecycle-owned sheet while retaining full message, recipient and unsent content. */
     static boolean open(Context context, FeedPm feed, boolean member, PmMessageDialog.Draft draft) {
         return open(context, feed, member, draft, null);
@@ -285,6 +289,7 @@ public class PmComposerFragment extends DialogFragment {
         state.putString("body", feed.getFullHtml());
         state.putString("preview", feed.getPreviewHtml());
         state.putString("sender", feed.getSenderName());
+        state.putString("public_target", feed.getPublicTarget());
         state.putString("recipient", feed.getRecipientName());
         state.putInt("recipient_id", feed.getRecipientId());
         state.putBoolean("outgoing", feed.isOutgoing());
@@ -306,6 +311,7 @@ public class PmComposerFragment extends DialogFragment {
         feed.setFullHtml(source.getString("body"));
         feed.setPreviewHtml(source.getString("preview"));
         feed.setSenderName(source.getString("sender"));
+        feed.setPublicTarget(source.getString("public_target"));
         feed.setRecipientName(source.getString("recipient"));
         feed.setRecipientId(source.getInt("recipient_id"));
         feed.setOutgoing(source.getBoolean("outgoing"));
