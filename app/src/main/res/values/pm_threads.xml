@@ -1,6 +1,8 @@
 <resources>
     <string name="pm_threads">Conversations</string>
     <string name="pm_threads_summary">Group messages by person, topic or file. Turn off to use the classic list.</string>
+    <string name="pm_thread_tabs">Conversation tabs</string>
+    <string name="pm_thread_tabs_summary">Show the All, Notifications and People tabs.</string>
     <string name="pm_all_threads">All</string>
     <string name="pm_service_threads">Notifications</string>
     <string name="pm_user_threads">People</string>

@@ -410,6 +410,10 @@ public class AppController extends Application {
         return getSharedPreferences().getBoolean("dvc_pm_threads", true);
     }
 
+    public boolean isPmThreadTabs() {
+        return getSharedPreferences().getBoolean("dvc_pm_thread_tabs", true);
+    }
+
     public boolean isPmArchive() {
         return getSharedPreferences().getBoolean("dvc_pm_arc", false);
     }

@@ -73,7 +73,6 @@ public class PmThreadsFragment extends Fragment {
             }
         });
         binding.refresh.setOnRefreshListener(this::refresh);
-        binding.filters.setVisibility(history ? View.GONE : View.VISIBLE);
         if (history) {
             binding.header.setVisibility(View.VISIBLE);
             binding.latest.setOnClickListener(v -> refresh());
@@ -108,7 +107,16 @@ public class PmThreadsFragment extends Fragment {
 
     @Override public void onResume() {
         super.onResume();
-        if (AppController.getInstance().isPmThreads()) refresh();
+        AppController app = AppController.getInstance();
+        if (!app.isPmThreads()) return;
+        boolean showTabs = !history && app.isPmThreadTabs();
+        binding.filters.setVisibility(showTabs ? View.VISIBLE : View.GONE);
+        if (!history && !showTabs && filter != 0) {
+            // Выбор «Все» очистит прежнюю выборку и вызовет refresh() через слушатель.
+            binding.filters.selectTab(binding.filters.getTabAt(0));
+            return;
+        }
+        refresh();
     }
 
     private void clearRows() {

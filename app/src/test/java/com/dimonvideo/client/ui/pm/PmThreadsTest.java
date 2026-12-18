@@ -14,6 +14,7 @@ import com.dimonvideo.client.R;
 import com.dimonvideo.client.model.FeedPm;
 import com.dimonvideo.client.util.AppController;
 import com.dimonvideo.client.util.pm.PmHttpTransport;
+import com.google.android.material.tabs.TabLayout;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -92,6 +93,49 @@ public class PmThreadsTest {
         app.getSharedPreferences().edit().putBoolean("dvc_pm_threads", true).commit();
         activity.resume();
         assertTrue(mailbox.getChildFragmentManager().findFragmentById(R.id.pm_mailbox) instanceof PmThreadsFragment);
+    }
+
+    @Test public void hidingTabsResetsActiveFilterAndReenablingShowsAll() throws Exception {
+        PmMailboxFragment mailbox = PmMailboxFragment.create(0);
+        activity.get().getSupportFragmentManager().beginTransaction().add(android.R.id.content, mailbox).commitNow();
+        TabLayout tabs = mailbox.requireView().findViewById(R.id.filters);
+        assertEquals(View.VISIBLE, tabs.getVisibility());
+        tabs.selectTab(tabs.getTabAt(2));
+        assertTrue(new String(last.getBody(), StandardCharsets.UTF_8).contains("tab=users"));
+        Request<?> users = last;
+
+        activity.pause();
+        app.getSharedPreferences().edit().putBoolean("dvc_pm_thread_tabs", false).commit();
+        activity.resume();
+        assertEquals(View.GONE, tabs.getVisibility());
+        assertTrue(users.isCanceled());
+        assertTrue(new String(last.getBody(), StandardCharsets.UTF_8).contains("tab=all"));
+
+        activity.pause();
+        app.getSharedPreferences().edit().putBoolean("dvc_pm_thread_tabs", true).commit();
+        activity.resume();
+        assertEquals(View.VISIBLE, tabs.getVisibility());
+        assertEquals(0, tabs.getSelectedTabPosition());
+        tabs.selectTab(tabs.getTabAt(1));
+        assertTrue(new String(last.getBody(), StandardCharsets.UTF_8).contains("tab=service"));
+    }
+
+    @Test public void disablingTabsInHistoryResetsRestoredListFilter() throws Exception {
+        PmMailboxFragment mailbox = PmMailboxFragment.create(5);
+        activity.get().getSupportFragmentManager().beginTransaction().add(android.R.id.content, mailbox).commitNow();
+        TabLayout tabs = mailbox.requireView().findViewById(R.id.filters);
+        tabs.selectTab(tabs.getTabAt(1));
+        mailbox.openHistory("forum-25", "Тема");
+        mailbox.getChildFragmentManager().executePendingTransactions();
+        assertEquals(View.GONE, mailbox.requireView().findViewById(R.id.filters).getVisibility());
+        activity.pause();
+        app.getSharedPreferences().edit().putBoolean("dvc_pm_thread_tabs", false).commit();
+        activity.resume();
+        assertTrue(last.getUrl().endsWith("?op=25"));
+        mailbox.closeHistory();
+        mailbox.getChildFragmentManager().executePendingTransactions();
+        assertEquals(View.GONE, mailbox.requireView().findViewById(R.id.filters).getVisibility());
+        assertTrue(new String(last.getBody(), StandardCharsets.UTF_8).contains("tab=all"));
     }
 
     @Test public void historyUsesSameFolderAndBackReturnsToCards() throws Exception {

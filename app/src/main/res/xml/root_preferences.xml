@@ -22,6 +22,12 @@
             app:defaultValue="true"
             app:title="@string/pm_threads"
             app:summary="@string/pm_threads_summary" />
+        <SwitchPreferenceCompat
+            app:key="dvc_pm_thread_tabs"
+            app:dependency="dvc_pm_threads"
+            app:defaultValue="true"
+            app:title="@string/pm_thread_tabs"
+            app:summary="@string/pm_thread_tabs_summary" />
         <ListPreference
             app:defaultValue="off"
             app:entries="@array/pm_entries"
