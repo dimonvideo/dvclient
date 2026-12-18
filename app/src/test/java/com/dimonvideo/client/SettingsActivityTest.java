@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
+import androidx.preference.SwitchPreferenceCompat;
 
 import com.dimonvideo.client.ui.settings.SiteLoginDialogFragment;
 import com.dimonvideo.client.util.AppController;
@@ -58,10 +59,28 @@ public class SettingsActivityTest {
         assertNull(fragment.findPreference("dvc_password"));
         assertTrue(preference("dvc_site_login").isEnabled());
         assertFalse(preference("dvc_pm").isEnabled());
+        assertFalse(preference("dvc_pm_thread_tabs").isEnabled());
         assertFalse(preference("sett_cloud_backup").isEnabled());
         assertFalse(preference("dvc_new_files").isEnabled());
         assertFalse(preference("dvc_add_file").isEnabled());
         assertTrue(preference("dvc_register").isVisible());
+    }
+
+    @Test public void conversationTabsDependOnThreadsAndKeepTheirOwnSetting() {
+        saveAccount("Alice", 12);
+        openSettings();
+        SwitchPreferenceCompat threads = (SwitchPreferenceCompat) preference("dvc_pm_threads");
+        SwitchPreferenceCompat tabs = (SwitchPreferenceCompat) preference("dvc_pm_thread_tabs");
+        assertTrue(tabs.isEnabled());
+        assertTrue(tabs.isChecked());
+        tabs.setChecked(false);
+        assertFalse(AppController.getInstance().isPmThreadTabs());
+        assertTrue(threads.isChecked());
+        threads.setChecked(false);
+        assertFalse(tabs.isEnabled());
+        threads.setChecked(true);
+        assertTrue(tabs.isEnabled());
+        assertFalse(tabs.isChecked());
     }
 
     /** Existing verified credentials remain usable and the password is never shown in the summary. */

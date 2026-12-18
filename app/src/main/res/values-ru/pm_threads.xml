@@ -1,6 +1,8 @@
 <resources>
     <string name="pm_threads">Беседы</string>
     <string name="pm_threads_summary">Группировать сообщения по собеседникам, темам и файлам. Выключите для возврата к обычному списку.</string>
+    <string name="pm_thread_tabs">Вкладки в беседах</string>
+    <string name="pm_thread_tabs_summary">Показывать вкладки «Все», «Служебные» и «Пользователи».</string>
     <string name="pm_all_threads">Все</string>
     <string name="pm_service_threads">Служебные</string>
     <string name="pm_user_threads">Пользователи</string>
