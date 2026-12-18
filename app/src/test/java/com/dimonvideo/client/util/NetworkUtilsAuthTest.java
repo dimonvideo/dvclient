@@ -221,6 +221,16 @@ public class NetworkUtilsAuthTest {
         }
     }
 
+    /** Старые способы проверки не должны сохранять код неподтверждённой почты как успешный вход. */
+    @Test
+    public void pendingEmailNeverGrantsAccessOnRefreshOrLegacyLogin() {
+        deliver(passwordRequest(), "{\"state\":2}");
+        assertEquals(0, preferences.getInt("auth_state", -1));
+        saveAccount("Alice", "alice-password", 12);
+        deliver(loginRequest(), "{\"state\":2}");
+        assertEquals(0, preferences.getInt("auth_state", -1));
+    }
+
     /** Completed ownership is released before metadata writes and cannot be claimed by a second callback. */
     @Test
     public void completedPasswordRefreshIgnoresDuplicateTerminalCallbacks() throws JSONException {

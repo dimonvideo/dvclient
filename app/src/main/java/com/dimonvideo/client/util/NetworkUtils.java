@@ -43,6 +43,7 @@ import com.dimonvideo.client.MainActivity;
 import com.dimonvideo.client.R;
 import com.dimonvideo.client.model.Feed;
 import com.dimonvideo.client.ui.main.MainFragmentOpros;
+import com.dimonvideo.client.util.auth.LoginService;
 import com.dimonvideo.client.util.pm.PmDeletionQueue;
 import com.dimonvideo.client.util.pm.PmHttpTransport;
 import com.google.android.material.snackbar.Snackbar;
@@ -141,6 +142,24 @@ public class NetworkUtils {
         }
     }
 
+    /** Только успешный вход открывает функции аккаунта при повторной проверке сохранённых данных. */
+    private static boolean applyAuthState(AppController controller, View view, int state) {
+        if (state == LoginService.STATE_AUTHENTICATED) {
+            controller.putAuthState(state);
+            return true;
+        }
+        controller.putAuthState(0);
+        if (state == LoginService.STATE_EMAIL_UNCONFIRMED) {
+            Snackbar.make(view, R.string.site_login_email_unconfirmed, Snackbar.LENGTH_INDEFINITE)
+                    .setTextMaxLines(12)
+                    .setAction(android.R.string.ok, ignored -> { })
+                    .show();
+        } else {
+            Snackbar.make(view, R.string.unsuccess_auth, Snackbar.LENGTH_LONG).show();
+        }
+        return false;
+    }
+
     /** Refreshes metadata only while the originating credentials and session still own the response. */
     public static void checkPassword(Context context, String password, String razdel) {
         AppController appController = AppController.getInstance();
@@ -166,9 +185,7 @@ public class NetworkUtils {
                     try {
                         JSONObject jsonObject = new JSONObject(response);
                         int state = jsonObject.getInt(Config.TAG_STATE);
-                        appController.putAuthState(state);
-
-                        if (state > 0) {
+                        if (applyAuthState(appController, view, state)) {
                             appController.putImage(jsonObject.getString(Config.TAG_IMAGE_URL));
                             appController.putRang(jsonObject.getString(Config.TAG_HEADERS));
                             appController.putLastDate(jsonObject.getString(Config.TAG_TIME));
@@ -189,8 +206,6 @@ public class NetworkUtils {
                             if (!token.equals(appController.isToken())) {
                                 GetToken.getToken(context);
                             }
-                        } else {
-                            Snackbar.make(view, context.getString(R.string.unsuccess_auth), Snackbar.LENGTH_LONG).show();
                         }
                     } catch (JSONException e) {
                         Log.e(Config.TAG, "JSON parsing error: " + e.getMessage());
@@ -244,15 +259,11 @@ public class NetworkUtils {
                     try {
                         JSONObject jsonObject = new JSONObject(response);
                         int state = jsonObject.getInt(Config.TAG_STATE);
-                        appController.putAuthState(state);
-
-                        if (state > 0) {
+                        if (applyAuthState(appController, view, state)) {
                             Snackbar.make(view, context.getString(R.string.success_auth), Snackbar.LENGTH_LONG).show();
                             context.sendBroadcast(new Intent(Config.INTENT_AUTH)
                                     .setPackage(context.getPackageName()));
                             GetToken.getToken(context);
-                        } else {
-                            Snackbar.make(view, context.getString(R.string.unsuccess_auth), Snackbar.LENGTH_LONG).show();
                         }
                     } catch (JSONException e) {
                         Log.e(Config.TAG, "JSON parsing error: " + e.getMessage());

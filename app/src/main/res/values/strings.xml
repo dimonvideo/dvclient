@@ -272,6 +272,8 @@
     <string name="site_login_required_login">Enter your login</string>
     <string name="site_login_required_password">Enter your password</string>
     <string name="site_login_rejected">Incorrect login or password. Check your details and try again.</string>
+    <string name="site_login_email_unconfirmed">Confirm your email using the link in the message we sent you. Unverified accounts are deleted 3 days after registration. If you did not receive the email, sign in at dimonvideo.ru to request another one.</string>
+    <string name="site_login_retry">Try signing in again</string>
     <string name="site_login_network_error">Could not verify your details. Check your connection and try again.</string>
     <string name="site_login_in_progress">Signing in…</string>
     <string name="site_login_session_changed">The account changed during sign-in. Check your details and try again.</string>

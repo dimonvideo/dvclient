@@ -124,11 +124,22 @@ public class LoginServiceTest {
         assertNull(result.profile);
     }
 
+    /** Неподтверждённая почта не должна заменять сохранённую учётную запись. */
+    @Test
+    public void unconfirmedEmailPreservesExistingSession() {
+        Map<String, ?> before = preferences.getAll();
+        service.verify("new-user", "new-password", result);
+        sender.respond("{\"state\":2}");
+        assertEquals(LoginService.Failure.EMAIL_UNCONFIRMED, result.failure);
+        assertEquals(before, preferences.getAll());
+        assertNull(result.profile);
+    }
+
     /** A nominal success cannot authorize a login without a complete, strictly positive identity. */
     @Test
     public void malformedAndFractionalIdentitiesNeverReplaceSavedCredentials() {
         Map<String, ?> before = preferences.getAll();
-        for (String body : new String[]{"[]", "not json", "{}", "{\"state\":2,\"user_id\":12}",
+        for (String body : new String[]{"[]", "not json", "{}", "{\"state\":3,\"user_id\":12}",
                 "{\"state\":1}", "{\"state\":1,\"user_id\":0}",
                 "{\"state\":1,\"user_id\":-4}", "{\"state\":1,\"user_id\":1.5}",
                 "{\"state\":1,\"user_id\":2147483648}"}) {

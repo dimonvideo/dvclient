@@ -21,6 +21,7 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -343,6 +344,7 @@ public class SettingsActivity extends AppCompatActivity {
             private final EditText name, email, password;
             private final Button submit;
             private final CheckBox rules;
+            private final TextView emailNotice;
             private final TextInputLayout passwordLayout;
             private StringRequest signupRequest;
             private RegistrationCancellation verification;
@@ -358,6 +360,7 @@ public class SettingsActivity extends AppCompatActivity {
                 password = dialog.findViewById(R.id.txtPwd);
                 submit = dialog.findViewById(R.id.btnLogin);
                 rules = dialog.findViewById(R.id.regCheckBox);
+                emailNotice = dialog.findViewById(R.id.registration_email_notice);
                 passwordLayout = findTextInputLayout(password);
                 password.setSaveEnabled(false);
                 password.setFreezesText(false);
@@ -365,6 +368,7 @@ public class SettingsActivity extends AppCompatActivity {
                 submit.setOnClickListener(view -> {
                     if (busy || disposed) return;
                     if (passwordLayout != null) passwordLayout.setError(null);
+                    emailNotice.setVisibility(View.GONE);
                     if (registeredLogin == null) register();
                     else verify(registeredLogin, password.getText().toString());
                 });
@@ -447,6 +451,13 @@ public class SettingsActivity extends AppCompatActivity {
                             public void onError(LoginService.Failure failure) {
                                 if (!owns(token)) return;
                                 verification = null;
+                                if (failure == LoginService.Failure.EMAIL_UNCONFIRMED) {
+                                    generation++;
+                                    setBusy(false);
+                                    emailNotice.setVisibility(View.VISIBLE);
+                                    submit.setText(R.string.site_login_retry);
+                                    return;
+                                }
                                 int message = failure == LoginService.Failure.REJECTED
                                         ? R.string.site_login_rejected
                                         : failure == LoginService.Failure.INVALID_LOGIN ? R.string.login_invalid

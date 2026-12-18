@@ -16,6 +16,7 @@ import android.view.ViewParent;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import com.android.volley.Request;
 import com.android.volley.VolleyError;
@@ -106,6 +107,31 @@ public class SettingsRegistrationTest {
         assertEquals(123, preferences.getInt("user_id", 0));
         assertEquals("existing-device-token", preferences.getString("current_token", ""));
         assertEquals("", input(R.id.txtPwd).getText().toString());
+    }
+
+    /** После регистрации повторяем только вход, а предупреждение не помечает пароль как неверный. */
+    @Test
+    @Config(qualifiers = "en")
+    public void pendingEmailAllowsLoginRetryWithoutAnotherRegistration() {
+        Map<String, ?> before = preferences.getAll();
+        submit().performClick();
+        respondToRegistration("{\"state\":2}");
+        operations.latestVerification().callback.onError(LoginService.Failure.EMAIL_UNCONFIRMED);
+
+        TextView notice = dialog.findViewById(R.id.registration_email_notice);
+        assertEquals(View.VISIBLE, notice.getVisibility());
+        assertEquals(activity.get().getString(R.string.site_login_email_unconfirmed), notice.getText().toString());
+        assertTrue(notice.getText().toString().contains("3 days after registration"));
+        assertNull(passwordLayout().getError());
+        assertEquals(before, preferences.getAll());
+        assertFalse(fragment.findPreference("dvc_pm").isEnabled());
+        assertEquals(activity.get().getString(R.string.site_login_retry), submit().getText().toString());
+        assertTrue(submit().isEnabled());
+
+        submit().performClick();
+        assertEquals(View.GONE, notice.getVisibility());
+        assertEquals(1, operations.registrations.size());
+        assertEquals(2, operations.verifications.size());
     }
 
     /** Verification errors preserve the created-account form and retry authentication without another POST. */
