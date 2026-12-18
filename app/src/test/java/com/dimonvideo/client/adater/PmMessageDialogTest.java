@@ -76,6 +76,38 @@ public class PmMessageDialogTest {
         ShadowLooper.shadowMainLooper().idle();
     }
 
+    @Test public void forumPublicationRequiresConfirmationAndNeverSendsAPrivateCopy() {
+        FeedPm message = new FeedPm();
+        message.setId(42);
+        message.setPublicTarget("forum");
+        composer = new PmMessageDialog(activityController.get(), message, false, draft,
+                () -> deleted++, () -> dismissed++, operations, 14);
+        composer.show();
+        ShadowLooper.shadowMainLooper().idle();
+        Dialog sheet = dialog();
+        Button publish = button(R.id.pm_publish);
+        assertEquals(View.VISIBLE, publish.getVisibility());
+        publish.performClick();
+        ShadowLooper.shadowMainLooper().idle();
+        assertNull(operations.publicTarget);
+        button(android.R.id.button1).performClick();
+        ShadowLooper.shadowMainLooper().idle();
+        assertEquals("forum", operations.publicTarget);
+        assertEquals(0, operations.sends);
+        assertFalse(publish.isEnabled());
+        operations.callback.onError();
+        assertTrue(sheet.isShowing());
+        assertTrue(publish.isEnabled());
+        assertEquals("reply to original sender", draft.text);
+        assertEquals(0, operations.queuedDeletes);
+    }
+
+    @Test public void absentTargetKeepsLegacyComposerPrivate() {
+        showComposer();
+        assertEquals(View.GONE, button(R.id.pm_publish).getVisibility());
+        assertFalse(button(R.id.pm_publish).isEnabled());
+    }
+
     /** Opening an old-account sheet must release its parser and preserve its unsent draft. */
     @Test
     public void accountChangedBeforeShowRejectsComposerAndReleasesSubscription() {
@@ -682,7 +714,13 @@ public class PmMessageDialogTest {
     /** Controls the account and operation callbacks while recording recipient-related send values. */
     private static final class FakeOperations implements PmMessageDialog.Operations {
         String account = "original-account";
-        String pickedRequest, submittedAttachment;
+        String pickedRequest, submittedAttachment, publicTarget;
+
+        @Override public void publish(FeedPm feed, String text, String attachment,
+                                      NetworkUtils.PmOperationCallback callback) {
+            publicTarget = feed.getPublicTarget();
+            this.callback = callback;
+        }
         int sends, queuedDeletes;
         PmSendTarget target;
         Runnable deletionAccepted;

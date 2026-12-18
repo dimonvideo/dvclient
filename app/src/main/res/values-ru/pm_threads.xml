@@ -1,0 +1,31 @@
+<resources>
+    <string name="pm_threads">Беседы</string>
+    <string name="pm_threads_summary">Группировать сообщения по собеседникам, темам и файлам. Выключите для возврата к обычному списку.</string>
+    <string name="pm_all_threads">Все</string>
+    <string name="pm_service_threads">Служебные</string>
+    <string name="pm_user_threads">Пользователи</string>
+    <string name="pm_forum_reply">Ответить на форуме</string>
+    <string name="pm_comment_reply">Отправить как комментарий</string>
+    <string name="pm_reply_author">Ответить • %1$s</string>
+    <string name="pm_reply_privately">Ответить в ЛС</string>
+    <string name="pm_public_confirm">Ответ и прикреплённое изображение будут опубликованы. Исходное сообщение останется в вашей папке.</string>
+    <string name="pm_published">Ответ опубликован</string>
+    <string name="pm_publish_failed">Публикация не подтверждена. Перед повторной отправкой проверьте обсуждение.</string>
+    <string name="pm_remove_thread">Удалить беседу из всех ваших папок? Копия собеседника сохранится.</string>
+    <string name="pm_remove_message">Удалить это сообщение только у вас?</string>
+    <string name="pm_remove_failed">Удаление не подтверждено. Обновите беседу.</string>
+    <string name="pm_you">Вы</string>
+    <string name="pm_guest">Гость</string>
+    <string name="pm_no_date">Без даты</string>
+    <string name="pm_unread_count">Непрочитанных сообщений: %1$d</string>
+    <string name="pm_service_forum">Форум</string>
+    <string name="pm_service_files">Файлы</string>
+    <string name="pm_service_reputation">Репутация</string>
+    <string name="pm_service_receipts">Отчёты о прочтении</string>
+    <string name="pm_service_thanks">Благодарности</string>
+    <string name="pm_service_comments">Комментарии и чат</string>
+    <string name="pm_service_guest">Гостевые сообщения</string>
+    <string name="pm_service_other">Прочие служебные</string>
+    <string name="pm_back_threads">К списку бесед</string>
+    <string name="pm_load_threads_failed">Не удалось загрузить беседы. В настройках можно вернуться к обычному списку.</string>
+</resources>

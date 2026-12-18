@@ -242,7 +242,7 @@ public class SettingsActivity extends AppCompatActivity {
             if (login != null) login.setSummary(signedIn
                     ? getString(R.string.site_login_signed_in, preferences.getString("dvc_login", ""))
                     : getString(R.string.site_login_summary));
-            for (String key : new String[]{"dvc_pm", "dvc_pm_notify", "dvc_pm_outbox", "dvc_pm_arc",
+            for (String key : new String[]{"dvc_pm", "dvc_pm_notify", "dvc_pm_threads", "dvc_pm_outbox", "dvc_pm_arc",
                     "sett_cloud_backup", "dvc_new_files", "dvc_add_file"}) {
                 Preference preference = findPreference(key);
                 if (preference != null) preference.setEnabled(signedIn);

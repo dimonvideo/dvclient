@@ -1,5 +1,6 @@
 package com.dimonvideo.client.adater;
 
+import android.app.Dialog;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.os.Bundle;
@@ -25,12 +26,15 @@ import com.dimonvideo.client.util.AppController;
 import com.dimonvideo.client.util.AsyncHtmlRenderer;
 import com.dimonvideo.client.util.BBCodes;
 import com.dimonvideo.client.util.NetworkUtils;
+import com.dimonvideo.client.util.MessageEvent;
 import com.dimonvideo.client.util.OpenUrl;
 import com.dimonvideo.client.util.TextViewClickMovement;
 import com.dimonvideo.client.util.pm.PmAttachmentEvent;
 import com.dimonvideo.client.util.pm.PmAttachmentOwner;
 import com.dimonvideo.client.util.pm.PmDeletionQueue;
 import com.dimonvideo.client.util.pm.PmRecipientResolver;
+import com.dimonvideo.client.util.pm.PmThreadApi;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.textfield.TextInputLayout;
@@ -55,7 +59,7 @@ public final class PmMessageDialog {
     private final Runnable onSentAndDeleted, onDismiss;
     private final EditText input;
     private final TextView attachmentStatus, recipientStatus;
-    private final Button send, sendAndDelete, delete, attach, close, recipientRetry;
+    private final Button send, publish, sendAndDelete, delete, attach, close, recipientRetry;
     private PmRecipientResolver.Handle recipientLookup;
     private boolean resolvingRecipient;
     private String attachmentRequest;
@@ -63,6 +67,7 @@ public final class PmMessageDialog {
     private boolean sending;
     private boolean sent;
     private boolean released;
+    private Dialog confirmation;
     private PmAttachmentOwner attachmentOwner;
     private final Observer<Integer> draftObserver = ignored -> refreshDraftState();
     private final Observer<Bundle> attachmentObserver = ignored -> applyRetainedAttachmentResult();
@@ -91,6 +96,9 @@ public final class PmMessageDialog {
         /** Starts one send and reports an acknowledged API result without automatic retransmission. */
         void send(FeedPm feed, boolean member, String text, String attachment,
                   NetworkUtils.PmOperationCallback callback);
+        default void publish(FeedPm feed, String text, String attachment, NetworkUtils.PmOperationCallback callback) {
+            callback.onError();
+        }
         /** Enqueues deletion only after send acknowledgement, then accepts row removal after durable storage. */
         void enqueueDeletion(FeedPm feed, Runnable onAccepted);
         /** Keeps the deletion barrier observable so a rejected durable write can restore the draft controls. */
@@ -161,6 +169,24 @@ public final class PmMessageDialog {
         attachmentStatus.setVisibility(draft.attachment == null ? View.GONE : View.VISIBLE);
         send = content.findViewById(R.id.pm_reply_send);
         send.setText(member ? R.string.pm_send : R.string.pm_reply_action);
+        publish = content.findViewById(R.id.pm_publish);
+        if (!member && !feed.isOutgoing() && feed.getSourceFolder() != 5 && !feed.getPublicTarget().isEmpty()) {
+            int label = "forum".equals(feed.getPublicTarget()) ? R.string.pm_forum_reply : R.string.pm_comment_reply;
+            send.setText(R.string.pm_reply_privately);
+            publish.setText(label);
+            publish.setVisibility(View.VISIBLE);
+            publish.setOnClickListener(v -> {
+                if (released || !ensureAccount()) return;
+                if (input.getText().toString().trim().isEmpty() && draft.attachment == null) {
+                    input.setError(context.getString(R.string.pm_empty_reply));
+                    return;
+                }
+                confirmation = new MaterialAlertDialogBuilder(themedContext)
+                        .setTitle(label).setMessage(R.string.pm_public_confirm)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(label, (d, which) -> send(false, true)).show();
+            });
+        }
         sendAndDelete = content.findViewById(R.id.pm_reply_send_delete);
         delete = content.findViewById(R.id.pm_detail_delete);
         attach = content.findViewById(R.id.pm_attach_button);
@@ -265,6 +291,8 @@ public final class PmMessageDialog {
     void releaseForRecreation() {
         if (released) return;
         released = true;
+        if (confirmation != null) confirmation.dismiss();
+        confirmation = null;
         saveDraft();
         renderer.release();
         if (recipientLookup != null) recipientLookup.cancel();
@@ -381,6 +409,11 @@ public final class PmMessageDialog {
 
     /** Sends once after uploads finish and keeps the draft/sheet on transport or server rejection. */
     private void send(boolean deleteAfterSend) {
+        send(deleteAfterSend, false);
+    }
+
+    private void send(boolean deleteAfterSend, boolean publicly) {
+        if (released || (publicly && publish.getVisibility() != View.VISIBLE)) return;
         if (deleteAfterSend && !canDeleteSource()) return;
         if (sending || draft.deleting || draft.checkingDeletion || awaitingAttachment
                 || resolvingRecipient || !ensureAccount()) return;
@@ -397,36 +430,46 @@ public final class PmMessageDialog {
         draft.acknowledged = false;
         draft.changed();
         setSendingEnabled(false);
-        operations.send(feed, member, text, submittedAttachment,
-                new NetworkUtils.PmOperationCallback() {
-                    /** Clears only acknowledged content; a newer attachment remains available to its author. */
-                    @Override
-                    public void onSuccess() {
-                        if (!ensureAccount()) return;
-                        draft.text = "";
-                        if (Objects.equals(draft.attachment, submittedAttachment)) draft.attachment = null;
-                        draft.sending = false;
-                        draft.acknowledged = draft.attachment == null || deleteAfterSend;
-                        draft.changed();
-                        if (deleteAfterSend) {
-                            operations.enqueueDeletion(feed, () -> {
-                                if (!accountKey.equals(operations.currentAccountKey())) return;
-                                onSentAndDeleted.run();
-                                Toast.makeText(context.getApplicationContext(), R.string.pm_sent_and_deleted,
-                                        Toast.LENGTH_LONG).show();
-                            });
-                        }
-                    }
+        NetworkUtils.PmOperationCallback callback = new NetworkUtils.PmOperationCallback() {
+            /** Clears only acknowledged content; a newer attachment remains available to its author. */
+            @Override
+            public void onSuccess() {
+                if (!ensureAccount()) return;
+                draft.text = "";
+                if (Objects.equals(draft.attachment, submittedAttachment)) draft.attachment = null;
+                draft.sending = false;
+                draft.acknowledged = draft.attachment == null || deleteAfterSend;
+                draft.changed();
+                if (publicly) {
+                    Toast.makeText(context.getApplicationContext(), R.string.pm_published, Toast.LENGTH_SHORT).show();
+                } else {
+                    EventBus.getDefault().post(new MessageEvent(
+                            "13", null, null, null, "pmSent", null));
+                }
+                if (deleteAfterSend) {
+                    operations.enqueueDeletion(feed, () -> {
+                        if (!accountKey.equals(operations.currentAccountKey())) return;
+                        onSentAndDeleted.run();
+                        Toast.makeText(context.getApplicationContext(), R.string.pm_sent_and_deleted,
+                                Toast.LENGTH_LONG).show();
+                    });
+                }
+            }
 
-                    /** Restores controls after failure without erasing the original text or attachment. */
-                    @Override
-                    public void onError() {
-                        sending = false;
-                        draft.sending = false;
-                        draft.changed();
-                        if (!released && ensureAccount()) setSendingEnabled(true);
-                    }
-                });
+            /** Restores controls after failure without erasing the original text or attachment. */
+            @Override
+            public void onError() {
+                sending = false;
+                draft.sending = false;
+                draft.changed();
+                if (!released && ensureAccount()) {
+                    setSendingEnabled(true);
+                    if (publicly) input.setError(context.getString(R.string.pm_publish_failed));
+                }
+            }
+        };
+        if (publicly) operations.publish(feed, text, submittedAttachment, callback);
+        else operations.send(feed, member, text, submittedAttachment, callback);
     }
 
     /** Restores retained operations and restarts an unresolved recipient lookup after a rejected deletion. */
@@ -453,6 +496,7 @@ public final class PmMessageDialog {
         enabled = canDismiss && !draft.checkingDeletion;
         boolean resolved = member || !feed.isOutgoing() || feed.getRecipientId() > 0;
         send.setEnabled(enabled && !awaitingAttachment && !resolvingRecipient && resolved);
+        publish.setEnabled(enabled && !awaitingAttachment && publish.getVisibility() == View.VISIBLE);
         sendAndDelete.setEnabled(enabled && canDeleteSource()
                 && !awaitingAttachment && !resolvingRecipient && resolved);
         delete.setEnabled(enabled && canDeleteSource());
@@ -480,6 +524,11 @@ public final class PmMessageDialog {
             PmSendTarget target = PmSendTarget.from(feed, member);
             NetworkUtils.sendPm(context, target.messageId, BBCodes.imageCodes(text, attachment, "13"),
                     0, null, target.userId, callback);
+        }
+
+        @Override public void publish(FeedPm feed, String text, String attachment, NetworkUtils.PmOperationCallback callback) {
+            PmThreadApi.publish(currentAccountKey(), feed.getSourceFolder(), feed.getId(), feed.getPublicTarget(),
+                    BBCodes.imageCodes(text, attachment, "13"), callback::onSuccess, callback::onError);
         }
 
         /** Uses the same account-bound durable queue for send-and-delete as for a swipe deletion. */

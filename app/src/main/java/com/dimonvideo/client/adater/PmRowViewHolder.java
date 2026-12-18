@@ -57,12 +57,7 @@ class PmRowViewHolder extends RecyclerView.ViewHolder {
 
     /** Returns the preview size selected in the application settings without per-bind arrays. */
     static float fontSizeBase() {
-        String size = AppController.getInstance().isFontSize();
-        if ("smallest".equals(size)) return 12;
-        if ("small".equals(size)) return 13;
-        if ("large".equals(size)) return 16;
-        if ("largest".equals(size)) return 20;
-        return 14;
+        return AppController.getInstance().pmFontSize();
     }
 
     /** Removes another account's row content before it can be rebound or clicked. */

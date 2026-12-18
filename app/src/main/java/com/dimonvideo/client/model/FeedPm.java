@@ -14,6 +14,13 @@ public class FeedPm {
     private int sourcePage = 1, sourceFolder, recipientId;
     private String senderName, recipientName;
     private boolean outgoing;
+    private String publicTarget = "";
+
+    public String getPublicTarget() { return publicTarget; }
+
+    public void setPublicTarget(String target) {
+        publicTarget = "forum".equals(target) || "comment".equals(target) ? target : "";
+    }
 
     /** Creates an empty API item for population by the response parser. */
     public FeedPm() { }
@@ -35,6 +42,7 @@ public class FeedPm {
         senderName = source.senderName;
         recipientName = source.recipientName;
         outgoing = source.outgoing;
+        publicTarget = source.publicTarget;
     }
 
     /** Returns the absolute avatar address. */
@@ -140,6 +148,7 @@ public class FeedPm {
         FeedPm item = (FeedPm) other;
         return id == item.id && isNew == item.isNew && sourcePage == item.sourcePage
                 && sourceFolder == item.sourceFolder && recipientId == item.recipientId && outgoing == item.outgoing
+                && publicTarget.equals(item.publicTarget)
                 && Objects.equals(senderName, item.senderName) && Objects.equals(recipientName, item.recipientName)
                 && Objects.equals(imageUrl, item.imageUrl)
                 && Objects.equals(title, item.title)
@@ -154,6 +163,6 @@ public class FeedPm {
     @Override
     public int hashCode() {
         return Objects.hash(imageUrl, title, date, last_poster_name, previewHtml, fullHtml,
-                time, id, isNew, sourcePage, sourceFolder, recipientId, senderName, recipientName, outgoing);
+                time, id, isNew, sourcePage, sourceFolder, recipientId, senderName, recipientName, outgoing, publicTarget);
     }
 }
