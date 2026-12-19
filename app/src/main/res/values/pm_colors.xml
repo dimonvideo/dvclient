@@ -8,4 +8,6 @@
     <color name="form_on_primary">#FFFFFF</color>
     <color name="form_outline">#747A84</color>
     <color name="form_error">#B3261E</color>
+    <color name="pm_input_surface">#F0F3F8</color>
+    <color name="pm_divider">#DDE2EB</color>
 </resources>

@@ -335,8 +335,6 @@ public class MainActivity extends AppCompatActivity {
             status.setImageResource(R.drawable.ic_status_green);
             Login_Name.setText(getString(R.string.sign_as));
             Login_Name.append(login_name);
-            View view = this.getWindow().getDecorView().getRootView();
-            // UpdatePm.update(this, view);
         } else {
             Login_Name.setOnClickListener(v -> {
                 Intent intent = new Intent(this, SettingsActivity.class);
@@ -872,6 +870,7 @@ public class MainActivity extends AppCompatActivity {
     public void onResume() {
         super.onResume();
         controller.scheduleFeedCacheCleanup();
+        controller.pmInbox().preload();
     }
 
     @Override

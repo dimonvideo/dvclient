@@ -20,6 +20,7 @@ import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.Volley;
 import com.dimonvideo.client.Config;
 import com.dimonvideo.client.db.AppDatabase;
+import com.dimonvideo.client.ui.pm.PmInbox;
 import com.dimonvideo.client.util.pm.PmDeletionQueue;
 
 import java.util.HashMap;
@@ -33,6 +34,7 @@ public class AppController extends Application {
 
     private static AppController sInstance;
     private RequestQueue mRequestQueue;
+    private PmInbox pmInbox;
     private static SharedPreferences sharedPrefs;
     public static final String TAG = AppController.class.getSimpleName();
     private static final int FEED_CLEANUP_BATCH_SIZE = 256;
@@ -60,6 +62,17 @@ public class AppController extends Application {
         }
 
         return mRequestQueue;
+    }
+
+    @androidx.annotation.MainThread
+    public PmInbox pmInbox() {
+        if (pmInbox == null) pmInbox = new PmInbox(this);
+        return pmInbox;
+    }
+
+    @androidx.annotation.MainThread
+    public void invalidatePmInbox() {
+        if (pmInbox != null) pmInbox.clear();
     }
 
     public <T> void addToRequestQueue(Request<T> req) {

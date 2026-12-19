@@ -94,7 +94,7 @@ public class PmFragmentMembers extends Fragment {
         return binding.getRoot();
     }
 
-    /** Sets up the member list and requests its first page once. */
+    /** Sets up the member list without loading adjacent ViewPager tabs. */
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -146,7 +146,13 @@ public class PmFragmentMembers extends Fragment {
         recyclerView.addOnScrollListener(scrollListener);
         binding.fabTop.setOnClickListener(button -> recyclerView.smoothScrollToPosition(0));
         binding.swipeLayout.setOnRefreshListener(this::update);
-        getData();
+    }
+
+    /** ViewPager keeps neighbouring tabs STARTED. Only the selected tab needs network I/O. */
+    @Override public void onResume() {
+        super.onResume();
+        reconcileAccount();
+        if (requestCount == 1) getData();
     }
 
     /** Hides the top button only while its view still exists. */
@@ -220,7 +226,7 @@ public class PmFragmentMembers extends Fragment {
 
     /** Starts one session-bound request and advances the page only after its response is accepted. */
     private void getData() {
-        if (binding == null) return;
+        if (binding == null || !isResumed()) return;
         reconcileAccount();
         if (loading || endReached || loadFailed) return;
         if (isSinglePage() && accountKey == null) {
@@ -358,7 +364,7 @@ public class PmFragmentMembers extends Fragment {
     public void onStart() {
         super.onStart();
         if (!EventBus.getDefault().isRegistered(this)) EventBus.getDefault().register(this);
-        if (reconcileAccount()) getData();
+        reconcileAccount();
     }
 
     /** Unregisters navigation events while the fragment is stopped. */

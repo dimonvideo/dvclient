@@ -12,11 +12,23 @@ import java.util.List;
 /** Страница карточек или сообщений, упорядоченная от новых к старым, включая одинаковые даты. */
 final class PmThreadPage {
     final String next;
+    final int unreadCount;
     final boolean writable;
     final List<Item> items = new ArrayList<>();
 
+    boolean fitsPreview() {
+        int remaining = 128 * 1024;
+        for (Item row : items) {
+            remaining -= 128 + row.text.length() + row.title.length() + row.author.length()
+                    + row.key.length() + row.avatar.length() + row.kind.length() + row.target.length();
+            if (remaining < 0) return false;
+        }
+        return true;
+    }
+
     PmThreadPage(JSONObject response, boolean history) throws JSONException {
         next = response.getString("next");
+        unreadCount = response.optInt("pm_unread", -1);
         writable = response.getBoolean("writable");
         JSONArray rows = response.getJSONArray("items");
         for (int i = 0; i < rows.length(); i++) items.add(new Item(rows.getJSONObject(i), history));

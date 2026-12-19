@@ -1,0 +1,4 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="@color/form_on_primary" />
+    <item android:color="@color/form_on_surface" />
+</selector>

@@ -64,7 +64,9 @@ public final class PmThreadApi {
                             failure.run();
                             return;
                         }
-                        if (result.has("pm_unread")) {
+                        if (op == 26 || op == 27) app.invalidatePmInbox();
+                        // PmInbox validates the list and its session before applying a preloaded count.
+                        if (op != 24 && result.has("pm_unread")) {
                             int unread = Math.max(0, result.getInt("pm_unread"));
                             app.putPmUnread(unread);
                             EventBus.getDefault().post(new MessageEvent("13", null, null,

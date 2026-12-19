@@ -8,7 +8,7 @@
     <string name="pm_user_threads">Пользователи</string>
     <string name="pm_forum_reply">Ответить на форуме</string>
     <string name="pm_comment_reply">Отправить как комментарий</string>
-    <string name="pm_reply_author">Ответить • %1$s</string>
+    <string name="pm_reply_author">В ответ · %1$s</string>
     <string name="pm_reply_privately">Ответить в ЛС</string>
     <string name="pm_public_confirm">Ответ и прикреплённое изображение будут опубликованы. Исходное сообщение останется в вашей папке.</string>
     <string name="pm_published">Ответ опубликован</string>
@@ -36,5 +36,14 @@
     <string name="pm_image_failed">Не удалось загрузить изображение. Попробуйте ещё раз.</string>
     <string name="pm_choose_reply">Выберите сообщение для ответа.</string>
     <string name="pm_forum_hint">На форум</string>
-    <string name="pm_comment_hint">В комментарии</string>
+    <string name="pm_comment_hint">Комментарий</string>
+    <string name="pm_thread_actions">Действия с беседой</string>
+    <string name="pm_delete_thread">Удалить беседу</string>
+    <string name="pm_message_actions">Действия с сообщением</string>
+    <string name="pm_copy_text">Копировать текст</string>
+    <string name="pm_private_mode">Лично</string>
+    <string name="pm_dismiss_reply">Отменить ответ</string>
+    <string name="pm_detach_image">Убрать изображение</string>
+    <string name="pm_read_thread">Отметить беседу прочитанной</string>
+    <string name="pm_read_failed">Не удалось отметить всю беседу прочитанной. Обновите список и повторите попытку.</string>
 </resources>

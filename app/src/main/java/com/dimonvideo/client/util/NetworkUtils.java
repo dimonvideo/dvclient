@@ -57,6 +57,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
@@ -329,6 +330,7 @@ public class NetworkUtils {
                             Toast.makeText(context, R.string.error_network, Toast.LENGTH_LONG).show();
                             return;
                         }
+                        appController.invalidatePmInbox();
                         if (onAccepted != null) onAccepted.run();
                         refreshPmUnread(appController, authData, accountKey, "deletePm");
                     } catch (JSONException exception) {
@@ -353,6 +355,26 @@ public class NetworkUtils {
 
     /** Marks a message read and updates local UI only after a valid JSON acknowledgement. */
     public static void readPm(Context context, int pm_id, PmOperationCallback callback) {
+        readPm(context, pm_id, callback, Config.TAG, true);
+    }
+
+    /** Serialize acknowledgements. The subsequent conversation refresh also supplies the badge. */
+    public static void readPmBatch(Object tag, String account, Iterator<Integer> ids,
+                                   Runnable success, Runnable failure) {
+        if (!account.equals(PmDeletionQueue.currentAccountKey())) return;
+        if (!ids.hasNext()) {
+            success.run();
+            return;
+        }
+        int id = ids.next();
+        readPm(AppController.getInstance(), id, new PmOperationCallback() {
+            @Override public void onSuccess() { readPmBatch(tag, account, ids, success, failure); }
+            @Override public void onError() { failure.run(); }
+        }, tag, false);
+    }
+
+    private static void readPm(Context context, int pm_id, PmOperationCallback callback,
+                               Object tag, boolean refreshBadge) {
         AppController appController = AppController.getInstance();
         String[] authData = new String[2];
         if (getEncodedAuthData(appController, authData, context)) {
@@ -374,7 +396,8 @@ public class NetworkUtils {
                         if (result.length() != 0) throw new JSONException("Read was not acknowledged");
                         // The API returns [] even when this message was already read. Refresh
                         // the authoritative count instead of decrementing it on repeated opens.
-                        refreshPmUnread(appController, authData, accountKey, "readPm");
+                        appController.invalidatePmInbox();
+                        if (refreshBadge) refreshPmUnread(appController, authData, accountKey, "readPm");
                         if (callback != null) callback.onSuccess();
                     } catch (JSONException exception) {
                         Toast.makeText(context, R.string.error_network, Toast.LENGTH_LONG).show();
@@ -384,7 +407,7 @@ public class NetworkUtils {
                     showErrorToast(context, error);
                     if (callback != null) callback.onError();
                 });
-        enqueuePmRequest(appController, stringRequest);
+        enqueuePmRequest(appController, stringRequest.setTag(tag));
     }
 
     /** Sends a private message once and reports success only for the API's state=1 response. */
@@ -420,6 +443,7 @@ public class NetworkUtils {
                         if (!hasPmSuccess(new JSONArray(response), "state")) {
                             throw new JSONException("Send was not acknowledged");
                         }
+                        appController.invalidatePmInbox();
                         Toast.makeText(context, R.string.success_send_pm, Toast.LENGTH_LONG).show();
                         GetToken.getToken(context);
                         if (callback != null) callback.onSuccess();
@@ -448,6 +472,16 @@ public class NetworkUtils {
         return response.length() == 1 && response.getJSONObject(0).optInt(key, 0) == 1;
     }
 
+    /** Fall back to the legacy count only when a read was not followed by a usable list count. */
+    public static void refreshPmUnread(String accountKey) {
+        if (accountKey == null || !accountKey.equals(PmDeletionQueue.currentAccountKey())) return;
+        AppController app = AppController.getInstance();
+        String[] authData = new String[2];
+        if (!getEncodedAuthData(app, authData, app)) {
+            refreshPmUnread(app, authData, accountKey, "readPm");
+        }
+    }
+
     /** Refreshes the badge from an acknowledged account, guarding late responses after account changes. */
     private static void refreshPmUnread(AppController controller, String[] authData,
                                         String accountKey, String action) {
@@ -474,7 +508,7 @@ public class NetworkUtils {
     /** Bypasses the app's three automatic retries for operations with server-side side effects. */
     private static void enqueuePmRequest(AppController controller, Request<?> request) {
         request.setShouldCache(false);
-        request.setTag(Config.TAG);
+        if (request.getTag() == null) request.setTag(Config.TAG);
         request.setRetryPolicy(new DefaultRetryPolicy(6000, 0,
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
         PmHttpTransport.queue(controller).add(request);
