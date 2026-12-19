@@ -5,7 +5,7 @@
  */
 package com.dimonvideo.client.ui.pm;
 
-import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -21,9 +21,6 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.SimpleItemAnimator;
-import com.android.volley.DefaultRetryPolicy;
-import com.android.volley.toolbox.JsonArrayRequest;
-import com.dimonvideo.client.Config;
 import com.dimonvideo.client.R;
 import com.dimonvideo.client.adater.AdapterPm;
 import com.dimonvideo.client.databinding.FragmentHomeBinding;
@@ -38,21 +35,16 @@ import com.google.android.material.snackbar.Snackbar;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-import java.io.UnsupportedEncodingException;
-import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
 /** Displays a continuous mailbox with guarded pagination and durable deletion filtering. */
 public class PmFragment extends Fragment {
     private FragmentHomeBinding binding;
+    private PmInbox inbox;
     private AdapterPm adapter;
     private LinearLayoutManager layoutManager;
     private ItemTouchHelper touchHelper;
@@ -67,6 +59,9 @@ public class PmFragment extends Fragment {
     private boolean replaceFirstPage;
     private String mailboxAccount;
     private Snackbar retrySnackbar;
+    private final SharedPreferences.OnSharedPreferenceChangeListener accountListener = (prefs, key) -> {
+        if (binding != null && !Objects.equals(mailboxAccount, PmDeletionQueue.currentAccountKey())) refresh();
+    };
 
     /** Inflates a binding scoped to the fragment's current view. */
     @Nullable @Override
@@ -80,6 +75,7 @@ public class PmFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        inbox = AppController.getInstance().pmInbox();
         folder = resolveFolder();
         mailboxAccount = PmDeletionQueue.currentAccountKey();
         messages.clear();
@@ -135,6 +131,7 @@ public class PmFragment extends Fragment {
         if (binding == null) return;
         dismissRetry();
         generation++;
+        inbox.detach(requestTag);
         PmHttpTransport.queue(requireContext()).cancelAll(requestTag);
         pagination.reset();
         loadFailed = false;
@@ -159,7 +156,7 @@ public class PmFragment extends Fragment {
         binding.swipeLayout.setRefreshing(!messages.isEmpty());
         updateEmptyState();
         PmDeletionQueue.getPendingIds(requireContext(), pending -> {
-            if (binding == null || token != generation) return;
+            if (!isCurrentResponse(token)) return;
             if (folder != 5) hiddenIds.addAll(pending);
             waitingForQueue = false;
             loadNextPage();
@@ -172,60 +169,40 @@ public class PmFragment extends Fragment {
         int page = pagination.begin();
         if (page == 0) return;
         final int token = generation;
-        AppController controller = AppController.getInstance();
-        String url = Config.PM_URL + page + "&pm=" + folder + "&targets=1"
-                + "&login_name=" + encode(controller.userName(""))
-                + "&login_password=" + encode(controller.userPassword());
+        if (folder == 0 && page == 1 && messages.isEmpty()) {
+            PmClassicPage saved = inbox.previewClassic(mailboxAccount);
+            if (saved != null) {
+                merge(saved);
+                adapter.updateData(new ArrayList<>(messages.values()));
+                binding.progressbar.setVisibility(View.GONE);
+            }
+        }
         binding.ProgressBarBottom.setVisibility(messages.isEmpty() ? View.GONE : View.VISIBLE);
-        JsonArrayRequest request = new JsonArrayRequest(url,
-                response -> acceptPage(token, page, response), error -> failPage(token));
-        request.setTag(requestTag);
-        request.setShouldCache(false);
-        request.setRetryPolicy(new DefaultRetryPolicy(10000, 0, 1f));
-        PmHttpTransport.queue(controller).add(request);
+        inbox.loadClassic(requestTag, mailboxAccount, folder, page, response -> {
+            if (!isCurrentResponse(token)) return;
+            if (response == null) {
+                failPage(token);
+                return;
+            }
+            if (replaceFirstPage) {
+                messages.clear();
+                replaceFirstPage = false;
+            }
+            merge(response);
+            pagination.complete(response.items.size());
+            finishLoading();
+            adapter.updateData(new ArrayList<>(messages.values()));
+            onListChanged();
+        });
     }
 
-    /** Applies a valid whole page, preserving order and deduplicating rows by message ID. */
-    private void acceptPage(int token, int page, JSONArray response) {
-        if (!isCurrentResponse(token)) return;
-        List<FeedPm> parsed = new ArrayList<>();
-        try {
-            for (int i = 0; i < response.length(); i++) {
-                JSONObject json = response.getJSONObject(i);
-                FeedPm message = new FeedPm();
-                message.setId(json.getInt(Config.TAG_ID));
-                message.setSourcePage(page);
-                message.setTitle(json.getString(Config.TAG_TITLE));
-                message.setImageUrl(json.optString(Config.TAG_CATEGORY));
-                message.setDate(json.getString(Config.TAG_DATE));
-                String sender = json.optString(Config.TAG_LAST_POSTER_NAME);
-                String recipient = json.optString(Config.TAG_USER);
-                boolean outgoing = sender.trim().equalsIgnoreCase(
-                        AppController.getInstance().userName("").trim());
-                message.setSenderName(sender);
-                message.setRecipientName(recipient);
-                message.setOutgoing(outgoing);
-                message.setSourceFolder(folder);
-                if (!outgoing && folder != 5) message.setPublicTarget(json.optString("target"));
-                message.setLast_poster_name(outgoing ? recipient : sender);
-                message.setIs_new(outgoing ? 0 : json.optInt(Config.TAG_HITS));
-                message.setFullHtml(json.getString(Config.TAG_TEXT));
-                message.setPreviewHtml(json.getString(Config.TAG_FULL_TEXT));
-                if (message.getId() > 0 && !hiddenIds.contains(message.getId())) parsed.add(message);
+    /** Recheck the live deletion set for both the preview and the network response. */
+    private void merge(PmClassicPage page) {
+        for (FeedPm item : page.items) {
+            if (item.getId() > 0 && !hiddenIds.contains(item.getId())) {
+                messages.put(item.getId(), new FeedPm(item));
             }
-        } catch (JSONException malformed) {
-            failPage(token);
-            return;
         }
-        if (replaceFirstPage) {
-            messages.clear();
-            replaceFirstPage = false;
-        }
-        for (FeedPm message : parsed) messages.put(message.getId(), message);
-        pagination.complete(response.length());
-        finishLoading();
-        adapter.updateData(new ArrayList<>(messages.values()));
-        onListChanged();
     }
 
     /** Rejects callbacks from an old refresh, a destroyed view, or a different authenticated mailbox. */
@@ -400,21 +377,17 @@ public class PmFragment extends Fragment {
         touchHelper.attachToRecyclerView(binding.recyclerView);
     }
 
-    /** Encodes the existing API credentials without logging request URLs or message contents. */
-    private static String encode(String value) {
-        try { return URLEncoder.encode(value, "UTF-8"); }
-        catch (UnsupportedEncodingException impossible) { throw new IllegalStateException(impossible); }
-    }
-
     /** Registers live-view events and reconciles an account changed while the tab was offscreen. */
     @Override public void onStart() {
         super.onStart();
+        AppController.getInstance().getSharedPreferences().registerOnSharedPreferenceChangeListener(accountListener);
         if (!EventBus.getDefault().isRegistered(this)) EventBus.getDefault().register(this);
         if (binding != null && !Objects.equals(PmDeletionQueue.currentAccountKey(), mailboxAccount)) refresh();
     }
 
     /** Stops receiving foreground events when the fragment is no longer started. */
     @Override public void onStop() {
+        AppController.getInstance().getSharedPreferences().unregisterOnSharedPreferenceChangeListener(accountListener);
         if (EventBus.getDefault().isRegistered(this)) EventBus.getDefault().unregister(this);
         super.onStop();
     }
@@ -423,6 +396,7 @@ public class PmFragment extends Fragment {
     @Override public void onDestroyView() {
         dismissRetry();
         generation++;
+        inbox.detach(requestTag);
         PmHttpTransport.queue(requireContext()).cancelAll(requestTag);
         if (touchHelper != null) touchHelper.attachToRecyclerView(null);
         if (binding != null) {

@@ -124,6 +124,7 @@ public final class PmDeletionQueue {
                     if (onRejected != null) onRejected.run();
                     return;
                 }
+                AppController.getInstance().invalidatePmInbox();
                 PmNotifications.dismiss(appContext, messageId);
                 if (onAccepted != null) onAccepted.run();
                 if (showAcceptedToast) {
@@ -276,9 +277,11 @@ public final class PmDeletionQueue {
                 ? store.complete(entry) : store.remove(entry);
         if (!finished) return;
         MAIN.post(() -> {
-            if (outcome == PmDeletionEvent.Outcome.CONFIRMED
-                    && entry.accountKey.equals(currentAccountKey())) {
-                PmNotifications.dismiss(context, entry.messageId);
+            if (entry.accountKey.equals(currentAccountKey())) {
+                AppController.getInstance().invalidatePmInbox();
+                if (outcome == PmDeletionEvent.Outcome.CONFIRMED) {
+                    PmNotifications.dismiss(context, entry.messageId);
+                }
             }
             EventBus.getDefault().post(new PmDeletionEvent(entry.accountKey, entry.messageId, outcome));
             if (outcome == PmDeletionEvent.Outcome.EXPIRED

@@ -5,14 +5,17 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingHorizontal="10dp"
-    android:paddingVertical="4dp">
+    android:paddingVertical="3dp">
 
     <TextView
         android:id="@+id/day"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingVertical="10dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginVertical="10dp"
+        android:background="@drawable/pm_pill"
+        android:paddingVertical="5dp"
+        android:paddingHorizontal="14dp"
         android:textColor="@color/form_on_surface_variant"
         android:textSize="13sp" />
 
@@ -28,53 +31,57 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="10dp">
-            <TextView
-                android:id="@+id/author"
+            android:paddingBottom="12dp">
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/form_primary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:paddingStart="14dp">
+
+                <TextView
+                    android:id="@+id/author"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:paddingVertical="6dp"
+                    android:textColor="@color/form_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/reply"
+                    style="@style/PmIconButton"
+                    android:contentDescription="@string/pm_reply_action"
+                    android:src="@drawable/pm_reply_24"
+                    app:tint="@color/form_primary" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/messageActions"
+                    style="@style/PmIconButton"
+                    android:contentDescription="@string/pm_message_actions"
+                    android:src="@drawable/pm_more" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/subject"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginHorizontal="14dp"
                 android:textColor="@color/form_on_surface"
+                android:textSize="15sp"
                 android:textStyle="bold" />
+
             <TextView
                 android:id="@+id/body"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="14dp"
                 android:layout_marginTop="4dp"
                 android:lineSpacingExtra="2dp"
                 android:textColor="@color/form_on_surface"
                 android:textColorLink="@color/form_primary"
                 android:textSize="16sp" />
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:gravity="center_vertical">
-                <ImageButton
-                    android:id="@+id/reply"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/pm_reply_action"
-                    android:src="@drawable/pm_reply_24"
-                    app:tint="@color/form_primary" />
-                <ImageButton
-                    android:id="@+id/remove"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/pm_delete"
-                    android:src="@drawable/outline_delete_outline_24"
-                    app:tint="@color/form_on_surface_variant" />
-            </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

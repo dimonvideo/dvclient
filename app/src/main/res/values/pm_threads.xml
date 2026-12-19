@@ -37,6 +37,15 @@
     <string name="pm_image_uploading">Uploading image…</string>
     <string name="pm_image_failed">Could not upload the image. Try again.</string>
     <string name="pm_choose_reply">Choose a message to reply to.</string>
-    <string name="pm_forum_hint">Reply on forum</string>
-    <string name="pm_comment_hint">Post a comment</string>
+    <string name="pm_forum_hint">Public reply</string>
+    <string name="pm_comment_hint">Comment</string>
+    <string name="pm_thread_actions">Conversation actions</string>
+    <string name="pm_delete_thread">Delete conversation</string>
+    <string name="pm_message_actions">Message actions</string>
+    <string name="pm_copy_text">Copy text</string>
+    <string name="pm_private_mode">Private</string>
+    <string name="pm_dismiss_reply">Cancel reply</string>
+    <string name="pm_detach_image">Remove image</string>
+    <string name="pm_read_thread">Mark conversation as read</string>
+    <string name="pm_read_failed">Could not mark the entire conversation as read. Refresh and try again.</string>
 </resources>

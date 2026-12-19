@@ -9,4 +9,6 @@
     <color name="form_error">#FFB4AB</color>
     <color name="pm_bubble_in">#30343D</color>
     <color name="pm_bubble_out">#203E61</color>
+    <color name="pm_input_surface">#2B2F38</color>
+    <color name="pm_divider">#3C414C</color>
 </resources>

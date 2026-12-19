@@ -187,7 +187,12 @@ public class PmFragmentTabs extends Fragment {
 
         tabLayoutMediator.attach();
 
-        UpdatePm.update(requireContext(), razdel, MainActivity.binding.getRoot());
+        // The conversation list returns pm_unread. Only the classic endpoint needs a separate count.
+        if (AppController.getInstance().isPmThreads()) {
+            UpdatePm.showCount(MainActivity.binding.getRoot());
+        } else {
+            UpdatePm.update(requireContext(), razdel, MainActivity.binding.getRoot());
+        }
 
 
         // Регистрация OnBackPressedCallback

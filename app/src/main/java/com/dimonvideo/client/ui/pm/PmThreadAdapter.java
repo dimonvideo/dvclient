@@ -1,14 +1,21 @@
 package com.dimonvideo.client.ui.pm;
 
+import android.content.ClipData;
+import android.content.ClipDescription;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
+import android.os.Build;
+import android.os.PersistableBundle;
 import android.text.format.DateUtils;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -37,26 +44,35 @@ final class PmThreadAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private final ArrayList<Item> items = new ArrayList<>();
     private final Set<String> keys = new HashSet<>();
     private final boolean history;
-    private final Consumer<Item> open, remove;
+    private final Consumer<Item> open, remove, read;
     private final AsyncHtmlRenderer renderer = new AsyncHtmlRenderer();
     private final DateFormat day = DateFormat.getDateInstance(DateFormat.MEDIUM);
     private final DateFormat time = DateFormat.getTimeInstance(DateFormat.SHORT);
     private boolean writable;
 
-    PmThreadAdapter(boolean history, Consumer<Item> open, Consumer<Item> remove) {
+    PmThreadAdapter(boolean history, Consumer<Item> open, Consumer<Item> remove, Consumer<Item> read) {
         this.history = history;
         this.open = open;
         this.remove = remove;
+        this.read = read;
     }
 
     void submit(PmThreadPage page, boolean reset, Set<Integer> pending) {
+        submit(page, reset, pending, page.writable);
+    }
+
+    void showPreview(PmThreadPage page, Set<Integer> pending) {
+        submit(page, true, pending, false);
+    }
+
+    private void submit(PmThreadPage page, boolean reset, Set<Integer> pending, boolean allowActions) {
         if (reset) {
             keys.clear();
             items.clear();
         }
         int start = items.size();
-        boolean permissionsChanged = writable != page.writable;
-        writable = page.writable;
+        boolean permissionsChanged = writable != allowActions;
+        writable = allowActions;
         for (Item item : page.items) {
             if (history && pending.contains(item.id) && !item.outgoing) continue;
             if (keys.add(item.key)) items.add(item);
@@ -83,6 +99,13 @@ final class PmThreadAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         return !items.isEmpty() && items.get(0).peerId > 0 ? items.get(0) : null;
     }
 
+    int positionOf(Item item) { return items.indexOf(item); }
+
+    void preview(TextView view, Item item) {
+        renderer.bind(view, item.text, false);
+        view.setHint(item.title);
+    }
+
     @Override public int getItemCount() { return items.size(); }
 
     @NonNull @Override public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
@@ -94,7 +117,12 @@ final class PmThreadAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     @Override public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         Item item = items.get(position);
         if (history) bindBubble(((Bubble) holder).view, item, position);
-        else bindCard(((Card) holder).view, item);
+        else {
+            Card card = (Card) holder;
+            card.item = item;
+            card.writable = writable;
+            bindCard(card.view, item);
+        }
     }
 
     private void bindCard(RowPmThreadBinding view, Item item) {
@@ -122,8 +150,20 @@ final class PmThreadAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         }
         view.getRoot().setOnClickListener(v -> open.accept(item));
         view.getRoot().setOnLongClickListener(v -> {
-            if (writable) remove.accept(item);
-            return writable;
+            if (!writable) return false;
+            PopupMenu actions = new PopupMenu(context, v);
+            if (item.unread > 0) {
+                actions.getMenu().add(R.string.pm_read_thread).setOnMenuItemClickListener(action -> {
+                    read.accept(item);
+                    return true;
+                });
+            }
+            actions.getMenu().add(R.string.pm_delete_thread).setOnMenuItemClickListener(action -> {
+                if (writable && items.contains(item)) remove.accept(item);
+                return true;
+            });
+            actions.show();
+            return true;
         });
     }
 
@@ -181,8 +221,27 @@ final class PmThreadAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         renderer.bind(view.body, item.text, true);
         view.reply.setVisibility(writable && item.reply ? View.VISIBLE : View.GONE);
         view.reply.setOnClickListener(v -> open.accept(item));
-        view.remove.setVisibility(writable ? View.VISIBLE : View.GONE);
-        view.remove.setOnClickListener(v -> remove.accept(item));
+        view.messageActions.setOnClickListener(anchor -> {
+            PopupMenu menu = new PopupMenu(context, anchor);
+            String text = view.body.getText().toString().trim();
+            menu.getMenu().add(0, R.string.pm_copy_text, 0, R.string.pm_copy_text).setEnabled(!text.isEmpty())
+                    .setOnMenuItemClickListener(action -> {
+                        ClipData clip = ClipData.newPlainText(null, text);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            PersistableBundle extras = new PersistableBundle();
+                            extras.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true);
+                            clip.getDescription().setExtras(extras);
+                        }
+                        ClipboardManager clipboard = context.getSystemService(ClipboardManager.class);
+                        if (clipboard != null) clipboard.setPrimaryClip(clip);
+                        return true;
+                    });
+            if (writable) menu.getMenu().add(R.string.pm_delete).setOnMenuItemClickListener(action -> {
+                if (writable && items.contains(item)) remove.accept(item);
+                return true;
+            });
+            menu.show();
+        });
     }
 
     @Override public void onViewRecycled(@NonNull RecyclerView.ViewHolder holder) {
@@ -196,6 +255,8 @@ final class PmThreadAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     static final class Card extends RecyclerView.ViewHolder {
         final RowPmThreadBinding view;
+        Item item;
+        boolean writable;
         Card(RowPmThreadBinding view) {
             super(view.getRoot());
             this.view = view;

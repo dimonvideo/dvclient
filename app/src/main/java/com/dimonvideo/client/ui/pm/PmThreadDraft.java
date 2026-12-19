@@ -24,6 +24,7 @@ public final class PmThreadDraft extends ViewModel {
     final MutableLiveData<Boolean> sending = new MutableLiveData<>(false);
     String text = "", image, request;
     int selected;
+    boolean explicitReply, privateReply;
 
     public PmThreadDraft(SavedStateHandle state) {
         Bundle saved = state.get("draft");
@@ -32,6 +33,8 @@ public final class PmThreadDraft extends ViewModel {
             image = saved.getString("image");
             request = saved.getString("request");
             selected = saved.getInt("selected");
+            explicitReply = saved.getBoolean("explicitReply");
+            privateReply = saved.getBoolean("privateReply");
         }
         state.setSavedStateProvider("draft", () -> {
             Bundle draft = new Bundle();
@@ -39,6 +42,8 @@ public final class PmThreadDraft extends ViewModel {
             draft.putString("image", image);
             draft.putString("request", request);
             draft.putInt("selected", selected);
+            draft.putBoolean("explicitReply", explicitReply);
+            draft.putBoolean("privateReply", privateReply);
             return draft;
         });
     }
@@ -49,6 +54,7 @@ public final class PmThreadDraft extends ViewModel {
         text = "";
         image = request = null;
         selected = 0;
+        explicitReply = privateReply = false;
     }
 
     /** Получает только результат своего выбора, в том числе после восстановления окна. */
