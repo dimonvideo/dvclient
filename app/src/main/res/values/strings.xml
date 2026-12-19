@@ -45,7 +45,8 @@
     <string name="theme_black">Dark theme</string>
     <string name="no_records">No Records</string>
     <string name="action_screen">View screen</string>
-    <string name="close">No</string>
+    <string name="close">Close</string>
+    <string name="cover_image">Cover image</string>
     <string name="download">Download</string>
     <string name="download_mod">Download MOD</string>
     <string name="search">Search</string>
@@ -94,7 +95,7 @@
     <string name="no">No</string>
     <string name="register">Registration</string>
     <string name="login">Login</string>
-    <string name="login_btn">SignUp</string>
+    <string name="login_btn">Sign up</string>
     <string name="control">2+6=</string>
     <string name="tab_inbox">Inbox</string>
     <string name="tab_pm">Messages</string>
@@ -137,8 +138,8 @@
     <string name="copy_listtext">Copy description</string>
     <string name="listen_online">Listen online</string>
     <string name="muzon_play_behavior">Play audio on screen tap</string>
-    <string name="whats_new_title">Whats new</string>
-    <string name="whats_new_text">bug fix</string>
+    <string name="whats_new_title">What’s new?</string>
+    <string name="whats_new_text">• Private messages are now grouped into conversations.\n• To restore the previous message list, turn off “Conversations” in Settings.\n• Added support for Persian (Iran) and several languages spoken in CIS countries.\n• The app now checks whether your email address is verified when you sign in.\n• Improved app performance.</string>
     <string name="export">Export settings to a file</string>
     <string name="export_success">Export to SD success</string>
     <string name="import_success">Import success, restart the app.</string>
@@ -167,7 +168,7 @@
     <string name="exit_menu">Exit app</string>
     <string name="action_abuse">Abuse to moderator</string>
     <string name="share_no_email_handler_found">No Email App found!</string>
-    <string name="rules">Accept our <a href="https://dimonvideo.ru/apps/dvclient_privacy_policy.htm">app’s terms of user/user policy</a> and <a href="https://dimonvideo.ru/forum/topic_2397">site rules</a> before sign up.</string>
+    <string name="rules">I accept the <a href="https://dimonvideo.ru/apps/dvclient_privacy_policy.htm">privacy policy</a> and <a href="https://dimonvideo.ru/forum/topic_2397">site rules</a>.</string>
     <string name="btn_sett">Site settings</string>
     <string name="clear_cache">Clear cache</string>
     <string name="clear_cache_success">Cache cleared!</string>
@@ -283,6 +284,7 @@
     <string name="pm_recipient_unavailable">Could not confirm the recipient. Retry when online.</string>
     <string name="pm_members_load_failed">Could not load members. Your current list has been kept.</string>
     <string name="registration_email">Email</string>
+    <string name="registration_email_warning">If you do not verify your email address, your account will be deleted 3 days after registration.</string>
     <string name="pm_permission_title">Notification permission required</string>
     <string name="pm_permission_message">Allow notifications to receive alerts for private messages. Try again?</string>
     <string name="error_details">Error: %1$s</string>

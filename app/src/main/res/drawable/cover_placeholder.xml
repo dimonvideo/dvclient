@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/baseline_image_20"
+    android:insetLeft="100dp"
+    android:insetRight="100dp"
+    android:insetTop="56dp"
+    android:insetBottom="56dp" />

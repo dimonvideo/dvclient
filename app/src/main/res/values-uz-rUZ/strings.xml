@@ -32,6 +32,7 @@
     <string name="no_records">Fayllar topilmadi</string>
     <string name="action_screen">Skrinshotni ochish</string>
     <string name="close">Yopish</string>
+    <string name="cover_image">Material muqovasi</string>
     <string name="download">Yuklab olish</string>
     <string name="download_mod">Modni yuklab olish</string>
     <string name="search">Qidirish</string>
@@ -123,7 +124,7 @@
     <string name="listen_online">Tinglash</string>
     <string name="muzon_play_behavior">Skrinshot bosilganda trekni ijro etish</string>
     <string name="whats_new_title">Nima yangilik?</string>
-    <string name="whats_new_text">Xatolar tuzatildi va ilova ishlashi yaxshilandi.</string>
+    <string name="whats_new_text">• Shaxsiy xabarlar endi suhbatlarga guruhlanadi.\n• Avvalgi xabarlar roʻyxatiga qaytish uchun sozlamalarda «Suhbatlar»ni oʻchiring.\n• Ilova MDH mamlakatlari tillariga va fors tiliga (Eron) tarjima qilindi.\n• Hisobga kirganingizda ilova elektron pochta manzilingiz tasdiqlanganini tekshiradi.\n• Ilovaning ishlash tezligi oshirildi.</string>
     <string name="export">Sozlamalarni SD kartaga eksport qilish</string>
     <string name="export_success">Sozlamalar eksport qilindi</string>
     <string name="import_success">Sozlamalar import qilindi. Ilovani qayta ishga tushiring.</string>
@@ -268,6 +269,7 @@
     <string name="pm_recipient_unavailable">Qabul qiluvchini tekshirib boʻlmadi. Internetga ulangach, qayta urining.</string>
     <string name="pm_members_load_failed">Foydalanuvchilarni yuklab boʻlmadi. Joriy roʻyxat saqlandi.</string>
     <string name="registration_email">Elektron pochta</string>
+    <string name="registration_email_warning">Elektron pochta manzilingizni tasdiqlamasangiz, hisobingiz roʻyxatdan oʻtganingizdan 3 kun oʻtib oʻchiriladi.</string>
     <string name="pm_permission_title">Bildirishnomalar uchun ruxsat</string>
     <string name="pm_permission_message">Shaxsiy xabarlar haqida bildirishnoma olish uchun ilovaga ruxsat berish kerak. Qayta urinasizmi?</string>
     <string name="error_details">Xatolik: %1$s</string>

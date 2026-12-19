@@ -32,6 +32,7 @@
     <string name="no_records">Файлдар табылмады</string>
     <string name="action_screen">Скриншотты ашу</string>
     <string name="close">Жабу</string>
+    <string name="cover_image">Материалдың мұқабасы</string>
     <string name="download">Жүктеп алу</string>
     <string name="download_mod">Модты жүктеп алу</string>
     <string name="search">Іздеу</string>
@@ -123,7 +124,7 @@
     <string name="listen_online">Тыңдау</string>
     <string name="muzon_play_behavior">Скриншотты түрткенде тректі ойнату</string>
     <string name="whats_new_title">Не жаңалық бар?</string>
-    <string name="whats_new_text">Қателер түзетіліп, қолданбаның жұмысы жақсартылды.</string>
+    <string name="whats_new_text">• Жеке хабарламалар енді сұхбаттарға топтастырылады.\n• Бұрынғы хабарламалар тізіміне оралу үшін параметрлердегі «Сұхбаттар» опциясын өшіріңіз.\n• Қолданба ТМД елдерінің тілдеріне және парсы тіліне (Иран) аударылды.\n• Жүйеге кіргенде қолданба электрондық пошта мекенжайыңыздың расталғанын тексереді.\n• Қолданбаның өнімділігі жақсарды.</string>
     <string name="export">Баптауларды SD картасына экспорттау</string>
     <string name="export_success">Баптаулар экспортталды</string>
     <string name="import_success">Баптаулар импортталды. Қолданбаны қайта іске қосыңыз.</string>
@@ -268,6 +269,7 @@
     <string name="pm_recipient_unavailable">Алушыны тексеру мүмкін болмады. Интернетке қосылғанда қайталап көріңіз.</string>
     <string name="pm_members_load_failed">Пайдаланушылар тізімін жүктеу мүмкін болмады. Ағымдағы тізім сақталды.</string>
     <string name="registration_email">Электрондық пошта</string>
+    <string name="registration_email_warning">Электрондық пошта мекенжайыңызды растамасаңыз, аккаунтыңыз тіркелгеннен кейін 3 күн өткен соң жойылады.</string>
     <string name="pm_permission_title">Хабарландыруларға рұқсат</string>
     <string name="pm_permission_message">Жеке хабарламалар туралы ескерту алу үшін қолданбаға рұқсат беру керек. Қайталап көресіз бе?</string>
     <string name="error_details">Қате: %1$s</string>

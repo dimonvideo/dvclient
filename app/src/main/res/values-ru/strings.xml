@@ -44,6 +44,7 @@
     <string name="no_records">Файлов не найдено</string>
     <string name="action_screen">Открыть скрин</string>
     <string name="close">Закрыть</string>
+    <string name="cover_image">Обложка материала</string>
     <string name="download">Скачать</string>
     <string name="download_mod">Скачать мод</string>
     <string name="search">Поиск</string>
@@ -132,9 +133,7 @@
     <string name="listen_online">Прослушать</string>
     <string name="muzon_play_behavior">Прослушать трек по нажатию на скриншот</string>
     <string name="whats_new_title">Что нового?</string>
-    <string name="whats_new_text">
-        - исправлен ряд ошибок и проведены оптимизации.
-    </string>
+    <string name="whats_new_text">• Личные сообщения теперь сгруппированы в беседы.\n• Чтобы вернуть прежний список сообщений, отключите «Беседы» в настройках.\n• Добавлены переводы на языки стран СНГ и на персидский (Иран).\n• При входе приложение проверяет, подтверждён ли адрес электронной почты.\n• Улучшена производительность приложения.</string>
     <string name="export">Экспорт настроек на SD</string>
     <string name="export_success">Экспорт прошел успешно!</string>
     <string name="import_success">Импорт завершен, перезагрузите приложение!</string>
@@ -163,7 +162,7 @@
     <string name="exit_menu">Закрыть программу</string>
     <string name="action_abuse">Пожаловаться на тему</string>
     <string name="share_no_email_handler_found">Приложение для электронной почты не найдено!</string>
-    <string name="rules">Я принимаю <a href="https://dimonvideo.ru/apps/dvclient_privacy_policy.htm">политку безопасности</a> и <a href="https://dimonvideo.ru/forum/topic_2397">правила для посететилей сайта</a> перед регистрацией.</string>
+    <string name="rules">Я принимаю <a href="https://dimonvideo.ru/apps/dvclient_privacy_policy.htm">политику безопасности</a> и <a href="https://dimonvideo.ru/forum/topic_2397">правила сайта</a>.</string>
     <string name="btn_sett">Настройки сайта</string>
     <string name="clear_cache">Очистить кэш</string>
     <string name="clear_cache_success">Кэш очищен!</string>
@@ -263,7 +262,7 @@
     <string name="site_login_required_login">Введите логин</string>
     <string name="site_login_required_password">Введите пароль</string>
     <string name="site_login_rejected">Неверный логин или пароль. Проверьте данные и повторите вход.</string>
-    <string name="site_login_email_unconfirmed">Подтвердите адрес почты по ссылке из письма. Без подтверждения аккаунт будет удалён через 3 дня после регистрации. Если письмо не пришло, войдите на dimonvideo.ru и запросите его повторно.</string>
+    <string name="site_login_email_unconfirmed">Подтвердите адрес электронной почты по ссылке из письма. Иначе ваш аккаунт будет удалён через 3 дня после регистрации. Если письмо не пришло, войдите на dimonvideo.ru и запросите его повторно.</string>
     <string name="site_login_retry">Повторить вход</string>
     <string name="site_login_network_error">Не удалось проверить данные. Проверьте интернет и повторите вход.</string>
     <string name="site_login_in_progress">Выполняется вход…</string>
@@ -274,6 +273,7 @@
     <string name="pm_recipient_unavailable">Не удалось проверить получателя. Повторите при наличии интернета.</string>
     <string name="pm_members_load_failed">Не удалось загрузить пользователей. Текущий список сохранён.</string>
     <string name="registration_email">Электронная почта</string>
+    <string name="registration_email_warning">Если вы не подтвердите адрес электронной почты, аккаунт будет удалён через 3 дня после регистрации.</string>
     <string name="pm_permission_title">Разрешение на уведомления</string>
     <string name="pm_permission_message">Для получения уведомлений о личных сообщениях требуется разрешение. Хотите попробовать снова?</string>
     <string name="error_details">Ошибка: %1$s</string>

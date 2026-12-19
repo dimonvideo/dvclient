@@ -26,6 +26,7 @@ import com.android.volley.Request;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.RequestManager;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.request.RequestOptions;
 import com.dimonvideo.client.Config;
@@ -45,26 +46,25 @@ public class ButtonsActions {
         new Handler(Looper.getMainLooper()).post(() -> {
 
             final Dialog dialog = new Dialog(context);
-
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
             dialog.setContentView(R.layout.screen);
             ImageView image = dialog.findViewById(R.id.screenshot);
-            image.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-
-            Glide.with(context)
+            dialog.findViewById(R.id.btn_close).setOnClickListener(v -> dialog.dismiss());
+            RequestManager requests = Glide.with(context);
+            dialog.setOnDismissListener(ignored -> requests.clear(image));
+            requests
                     .load(image_url)
                     .diskCacheStrategy(DiskCacheStrategy.ALL)
-                    .placeholder(R.drawable.baseline_image_20)
-                    .apply(new RequestOptions().dontTransform())
+                    .placeholder(R.drawable.cover_placeholder)
+                    .dontTransform()
                     .into(image);
 
-            dialog.show();
             Window window = dialog.getWindow();
             if (window != null) {
+                window.setBackgroundDrawableResource(android.R.color.transparent);
                 window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             }
-
-            Button bt_close = dialog.findViewById(R.id.btn_close);
-            bt_close.setOnClickListener(v -> dialog.dismiss());
+            dialog.show();
         });
     }
 

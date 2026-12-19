@@ -1,34 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Copyright (c) 2025. Разработчик: Дмитрий Вороной.
+  ~ Copyright (c) 2026. Разработчик: Дмитрий Вороной.
   ~ Разработано для сайта dimonvideo.ru
   ~ При использовании кода ссылка на проект обязательна.
   -->
 
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
-    android:layout_width="match_parent"
-    android:padding="5dp"
-    android:layout_height="match_parent">
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:layout_margin="8dp"
+    app:cardBackgroundColor="@color/form_surface"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
 
-    <ImageView
+    <com.dimonvideo.client.ui.main.CoverImageView
         android:id="@+id/screenshot"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_gravity="center"
         android:adjustViewBounds="true"
-        android:layout_gravity="center_horizontal|center"
-        android:scaleType="fitCenter"
-        android:padding="20dp"
-        android:contentDescription="@string/app_name" />
-    <Button
+        android:contentDescription="@string/cover_image"
+        android:scaleType="fitCenter" />
+
+    <!-- Крестик остаётся в правом верхнем углу и при письме справа налево. -->
+    <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/btn_close"
-        android:layout_width="match_parent"
-        android:layout_height="30dp"
-        android:layout_margin="10dp"
-        android:background="@color/colorPrimary"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center|center_horizontal"
-        android:text="@string/close"
-        android:textStyle="bold" />
-</LinearLayout>
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|right"
+        android:background="@drawable/cover_close_background"
+        android:contentDescription="@string/close"
+        android:padding="12dp"
+        android:src="@drawable/pm_close_24"
+        app:tint="@android:color/white"
+        tools:ignore="RtlHardcoded" />
+
+</com.google.android.material.card.MaterialCardView>
