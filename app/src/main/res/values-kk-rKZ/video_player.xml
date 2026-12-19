@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_player_close">Бейнені жабу</string>
+    <string name="video_player_error">Бейнені ойнату мүмкін болмады. Байланысты тексеріп, қайталап көріңіз.</string>
+    <string name="video_player_retry">Қайталау</string>
+    <string name="video_player_unavailable">Бейнені қазір ашу мүмкін болмады. Қолданба экранда көрінгенде қайталап көріңіз.</string>
+    <string name="video_player_crop_summary">Бейненің пропорцияларын сақтап, ойнатқышты толық толтыру. Кадр шеттері қиылуы мүмкін. Кадрды толық көру үшін өшіріңіз.</string>
+</resources>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="pm_entries">
+        <item>Өшірулі</item>
+        <item>Қосулы</item>
+    </string-array>
+    <string-array name="uploader_entries">
+        <item>Барлығы</item>
+        <item>Android</item>
+        <item>ДК</item>
+        <item>Symbian</item>
+        <item>Барлық кітап</item>
+        <item>Аудиокітаптар</item>
+        <item>Көркем әдебиет</item>
+        <item>Android ойындары</item>
+        <item>Android қолданбалары</item>
+    </string-array>
+    <string-array name="android_entries">
+        <item>Барлығы</item>
+        <item>Қолданбалар</item>
+        <item>Ойындар</item>
+        <item>Тақырыптар мен тұсқағаздар</item>
+    </string-array>
+    <string-array name="vuploader_entries">
+        <item>Барлығы</item>
+        <item>Фильмдер</item>
+        <item>Сериалдар</item>
+        <item>Бейнеклиптер</item>
+        <item>Күлкілі бейнелер</item>
+    </string-array>
+    <string-array name="muzon_entries">
+        <item>Барлығы</item>
+        <item>Альбомдар</item>
+        <item>Әндер</item>
+        <item>Қоңырау әуендері</item>
+        <item>Басқа</item>
+    </string-array>
+    <string-array name="books_entries">
+        <item>Барлығы</item>
+        <item>Аудиокітаптар</item>
+        <item>Фантастика</item>
+        <item>Фэнтези</item>
+        <item>Басқа</item>
+    </string-array>
+    <string-array name="articles_entries">
+        <item>Барлығы</item>
+        <item>Apple</item>
+        <item>Құрылғыларға шолу</item>
+        <item>ДК</item>
+        <item>Басқа</item>
+    </string-array>
+    <string-array name="news_entries">
+        <item>Барлығы</item>
+        <item>Жабдықтар жаңалықтары</item>
+        <item>Apple жаңалықтары</item>
+        <item>Ойын жаңалықтары</item>
+        <item>Бағдарламалық жасақтама жаңалықтары</item>
+    </string-array>
+    <string-array name="gallery_entries">
+        <item>Барлығы</item>
+        <item>Әзіл</item>
+        <item>Тұсқағаздар</item>
+        <item>Басқа</item>
+    </string-array>
+    <string name="theme_system">Жүйе баптауларына сай</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_player_close">Закрити відео</string>
+    <string name="video_player_error">Не вдалося відтворити відео. Перевірте з’єднання й спробуйте ще раз.</string>
+    <string name="video_player_retry">Повторити</string>
+    <string name="video_player_unavailable">Зараз не вдалося відкрити відео. Спробуйте ще раз, коли застосунок буде на екрані.</string>
+    <string name="video_player_crop_summary">Заповнювати вікно програвача відео зі збереженням пропорцій. Краї кадру можуть обрізатися. Вимкніть, щоб бачити весь кадр.</string>
+</resources>

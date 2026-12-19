@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">Не ўдалося загрузіць даныя</string>
+    <string name="feed_offline_message">Для гэтага спіса пакуль няма захаваных даных. Абнавіце яго, калі сувязь палепшыцца.</string>
+    <string name="feed_saved_notice">Не ўдалося абнавіць даныя. Паказаны захаваныя запісы.</string>
+    <string name="feed_retry">Абнавіць</string>
+</resources>

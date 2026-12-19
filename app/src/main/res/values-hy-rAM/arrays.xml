@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="pm_entries">
+        <item>Անջատված</item>
+        <item>Միացված</item>
+    </string-array>
+    <string-array name="uploader_entries">
+        <item>Բոլորը</item>
+        <item>Android</item>
+        <item>Համակարգիչ</item>
+        <item>Symbian</item>
+        <item>Բոլոր գրքերը</item>
+        <item>Աուդիոգրքեր</item>
+        <item>Գեղարվեստական գրականություն</item>
+        <item>Android-ի խաղեր</item>
+        <item>Android-ի հավելվածներ</item>
+    </string-array>
+    <string-array name="android_entries">
+        <item>Բոլորը</item>
+        <item>Հավելվածներ</item>
+        <item>Խաղեր</item>
+        <item>Թեմաներ և պաստառներ</item>
+    </string-array>
+    <string-array name="vuploader_entries">
+        <item>Բոլորը</item>
+        <item>Ֆիլմեր</item>
+        <item>Սերիալներ</item>
+        <item>Տեսահոլովակներ</item>
+        <item>Զվարճալի տեսանյութեր</item>
+    </string-array>
+    <string-array name="muzon_entries">
+        <item>Բոլորը</item>
+        <item>Ալբոմներ</item>
+        <item>Երգեր</item>
+        <item>Զանգի մեղեդիներ</item>
+        <item>Այլ</item>
+    </string-array>
+    <string-array name="books_entries">
+        <item>Բոլորը</item>
+        <item>Աուդիոգրքեր</item>
+        <item>Ֆանտաստիկա</item>
+        <item>Ֆենթեզի</item>
+        <item>Այլ</item>
+    </string-array>
+    <string-array name="articles_entries">
+        <item>Բոլորը</item>
+        <item>Apple</item>
+        <item>Սարքերի ակնարկներ</item>
+        <item>Համակարգիչ</item>
+        <item>Այլ</item>
+    </string-array>
+    <string-array name="news_entries">
+        <item>Բոլորը</item>
+        <item>Սարքավորումների նորություններ</item>
+        <item>Apple-ի նորություններ</item>
+        <item>Խաղերի նորություններ</item>
+        <item>Ծրագրային ապահովման նորություններ</item>
+    </string-array>
+    <string-array name="gallery_entries">
+        <item>Բոլորը</item>
+        <item>Հումոր</item>
+        <item>Պաստառներ</item>
+        <item>Այլ</item>
+    </string-array>
+    <string name="theme_system">Ըստ համակարգի կարգավորումների</string>
+</resources>

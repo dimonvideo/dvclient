@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">Не вдалося завантажити дані</string>
+    <string name="feed_offline_message">Для цього списку ще немає збережених даних. Оновіть його, коли зв’язок покращиться.</string>
+    <string name="feed_saved_notice">Не вдалося оновити дані. Показано збережені записи.</string>
+    <string name="feed_retry">Оновити</string>
+</resources>

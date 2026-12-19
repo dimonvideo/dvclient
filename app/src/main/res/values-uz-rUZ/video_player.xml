@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_player_close">Videoni yopish</string>
+    <string name="video_player_error">Videoni ijro etib boʻlmadi. Aloqani tekshiring va qayta urining.</string>
+    <string name="video_player_retry">Qayta urinish</string>
+    <string name="video_player_unavailable">Videoni hozir ochib boʻlmadi. Ilova ekranda koʻringanda qayta urining.</string>
+    <string name="video_player_crop_summary">Video nisbatlarini saqlagan holda pleyer oynasini toʻldirish. Kadr chetlari kesilishi mumkin. Kadrni toʻliq koʻrish uchun bu sozlamani oʻchiring.</string>
+</resources>

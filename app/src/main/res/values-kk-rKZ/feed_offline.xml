@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">Деректерді жүктеу мүмкін болмады</string>
+    <string name="feed_offline_message">Бұл тізім үшін сақталған деректер әзірге жоқ. Байланыс жақсарғанда тізімді жаңартыңыз.</string>
+    <string name="feed_saved_notice">Деректерді жаңарту мүмкін болмады. Сақталған жазбалар көрсетілді.</string>
+    <string name="feed_retry">Жаңарту</string>
+</resources>
