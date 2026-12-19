@@ -3,21 +3,27 @@ package com.dimonvideo.client.ui.pm;
 import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.dimonvideo.client.R;
-import com.dimonvideo.client.adater.PmComposerFragment;
+import com.dimonvideo.client.adater.PmMessageDialog.RuntimeOperations;
 import com.dimonvideo.client.databinding.FragmentPmThreadsBinding;
+import com.dimonvideo.client.databinding.PmThreadComposerBinding;
 import com.dimonvideo.client.model.FeedPm;
 import com.dimonvideo.client.ui.pm.PmThreadPage.Item;
 import com.dimonvideo.client.util.AppController;
 import com.dimonvideo.client.util.MessageEvent;
+import com.dimonvideo.client.util.pm.PmAttachmentOwner;
 import com.dimonvideo.client.util.pm.PmDeletionEvent;
 import com.dimonvideo.client.util.pm.PmDeletionQueue;
 import com.dimonvideo.client.util.pm.PmHttpTransport;
@@ -30,11 +36,10 @@ import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 import org.json.JSONException;
 
-import java.text.DateFormat;
 import java.util.Collections;
-import java.util.Date;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 
 /** Карточки листаются вниз, в истории более ранние сообщения догружаются сверху. */
 public class PmThreadsFragment extends Fragment {
@@ -43,6 +48,8 @@ public class PmThreadsFragment extends Fragment {
     private FragmentPmThreadsBinding binding;
     private PmThreadAdapter adapter;
     private Dialog confirmation;
+    private PmThreadDraft draft;
+    private Item target;
     private LinearLayoutManager layout;
     private String account, thread, next;
     private int folder, filter, generation;
@@ -50,6 +57,7 @@ public class PmThreadsFragment extends Fragment {
     private Set<Integer> pending = Collections.emptySet();
     private final SharedPreferences.OnSharedPreferenceChangeListener listener = (prefs, key) -> {
         if (binding != null && !Objects.equals(account, PmDeletionQueue.currentAccountKey())) {
+            if (draft != null) draft.clear();
             clearRows();
             if (isResumed()) refresh();
         }
@@ -73,7 +81,9 @@ public class PmThreadsFragment extends Fragment {
             }
         });
         binding.refresh.setOnRefreshListener(this::refresh);
+        binding.action.setOnClickListener(v -> load());
         if (history) {
+            if (folder != 5) setupComposer();
             binding.header.setVisibility(View.VISIBLE);
             binding.latest.setOnClickListener(v -> refresh());
             binding.back.setOnClickListener(v -> mailbox().closeHistory());
@@ -124,6 +134,8 @@ public class PmThreadsFragment extends Fragment {
         PmHttpTransport.queue(requireContext()).cancelAll(tag);
         binding.title.setText("");
         binding.action.setVisibility(View.GONE);
+        binding.composer.getRoot().setVisibility(View.GONE);
+        target = null;
         binding.remove.setVisibility(View.GONE);
         adapter = new PmThreadAdapter(history, this::open,
                 item -> confirmRemoval(history ? thread : item.key, item.id));
@@ -212,36 +224,150 @@ public class PmThreadsFragment extends Fragment {
         binding.progress.setVisibility(busy ? View.VISIBLE : View.GONE);
         if (!loading) binding.refresh.setRefreshing(false);
         binding.refresh.setEnabled(!removing);
-        binding.remove.setEnabled(!busy);
+        if (draft == null) binding.remove.setEnabled(!busy);
         binding.latest.setEnabled(!busy);
         binding.status.setVisibility(failed || (!busy && adapter.getItemCount() == 0) ? View.VISIBLE : View.GONE);
         binding.status.setText(!failed ? R.string.no_data_available
                 : adapter.getItemCount() == 0 ? R.string.pm_load_threads_failed : R.string.pm_load_more_failed);
-        Item target = history ? adapter.replyTarget() : null;
-        binding.action.setVisibility(failed || target != null ? View.VISIBLE : View.GONE);
-        if (failed) binding.action.setText(R.string.pm_retry);
-        else if (target != null && target.reply) binding.action.setText(getString(R.string.pm_reply_author, target.author));
-        else binding.action.setText(R.string.pm_send);
-        binding.action.setEnabled(!removing);
-        binding.action.setOnClickListener(v -> {
-            if (failed) load();
-            else if (target != null) open(target);
+        binding.action.setVisibility(failed ? View.VISIBLE : View.GONE);
+        if (draft != null) renderComposer();
+    }
+
+    private void setupComposer() {
+        draft = new ViewModelProvider(this).get(PmThreadDraft.class);
+        PmThreadComposerBinding editor = binding.composer;
+        String owner = requireArguments().getString("account");
+        if (owner == null || !owner.equals(PmDeletionQueue.currentAccountKey())) {
+            draft.clear();
+            return;
+        }
+        editor.input.setText(draft.text);
+        editor.input.setSelection(draft.text.length());
+        editor.input.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+            @Override public void afterTextChanged(Editable s) {
+                draft.text = s.toString();
+                if (target != null && s.length() > 0) draft.selected = target.id;
+            }
         });
+        // Учитываем высоту, оставшуюся после появления клавиатуры и системных панелей.
+        binding.getRoot().addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            int lines = Math.max(1, Math.min(5, (b - t) / (4 * editor.input.getLineHeight())));
+            if (editor.input.getMaxLines() != lines) editor.input.setMaxLines(lines);
+        });
+        editor.attach.setOnClickListener(v -> {
+            if (target == null || draft.busy() || !current(generation)) return;
+            draft.selected = target.id;
+            draft.request = UUID.randomUUID().toString();
+            if (!new RuntimeOperations(requireActivity()).pickImage(draft.request, account)) {
+                draft.request = null;
+                Toast.makeText(requireContext(), R.string.pm_attachment_unavailable, Toast.LENGTH_SHORT).show();
+            }
+            renderComposer();
+        });
+        editor.send.setOnClickListener(v -> submit(true));
+        editor.privately.setOnClickListener(v -> submit(false));
+        View.OnClickListener remove = v -> {
+            if (target != null) confirmRemoval(thread, target.id);
+        };
+        editor.removeSource.setOnClickListener(remove);
+        editor.removeNotification.setOnClickListener(remove);
+        draft.sending.observe(getViewLifecycleOwner(), sending -> {
+            if (!sending && draft.text.isEmpty()) editor.input.getText().clear();
+            renderComposer();
+        });
+        PmAttachmentOwner uploads = new ViewModelProvider(requireActivity()).get(PmAttachmentOwner.class);
+        uploads.changes().observe(getViewLifecycleOwner(), ignored -> {
+            draft.receive(uploads, owner);
+            renderComposer();
+        });
+        draft.receive(uploads, owner);
+    }
+
+    private void renderComposer() {
+        PmThreadComposerBinding editor = binding.composer;
+        binding.remove.setEnabled(!loading && !removing && !draft.busy());
+        Item latest = adapter.replyTarget();
+        if (latest == null) {
+            target = null;
+            editor.getRoot().setVisibility(View.GONE);
+            return;
+        }
+        editor.getRoot().setVisibility(View.VISIBLE);
+        target = draft.selected == 0 ? latest : adapter.replyTarget(draft.selected);
+        // Если исходное сообщение исчезло, автоматически продолжить можно только с тем же собеседником.
+        boolean personal = thread.startsWith("u-");
+        boolean empty = draft.text.isEmpty() && draft.image == null && !draft.busy();
+        if (target == null && (personal || empty)) {
+            draft.selected = 0;
+            target = latest;
+        }
+        boolean missing = target == null;
+        boolean forum = !missing && "forum".equals(target.target);
+        boolean publish = forum || (!missing && "comment".equals(target.target));
+        boolean sending = Boolean.TRUE.equals(draft.sending.getValue());
+        boolean ready = !draft.busy() && !removing && !loading && !missing;
+        editor.input.setEnabled(!sending && !removing);
+        if (missing) editor.field.setHint(getString(R.string.pm_choose_reply));
+        else if (publish) editor.field.setHint(getString(forum ? R.string.pm_forum_hint : R.string.pm_comment_hint));
+        else if (target.reply && !personal) {
+            editor.field.setHint(getString(R.string.pm_reply_author, target.author));
+        } else editor.field.setHint(getString(R.string.pm_message_text));
+        editor.send.setContentDescription(getString(forum ? R.string.pm_forum_reply
+                : publish ? R.string.pm_comment_reply : R.string.pm_send));
+        editor.send.setTooltipText(editor.send.getContentDescription());
+        editor.secondary.setVisibility(publish ? View.VISIBLE : View.GONE);
+        if (publish) editor.privately.setText(target.author.isEmpty() ? getString(R.string.pm_reply_privately)
+                : getString(R.string.pm_private_author, target.author));
+        editor.removeSource.setVisibility(publish || missing ? View.GONE : View.VISIBLE);
+        editor.attachment.setVisibility(draft.request != null || draft.image != null ? View.VISIBLE : View.GONE);
+        editor.attachment.setText(draft.request != null ? R.string.pm_image_uploading : R.string.success_image);
+        editor.send.setEnabled(ready);
+        editor.privately.setEnabled(ready);
+        editor.removeSource.setEnabled(ready);
+        editor.removeNotification.setEnabled(ready);
+        editor.attach.setEnabled(ready);
     }
 
     private void open(Item item) {
         if (!isResumed() || removing || !current(generation)) return;
         if (!history) {
             mailbox().openHistory(item.key, PmThreadAdapter.title(requireContext(), item));
+        } else if (draft != null && !draft.busy() && adapter.replyTarget(item.id) == item) {
+            draft.selected = item.id;
+            renderComposer();
+            View input = binding.composer.input;
+            input.requestFocus();
+            requireContext().getSystemService(InputMethodManager.class).showSoftInput(input, 0);
+        }
+    }
+
+    private void submit(boolean primary) {
+        if (!isResumed() || target == null || loading || removing || draft.busy() || !current(generation)) return;
+        if (draft.text.trim().isEmpty() && draft.image == null) {
+            binding.composer.input.setError(getString(R.string.pm_empty_reply));
             return;
         }
-        FeedPm feed = item.composer(folder, requireArguments().getString("title"),
-                item.time == 0 ? "" : DateFormat.getDateTimeInstance().format(new Date(item.time)));
-        if (feed != null) PmComposerFragment.openThread(requireContext(), feed, !item.reply);
+        Item source = target;
+        FeedPm feed = source.composer(folder, requireArguments().getString("title"), "");
+        if (feed == null) return;
+        if (!primary || feed.getPublicTarget().isEmpty()) {
+            draft.send(account, feed, !source.reply, false);
+            return;
+        }
+        int token = generation;
+        int label = "forum".equals(feed.getPublicTarget()) ? R.string.pm_forum_reply : R.string.pm_comment_reply;
+        confirmation = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(label).setMessage(R.string.pm_public_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(label, (dialog, which) -> {
+                    if (current(token) && target == source && !removing) draft.send(account, feed, false, true);
+                }).show();
     }
 
     private void confirmRemoval(String key, int messageId) {
-        if (!isResumed() || loading || removing || !current(generation)) return;
+        if (!isResumed() || loading || removing || (draft != null && draft.busy()) || !current(generation)) return;
         int token = generation;
         confirmation = new MaterialAlertDialogBuilder(requireContext())
                 .setMessage(messageId == 0 ? R.string.pm_remove_thread : R.string.pm_remove_message)
@@ -285,6 +411,7 @@ public class PmThreadsFragment extends Fragment {
         binding.rows.setAdapter(null);
         binding = null;
         adapter = null;
+        target = null;
         layout = null;
         super.onDestroyView();
     }

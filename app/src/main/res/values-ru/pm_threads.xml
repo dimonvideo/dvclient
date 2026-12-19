@@ -30,4 +30,11 @@
     <string name="pm_service_other">Прочие служебные</string>
     <string name="pm_back_threads">К списку бесед</string>
     <string name="pm_load_threads_failed">Не удалось загрузить беседы. В настройках можно вернуться к обычному списку.</string>
+    <string name="pm_private_author">Ответить лично · %1$s</string>
+    <string name="pm_delete_source">Удалить исходное сообщение</string>
+    <string name="pm_image_uploading">Загрузка изображения…</string>
+    <string name="pm_image_failed">Не удалось загрузить изображение. Попробуйте ещё раз.</string>
+    <string name="pm_choose_reply">Выберите сообщение для ответа.</string>
+    <string name="pm_forum_hint">На форум</string>
+    <string name="pm_comment_hint">В комментарии</string>
 </resources>

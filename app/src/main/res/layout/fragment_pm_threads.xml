@@ -98,6 +98,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/action"
+        android:text="@string/pm_retry"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="12dp"
@@ -105,4 +106,7 @@
         android:textColor="@color/form_on_primary"
         android:visibility="gone"
         app:backgroundTint="@color/form_primary" />
+    <include
+        android:id="@+id/composer"
+        layout="@layout/pm_thread_composer" />
 </LinearLayout>

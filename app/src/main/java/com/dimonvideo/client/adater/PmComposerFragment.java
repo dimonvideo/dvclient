@@ -54,10 +54,6 @@ public class PmComposerFragment extends DialogFragment {
     /** Allows FragmentManager to reconstruct the sheet after configuration change or process death. */
     public PmComposerFragment() { }
 
-    public static void openThread(Context context, FeedPm feed, boolean member) {
-        open(context, feed, member, new PmMessageDialog.Draft());
-    }
-
     /** Opens one lifecycle-owned sheet while retaining full message, recipient and unsent content. */
     static boolean open(Context context, FeedPm feed, boolean member, PmMessageDialog.Draft draft) {
         return open(context, feed, member, draft, null);
