@@ -282,4 +282,8 @@
     <string name="pm_recipient_loading">Resolving recipient…</string>
     <string name="pm_recipient_unavailable">Could not confirm the recipient. Retry when online.</string>
     <string name="pm_members_load_failed">Could not load members. Your current list has been kept.</string>
+    <string name="registration_email">Email</string>
+    <string name="pm_permission_title">Notification permission required</string>
+    <string name="pm_permission_message">Allow notifications to receive alerts for private messages. Try again?</string>
+    <string name="error_details">Error: %1$s</string>
 </resources>

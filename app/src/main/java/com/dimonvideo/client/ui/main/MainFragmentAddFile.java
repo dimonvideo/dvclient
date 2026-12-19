@@ -190,7 +190,7 @@ public class MainFragmentAddFile extends Fragment {
                     ProgressHelper.dismissDialog();
                 }
             }, error -> {
-                Toast.makeText(requireContext(), "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), getString(R.string.error_details, error.getMessage()), Toast.LENGTH_SHORT).show();
                 Log.e("MainFragmentAddFile", "Volley error", error);
                 ProgressHelper.dismissDialog();
             }) {

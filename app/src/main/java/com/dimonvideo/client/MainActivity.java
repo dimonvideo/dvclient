@@ -474,10 +474,10 @@ public class MainActivity extends AppCompatActivity {
             if (!allGranted) {
                 if (shouldShowRequestPermissionRationale()) {
                     new AlertDialog.Builder(this)
-                            .setTitle("Разрешения необходимы")
-                            .setMessage("Для получения уведомлений о личных сообщениях требуется разрешение. Хотите попробовать снова?")
-                            .setPositiveButton("Да", (dialog, which) -> requestPermissions())
-                            .setNegativeButton("Нет", (dialog, which) -> dialog.dismiss())
+                            .setTitle(R.string.pm_permission_title)
+                            .setMessage(R.string.pm_permission_message)
+                            .setPositiveButton(R.string.ok, (dialog, which) -> requestPermissions())
+                            .setNegativeButton(R.string.no, (dialog, which) -> dialog.dismiss())
                             .show();
                 }
             }

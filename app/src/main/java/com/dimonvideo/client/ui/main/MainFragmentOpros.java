@@ -94,7 +94,7 @@ public class MainFragmentOpros extends BottomSheetDialogFragment {
         btn_new.setOnClickListener(v -> {
             ForumFragmentPosts fragment = new ForumFragmentPosts();
             Bundle bundle = new Bundle();
-            bundle.putString(Config.TAG_TITLE, "Предложи опрос!");
+            bundle.putString(Config.TAG_TITLE, getString(R.string.predlog_vote));
             bundle.putString(Config.TAG_ID, "1728149578");
             bundle.putString(Config.TAG_RAZDEL, "8");
             fragment.setArguments(bundle);
@@ -105,7 +105,7 @@ public class MainFragmentOpros extends BottomSheetDialogFragment {
         btn_result.setOnClickListener(v -> {
             ForumFragmentPosts fragment = new ForumFragmentPosts();
             Bundle bundle = new Bundle();
-            bundle.putString(Config.TAG_TITLE, "Результаты опросов");
+            bundle.putString(Config.TAG_TITLE, getString(R.string.results_vote));
             bundle.putString(Config.TAG_ID, "1728131216");
             bundle.putString(Config.TAG_RAZDEL, "8");
             fragment.setArguments(bundle);

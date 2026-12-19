@@ -436,6 +436,25 @@ public class PmThreadsTest {
         assertTrue(form.input.getMeasuredWidth() >= 180);
     }
 
+    @Test @Config(qualifiers = "fa-rIR-w360dp-h640dp-mdpi")
+    public void iranConversationMirrorsNavigationAndReplyDestinations() throws Exception {
+        PmThreadsFragment fragment = history("forum", true,
+                message(21, false).put("author", "Alice").put("target", "forum"));
+        PmThreadComposerBinding form = editor(fragment);
+        View root = fragment.requireView();
+        root.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 360, 540);
+        assertEquals(View.LAYOUT_DIRECTION_RTL, root.getLayoutDirection());
+        assertTrue(root.findViewById(R.id.back).getLeft() > root.findViewById(R.id.latest).getLeft());
+        assertTrue(form.publish.getLeft() > form.privately.getLeft());
+        assertEquals("در انجمن", form.publish.getText().toString());
+        assertEquals("خصوصی", form.privately.getText().toString());
+        assertTrue(form.recipient.getText().toString().contains("Alice"));
+        form.privately.performClick();
+        assertEquals("پاسخ خصوصی", form.send.getContentDescription().toString());
+    }
+
     @Test public void replyingInPrivateChatCanBeCancelledWithoutLosingText() throws Exception {
         PmThreadsFragment fragment = history("u-7", true, message(22, false), message(21, false));
         PmThreadComposerBinding form = editor(fragment);

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">بارگیری اطلاعات ممکن نشد</string>
+    <string name="feed_offline_message">هنوز اطلاعاتی برای این فهرست ذخیره نشده است. وقتی اتصال اینترنت بهتر شد، فهرست را تازه‌سازی کنید.</string>
+    <string name="feed_saved_notice">به‌روزرسانی ممکن نشد. موارد ذخیره‌شده نمایش داده می‌شوند.</string>
+    <string name="feed_retry">تازه‌سازی</string>
+</resources>

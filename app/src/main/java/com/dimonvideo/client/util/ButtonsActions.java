@@ -289,7 +289,7 @@ public class ButtonsActions {
     private static void showErrorToast(Context context, VolleyError error) {
 
         if (context != null) {
-            Toast.makeText(context, "ERROR: "+error, Toast.LENGTH_LONG).show();
+            Toast.makeText(context, context.getString(R.string.error_details, error), Toast.LENGTH_LONG).show();
         }
     }
 }
