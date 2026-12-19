@@ -37,6 +37,7 @@ import com.dimonvideo.client.util.pm.PmDeletionEvent;
 import com.dimonvideo.client.util.pm.PmDeletionQueue;
 import com.dimonvideo.client.util.pm.PmHttpTransport;
 import com.dimonvideo.client.util.pm.PmThreadApi;
+import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayout;
 
@@ -62,6 +63,7 @@ public class PmThreadsFragment extends Fragment {
     private LinearLayoutManager layout;
     private String account, thread, next;
     private int folder, filter, generation;
+    private int toolbarScrollFlags;
     private boolean history, loading, failed, modifying, awaitingReadCount;
     private Set<Integer> pending = Collections.emptySet();
     private final SharedPreferences.OnSharedPreferenceChangeListener listener = (prefs, key) -> {
@@ -133,21 +135,32 @@ public class PmThreadsFragment extends Fragment {
         super.onSaveInstanceState(out);
     }
 
-    // Hide the entire shortcut, including unread updates arriving while the conversation is open.
-    private void showShortcut(boolean visible) {
+    private void setHistoryActive(boolean active) {
         if (!history) return;
         View shortcut = requireActivity().findViewById(R.id.pmShortcut);
-        if (shortcut != null) shortcut.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (shortcut != null) shortcut.setVisibility(active ? View.GONE : View.VISIBLE);
+
+        // ScrollingViewBehavior прибавляет ход сворачивания панели к высоте экрана.
+        // В истории нижний край списка и редактора должен оставаться внутри SafeWindowInsets.
+        View toolbar = requireActivity().findViewById(R.id.toolbar);
+        if (toolbar == null || !(toolbar.getParent() instanceof AppBarLayout)) return;
+        AppBarLayout.LayoutParams params = (AppBarLayout.LayoutParams) toolbar.getLayoutParams();
+        if (active) {
+            toolbarScrollFlags = params.getScrollFlags();
+            ((AppBarLayout) toolbar.getParent()).setExpanded(true, false);
+        }
+        params.setScrollFlags(active ? AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL : toolbarScrollFlags);
+        toolbar.setLayoutParams(params);
     }
 
     @Override public void onPause() {
-        showShortcut(true);
+        setHistoryActive(false);
         super.onPause();
     }
 
     @Override public void onResume() {
         super.onResume();
-        showShortcut(false);
+        setHistoryActive(true);
         AppController app = AppController.getInstance();
         if (!app.isPmThreads()) return;
         boolean showTabs = !history && app.isPmThreadTabs();
@@ -165,6 +178,8 @@ public class PmThreadsFragment extends Fragment {
         inbox.detach(tag);
         PmHttpTransport.queue(requireContext()).cancelAll(tag);
         binding.title.setText("");
+        binding.pmEmpty.getRoot().setVisibility(View.GONE);
+        binding.status.setVisibility(View.GONE);
         binding.action.setVisibility(View.GONE);
         binding.composer.getRoot().setVisibility(View.GONE);
         target = null;
@@ -266,9 +281,14 @@ public class PmThreadsFragment extends Fragment {
         binding.refresh.setEnabled(!modifying);
         if (draft == null) binding.threadActions.setEnabled(!busy);
         binding.latest.setEnabled(!busy);
-        binding.status.setVisibility(failed || (!busy && adapter.getItemCount() == 0) ? View.VISIBLE : View.GONE);
-        binding.status.setText(!failed ? R.string.no_data_available
-                : adapter.getItemCount() == 0 ? R.string.pm_load_threads_failed : R.string.pm_load_more_failed);
+        if (!busy && !failed && adapter.getItemCount() == 0 && next.isEmpty()) {
+            PmEmptyState.show(binding.pmEmpty, history ? -1 : folder, !history, filter);
+        } else {
+            binding.pmEmpty.getRoot().setVisibility(View.GONE);
+        }
+        binding.status.setVisibility(failed ? View.VISIBLE : View.GONE);
+        if (failed) binding.status.setText(adapter.getItemCount() == 0
+                ? R.string.pm_load_threads_failed : R.string.pm_load_more_failed);
         binding.action.setVisibility(failed && !busy ? View.VISIBLE : View.GONE);
         if (draft != null) renderComposer();
     }

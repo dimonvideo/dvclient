@@ -1,0 +1,15 @@
+<resources>
+    <string name="pm_empty_messages">Повідомлень поки немає</string>
+    <string name="pm_empty_threads">Бесід поки немає</string>
+    <string name="pm_empty_service">Немає службових бесід</string>
+    <string name="pm_empty_users">Немає бесід із користувачами</string>
+    <string name="pm_empty_trash">Кошик порожній</string>
+    <string name="pm_empty_inbox_hint">Тут з’являться особисті повідомлення та сповіщення.</string>
+    <string name="pm_empty_sent_hint">Тут зберігаються копії надісланих повідомлень.</string>
+    <string name="pm_empty_archive_hint">Тут з’являться повідомлення, які ви перенесете до архіву.</string>
+    <string name="pm_empty_outgoing_hint">Тут видно повідомлення, які одержувачі ще не прочитали.</string>
+    <string name="pm_empty_trash_hint">Сюди потрапляють повідомлення під час очищення інших папок.</string>
+    <string name="discussion_empty">Обговорення поки немає</string>
+    <string name="discussion_first">Будьте першими!</string>
+    <string name="comments_empty">Коментарів не знайдено</string>
+</resources>

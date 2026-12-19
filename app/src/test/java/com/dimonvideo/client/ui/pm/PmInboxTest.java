@@ -288,6 +288,9 @@ public class PmInboxTest {
         ReflectionHelpers.callInstanceMethod(requests.get(1), "deliverResponse",
                 ReflectionHelpers.ClassParameter.from(Object.class, new JSONArray()));
         waitFor(() -> rows.getAdapter().getItemCount() == 0);
+        android.widget.TextView title = activity.get().findViewById(R.id.emptyTitle);
+        assertTrue(title.isShown());
+        assertEquals(app.getString(R.string.pm_empty_messages), title.getText());
         assertEquals(2, requests.size());
     }
 

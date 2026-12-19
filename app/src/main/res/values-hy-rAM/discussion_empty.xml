@@ -1,0 +1,15 @@
+<resources>
+    <string name="pm_empty_messages">Դեռ հաղորդագրություններ չկան</string>
+    <string name="pm_empty_threads">Դեռ զրույցներ չկան</string>
+    <string name="pm_empty_service">Ծառայողական զրույցներ չկան</string>
+    <string name="pm_empty_users">Օգտատերերի հետ զրույցներ չկան</string>
+    <string name="pm_empty_trash">Աղբարկղը դատարկ է</string>
+    <string name="pm_empty_inbox_hint">Այստեղ կհայտնվեն անձնական հաղորդագրություններն ու ծանուցումները։</string>
+    <string name="pm_empty_sent_hint">Այստեղ պահվում են ուղարկված հաղորդագրությունների պատճենները։</string>
+    <string name="pm_empty_archive_hint">Այստեղ կհայտնվեն արխիվ տեղափոխված հաղորդագրությունները։</string>
+    <string name="pm_empty_outgoing_hint">Այստեղ երևում են այն հաղորդագրությունները, որոնք ստացողները դեռ չեն կարդացել։</string>
+    <string name="pm_empty_trash_hint">Այլ պանակները մաքրելիս հաղորդագրությունները տեղափոխվում են այստեղ։</string>
+    <string name="discussion_empty">Քննարկումը դեռ չի սկսվել</string>
+    <string name="discussion_first">Եղե՛ք առաջինը։</string>
+    <string name="comments_empty">Մեկնաբանություններ չեն գտնվել</string>
+</resources>

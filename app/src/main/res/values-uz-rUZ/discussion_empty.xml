@@ -1,0 +1,15 @@
+<resources>
+    <string name="pm_empty_messages">Hozircha xabarlar yoʻq</string>
+    <string name="pm_empty_threads">Hozircha suhbatlar yoʻq</string>
+    <string name="pm_empty_service">Xizmat xabarlari yoʻq</string>
+    <string name="pm_empty_users">Foydalanuvchilar bilan suhbatlar yoʻq</string>
+    <string name="pm_empty_trash">Savat boʻsh</string>
+    <string name="pm_empty_inbox_hint">Bu yerda shaxsiy xabarlar va bildirishnomalar koʻrinadi.</string>
+    <string name="pm_empty_sent_hint">Bu yerda yuborilgan xabarlarning nusxalari saqlanadi.</string>
+    <string name="pm_empty_archive_hint">Arxivga oʻtkazgan xabarlaringiz shu yerda koʻrinadi.</string>
+    <string name="pm_empty_outgoing_hint">Bu yerda qabul qiluvchilar hali oʻqimagan xabarlar koʻrinadi.</string>
+    <string name="pm_empty_trash_hint">Boshqa jildlarni tozalaganingizda xabarlar shu yerga tushadi.</string>
+    <string name="discussion_empty">Hozircha muhokama yoʻq</string>
+    <string name="discussion_first">Birinchi boʻlib fikr bildiring!</string>
+    <string name="comments_empty">Izohlar topilmadi</string>
+</resources>

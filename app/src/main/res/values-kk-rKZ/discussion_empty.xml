@@ -1,0 +1,15 @@
+<resources>
+    <string name="pm_empty_messages">Әзірге хабарлама жоқ</string>
+    <string name="pm_empty_threads">Әзірге сұхбат жоқ</string>
+    <string name="pm_empty_service">Қызметтік сұхбаттар жоқ</string>
+    <string name="pm_empty_users">Пайдаланушылармен сұхбаттар жоқ</string>
+    <string name="pm_empty_trash">Себет бос</string>
+    <string name="pm_empty_inbox_hint">Мұнда жеке хабарламалар мен хабарландырулар көрсетіледі.</string>
+    <string name="pm_empty_sent_hint">Мұнда жіберілген хабарламалардың көшірмелері сақталады.</string>
+    <string name="pm_empty_archive_hint">Мұнда мұрағатқа көшірген хабарламаларыңыз көрсетіледі.</string>
+    <string name="pm_empty_outgoing_hint">Мұнда алушылар әлі оқымаған хабарламалар көрсетіледі.</string>
+    <string name="pm_empty_trash_hint">Басқа қалталарды тазалағанда хабарламалар осында түседі.</string>
+    <string name="discussion_empty">Әзірге талқылау жоқ</string>
+    <string name="discussion_first">Бірінші болып пікір қалдырыңыз!</string>
+    <string name="comments_empty">Пікірлер табылмады</string>
+</resources>

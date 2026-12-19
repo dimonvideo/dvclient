@@ -10,6 +10,7 @@ import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.DialogInterface;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
 import android.os.Bundle;
@@ -17,26 +18,37 @@ import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
+import android.widget.FrameLayout;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.graphics.ColorUtils;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager2.widget.ViewPager2;
 
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.NoCache;
 import com.dimonvideo.client.R;
+import com.dimonvideo.client.adater.AdapterTabs;
+import com.dimonvideo.client.databinding.ActivityMainBinding;
+import com.dimonvideo.client.databinding.DiscussionEmptyBinding;
 import com.dimonvideo.client.databinding.PmThreadComposerBinding;
 import com.dimonvideo.client.model.FeedPm;
 import com.dimonvideo.client.util.AppController;
+import com.dimonvideo.client.util.SafeWindowInsets;
 import com.dimonvideo.client.util.pm.PmAttachmentEvent;
 import com.dimonvideo.client.util.pm.PmAttachmentOwner;
 import com.dimonvideo.client.util.pm.PmDeletionQueue;
 import com.dimonvideo.client.util.pm.PmHttpTransport;
+import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.shape.MaterialShapeDrawable;
 import com.google.android.material.tabs.TabLayout;
 
@@ -125,6 +137,34 @@ public class PmThreadsTest {
         assertTrue(mailbox.getChildFragmentManager().findFragmentById(R.id.pm_mailbox) instanceof PmThreadsFragment);
     }
 
+    @Test @Config(qualifiers = "ru-night")
+    public void emptyFolderAndFiltersHaveSeparateLabelsAndNeverReplaceAnError() throws Exception {
+        PmMailboxFragment mailbox = PmMailboxFragment.create(5);
+        activity.get().getSupportFragmentManager().beginTransaction().add(android.R.id.content, mailbox).commitNow();
+        DiscussionEmptyBinding empty = DiscussionEmptyBinding.bind(mailbox.requireView().findViewById(R.id.pmEmpty));
+        TabLayout tabs = mailbox.requireView().findViewById(R.id.filters);
+        JSONObject page = new JSONObject().put("ok", true).put("writable", true).put("next", "")
+                .put("items", new JSONArray());
+        assertEquals(View.GONE, empty.getRoot().getVisibility());
+        deliver(page);
+        assertEquals(View.VISIBLE, empty.getRoot().getVisibility());
+        assertNotNull(empty.emptyIllustration.getDrawable());
+        assertEquals("Корзина пуста", empty.emptyTitle.getText());
+        assertEquals(View.VISIBLE, empty.emptyHint.getVisibility());
+        tabs.selectTab(tabs.getTabAt(1));
+        assertEquals(View.GONE, empty.getRoot().getVisibility());
+        deliver(page);
+        assertEquals("Нет служебных бесед", empty.emptyTitle.getText());
+        assertEquals(View.GONE, empty.emptyHint.getVisibility());
+        tabs.selectTab(tabs.getTabAt(2));
+        deliver(page);
+        assertEquals("Нет бесед с пользователями", empty.emptyTitle.getText());
+        tabs.selectTab(tabs.getTabAt(0));
+        deliver(new JSONObject().put("ok", false));
+        assertEquals(View.GONE, empty.getRoot().getVisibility());
+        assertEquals(View.VISIBLE, mailbox.requireView().findViewById(R.id.action).getVisibility());
+    }
+
     @Test public void hidingTabsResetsActiveFilterAndReenablingShowsAll() throws Exception {
         PmMailboxFragment mailbox = PmMailboxFragment.create(0);
         activity.get().getSupportFragmentManager().beginTransaction().add(android.R.id.content, mailbox).commitNow();
@@ -176,6 +216,10 @@ public class PmThreadsTest {
         assertTrue(last.getUrl().endsWith("?op=25"));
         String body = new String(last.getBody(), StandardCharsets.UTF_8);
         assertTrue(body.contains("folder=5") && body.contains("thread=forum-25"));
+        deliver(new JSONObject().put("ok", true).put("writable", true).put("next", "")
+                .put("items", new JSONArray().put(message(21, false).put("reply", false))));
+        assertEquals(View.GONE, mailbox.requireView().findViewById(R.id.composer).getVisibility());
+        assertEquals(View.GONE, mailbox.requireView().findViewById(R.id.pmEmpty).getVisibility());
         activity.get().getOnBackPressedDispatcher().onBackPressed();
         mailbox.getChildFragmentManager().executePendingTransactions();
         assertEquals(0, mailbox.getChildFragmentManager().getBackStackEntryCount());
@@ -519,6 +563,56 @@ public class PmThreadsTest {
         mailbox.closeHistory();
         mailbox.getChildFragmentManager().executePendingTransactions();
         assertEquals(View.VISIBLE, shortcut.getVisibility());
+    }
+
+    @Test @Config(sdk = {35, 37}, qualifiers = "ru-w360dp-h640dp-night-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void historyFitsBelowToolbarAndAboveNavigationAndKeyboard() throws Exception {
+        ActivityMainBinding main = ActivityMainBinding.inflate(activity.get().getLayoutInflater());
+        FrameLayout root = main.getRoot();
+        activity.get().setContentView(root);
+        SafeWindowInsets.apply(activity.get().getWindow(), root);
+        PmMailboxFragment mailbox = PmMailboxFragment.create(0);
+        Fragment tabs = new Fragment(R.layout.fragment_tabs);
+        activity.get().getSupportFragmentManager().beginTransaction().add(R.id.nav_host_fragment, tabs).commitNow();
+        AdapterTabs pages = new AdapterTabs(tabs.getChildFragmentManager(), tabs.getLifecycle());
+        pages.addFragment(mailbox);
+        ViewPager2 pager = tabs.requireView().findViewById(R.id.view_pager);
+        pager.setAdapter(pages);
+        root.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 360, 640);
+        mailbox.openHistory("forum-25", "Тема");
+        mailbox.getChildFragmentManager().executePendingTransactions();
+        for (int i = 0; i < 200 && !last.getUrl().endsWith("?op=25"); i++) {
+            Thread.sleep(10);
+            ShadowLooper.shadowMainLooper().idle();
+        }
+        assertTrue(last.getUrl().endsWith("?op=25"));
+        deliver(new JSONObject().put("ok", true).put("writable", true).put("next", "")
+                .put("items", new JSONArray().put(message(21, false).put("target", "forum"))));
+        PmThreadComposerBinding form = PmThreadComposerBinding.bind(root.findViewById(R.id.composer));
+        assertEquals(View.VISIBLE, form.getRoot().getVisibility());
+        for (int ime : new int[]{0, 300, 370, 0}) {
+            ViewCompat.dispatchApplyWindowInsets(root, new WindowInsetsCompat.Builder()
+                    .setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(0, 24, 0, 48))
+                    .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, ime)).build());
+            root.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, 360, 640);
+            Rect bounds = new Rect();
+            for (View control : new View[]{form.input, form.send, form.getRoot()}) {
+                control.getDrawingRect(bounds);
+                root.offsetDescendantRectToMyCoords(control, bounds);
+                assertTrue(ime + " " + bounds, bounds.height() >= 48);
+                assertTrue(bounds.toString(), bounds.bottom <= 640 - Math.max(48, ime));
+            }
+            assertEquals(640 - Math.max(48, ime), bounds.bottom);
+        }
+        mailbox.closeHistory();
+        mailbox.getChildFragmentManager().executePendingTransactions();
+        AppBarLayout.LayoutParams params = (AppBarLayout.LayoutParams) main.appBarMain.toolbar.getLayoutParams();
+        assertTrue(params.getScrollFlags() != 0);
     }
 
     @Test @Config(qualifiers = "ru-w360dp-h640dp-night-mdpi")

@@ -31,6 +31,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -40,6 +41,7 @@ import com.dimonvideo.client.Config;
 import com.dimonvideo.client.MainActivity;
 import com.dimonvideo.client.R;
 import com.dimonvideo.client.adater.AdapterForumPosts;
+import com.dimonvideo.client.adater.DiscussionFooter;
 import com.dimonvideo.client.databinding.CommentsListBinding;
 import com.dimonvideo.client.model.FeedForum;
 import com.dimonvideo.client.util.AppController;
@@ -64,6 +66,8 @@ import java.util.Objects;
 public class ForumFragmentPosts extends BottomSheetDialogFragment {
 
     private List<FeedForum> listFeed;
+    private DiscussionFooter empty;
+    private JsonArrayRequest pageRequest;
     private AdapterForumPosts adapter;
     private int requestCount = 1;
     private ProgressBar progressBar, ProgressBarBottom;
@@ -152,8 +156,6 @@ public class ForumFragmentPosts extends BottomSheetDialogFragment {
         ImageView search_icon = binding.searchIcon;
         EditText searchText = binding.search;
 
-        // получение данных
-        getData();
         adapter = new AdapterForumPosts(listFeed);
         TextView title = binding.title;
         if (t_name != null) title.setText(t_name);
@@ -164,7 +166,11 @@ public class ForumFragmentPosts extends BottomSheetDialogFragment {
         horizontalDecoration.setDrawable(horizontalDivider);
         recyclerView.addItemDecoration(horizontalDecoration);
 
-        recyclerView.setAdapter(adapter);
+        empty = new DiscussionFooter(R.string.discussion_empty, auth_state > 0 && controller.isUserGroup() <= 4
+                && getArguments() != null && "open".equals(getArguments().getString(Config.TAG_STATE)));
+        recyclerView.setAdapter(new ConcatAdapter(adapter, empty));
+        requestCount = 1;
+        getData();
 
         // показ кнопки наверх
         FloatingActionButton fab = binding.fabTop;
@@ -185,7 +191,7 @@ public class ForumFragmentPosts extends BottomSheetDialogFragment {
                 super.onScrollStateChanged(recyclerView, newState);
 
                 // подгрузка ленты
-                if (isLastItemDisplaying(recyclerView)) {
+                if (empty.getItemCount() == 0 && isLastItemDisplaying(recyclerView)) {
                     getData();
                 }
             }
@@ -201,13 +207,22 @@ public class ForumFragmentPosts extends BottomSheetDialogFragment {
 
         btnSend.setOnClickListener(v -> {
             String text = textInput.getText().toString();
-            NetworkUtils.sendPm(getContext(), Integer.parseInt(tid), BBCodes.imageCodes(text, image_uploaded, razdel), 2, null, 0);
-            textInput.getText().clear();
-            InputMethodManager imm = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
-            imm.hideSoftInputFromWindow(textInput.getWindowToken(), 0);
-            imagePick.setVisibility(View.GONE);
-            requestCount = 1;
-            getData();
+            btnSend.setEnabled(false);
+            NetworkUtils.sendPm(requireContext(), Integer.parseInt(tid), BBCodes.imageCodes(text, image_uploaded, razdel), 2, null, 0,
+                    new NetworkUtils.PmOperationCallback() {
+                        @Override public void onSuccess() {
+                            if (binding == null || binding.post.btnSend != btnSend) return;
+                            btnSend.setEnabled(true);
+                            if (text.contentEquals(textInput.getText())) textInput.getText().clear();
+                            InputMethodManager imm = requireContext().getSystemService(InputMethodManager.class);
+                            imm.hideSoftInputFromWindow(textInput.getWindowToken(), 0);
+                            imagePick.setVisibility(View.GONE);
+                            requestCount = 1;
+                            getData();
+                        }
+
+                        @Override public void onError() { btnSend.setEnabled(true); }
+                    });
         });
 
         ImageView imageDismiss = binding.dismiss;
@@ -258,6 +273,7 @@ public class ForumFragmentPosts extends BottomSheetDialogFragment {
         String url = Config.FORUM_POSTS_URL;
         return new JsonArrayRequest(url + requestCount + s_url,
                 response -> {
+                    pageRequest = null;
                     progressBar.setVisibility(View.GONE);
                     ProgressBarBottom.setVisibility(View.GONE);
                     if (requestCount == 1) {
@@ -279,9 +295,9 @@ public class ForumFragmentPosts extends BottomSheetDialogFragment {
                             jsonFeed.setDate(json.getString(Config.TAG_DATE));
                             jsonFeed.setState(json.getString(Config.TAG_STATE));
                             jsonFeed.setPinned(json.getString(Config.TAG_PINNED));
-                            jsonFeed.setComments(json.getInt(Config.TAG_COMMENTS));
+                            jsonFeed.setComments(json.optInt(Config.TAG_COMMENTS));
                             jsonFeed.setTime(json.getLong(Config.TAG_TIME));
-                            jsonFeed.setHits(json.getInt(Config.TAG_HITS));
+                            jsonFeed.setHits(json.optInt(Config.TAG_HITS));
                             jsonFeed.setNewtopic(json.getInt(Config.TAG_NEW_TOPIC));
                             jsonFeed.setTopic_id(json.getInt(Config.TAG_TOPIC_ID));
                             jsonFeed.setMin(json.getInt(Config.TAG_MIN));
@@ -290,21 +306,31 @@ public class ForumFragmentPosts extends BottomSheetDialogFragment {
                         }
                         listFeed.add(jsonFeed);
                     }
-                    recyclerView.post(() -> {
-                        adapter.notifyDataSetChanged();
-                    });
+                    adapter.notifyDataSetChanged();
+                    empty.setVisible(listFeed.isEmpty()
+                            || (listFeed.size() == 1 && listFeed.get(0).getNewtopic() == 1));
                 },
                 error -> {
+                    pageRequest = null;
                     progressBar.setVisibility(View.GONE);
                     ProgressBarBottom.setVisibility(View.GONE);
+                    if (listFeed.isEmpty()) {
+                        binding.emptyView.setText(R.string.error_network);
+                        binding.emptyView.setVisibility(View.VISIBLE);
+                    }
                 });
     }
 
     // получение данных и увеличение номера страницы
     private void getData() {
+        if (requestCount == 1) {
+            if (pageRequest != null) pageRequest.cancel();
+            empty.setVisible(false);
+            binding.emptyView.setVisibility(View.GONE);
+        } else if (pageRequest != null) return;
         progressBar.setVisibility(View.VISIBLE);
-        controller.addToRequestQueue(getDataFromServer(requestCount));
-        requestCount++;
+        pageRequest = getDataFromServer(requestCount++);
+        controller.addToRequestQueue(pageRequest);
     }
 
     // опредление последнего элемента
@@ -320,7 +346,6 @@ public class ForumFragmentPosts extends BottomSheetDialogFragment {
         if (EventBus.getDefault().isRegistered(this)) EventBus.getDefault().unregister(this);
         if (ProgressHelper.isDialogVisible()) ProgressHelper.dismissDialog();
         super.onDestroy();
-        binding = null;
     }
 
     @Override
@@ -337,9 +362,11 @@ public class ForumFragmentPosts extends BottomSheetDialogFragment {
         if (EventBus.getDefault().isRegistered(this)) EventBus.getDefault().unregister(this);
     }
 
-    @Override
-    public void onDetach() {
-        super.onDetach();
+    @Override public void onDestroyView() {
+        if (pageRequest != null) pageRequest.cancel();
+        pageRequest = null;
+        recyclerView.setAdapter(null);
+        binding = null;
+        super.onDestroyView();
     }
-
 }

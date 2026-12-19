@@ -6,10 +6,8 @@
 
 package com.dimonvideo.client.ui.main;
 
-import android.annotation.SuppressLint;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,12 +23,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.SimpleItemAnimator;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
-import com.android.volley.toolbox.JsonArrayRequest;
 import com.dimonvideo.client.Config;
 import com.dimonvideo.client.R;
-import com.dimonvideo.client.adater.AdapterComments;
+import com.dimonvideo.client.adater.DiscussionFooter;
 import com.dimonvideo.client.databinding.FragmentHomeBinding;
-import com.dimonvideo.client.model.FeedForum;
 import com.dimonvideo.client.util.AppController;
 import com.dimonvideo.client.util.GetRazdelName;
 import com.dimonvideo.client.util.MessageEvent;
@@ -39,24 +35,18 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
-import org.json.JSONException;
-import org.json.JSONObject;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
 public class MainFragmentCommentsTab extends Fragment {
 
-    private List<FeedForum> listFeed;
-    private AdapterComments adapter;
+    private CommentList comments;
     private SwipeRefreshLayout swipLayout;
     private int requestCount = 1;
     private ProgressBar progressBar, ProgressBarBottom;
     private String razdel = "10";
     private FragmentHomeBinding binding;
     private RecyclerView recyclerView;
-    private  String url = Config.COMMENTS_READS_URL;
     private AppController controller;
 
     public MainFragmentCommentsTab() {
@@ -78,8 +68,6 @@ public class MainFragmentCommentsTab extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
 
-        requestCount = 1;
-
         if (!EventBus.getDefault().isRegistered(this)) {
             EventBus.getDefault().register(this);
         }
@@ -88,17 +76,12 @@ public class MainFragmentCommentsTab extends Fragment {
             EventBus.getDefault().postSticky(new MessageEvent(razdel, null, null, null, null, null));
         }
 
-        listFeed = new ArrayList<>();
-
         controller = AppController.getInstance();
 
         progressBar = binding.progressbar;
         progressBar.setVisibility(View.VISIBLE);
         ProgressBarBottom = binding.ProgressBarBottom;
         ProgressBarBottom.setVisibility(View.GONE);
-        // получение данных
-        getData();
-        adapter = new AdapterComments(listFeed, getContext());
         recyclerView = binding.recyclerView;
 
         // разделитель позиций
@@ -113,7 +96,11 @@ public class MainFragmentCommentsTab extends Fragment {
         recyclerView.setDrawingCacheQuality(View.DRAWING_CACHE_QUALITY_HIGH);
         recyclerView.setItemViewCacheSize(10);
         ((SimpleItemAnimator) Objects.requireNonNull(recyclerView.getItemAnimator())).setSupportsChangeAnimations(false);
-        recyclerView.setAdapter(adapter);
+        swipLayout = binding.swipeLayout;
+        comments = new CommentList(recyclerView, binding.emptyView, null,
+                new DiscussionFooter(R.string.comments_empty, false));
+        requestCount = 1;
+        getData();
 
         // показ кнопки наверх
         FloatingActionButton fab = binding.fabTop;
@@ -134,7 +121,7 @@ public class MainFragmentCommentsTab extends Fragment {
                 super.onScrollStateChanged(recyclerView, newState);
 
                 // подгрузка ленты
-                if (isLastItemDisplaying(recyclerView)) {
+                if (comments.canLoadMore() && isLastItemDisplaying(recyclerView)) {
                     getData();
                 }
             }
@@ -144,73 +131,23 @@ public class MainFragmentCommentsTab extends Fragment {
         });
 
         // обновление
-        swipLayout = binding.swipeLayout;
         swipLayout.setOnRefreshListener(() -> {
             requestCount = 1;
-            listFeed.clear();
             getData();
-            swipLayout.setRefreshing(false);
         });
     }
 
-
-
-    // запрос к серверу апи
-    @SuppressLint("NotifyDataSetChanged")
-    private JsonArrayRequest getDataFromServer(int requestCount) {
-
-        String key = GetRazdelName.getRazdelName(razdel, 0);
-
-        if ((razdel.equals("18") || razdel.equals("new"))) url = Config.COMMENTS_NEW_READS_URL;
-
-        Log.v("---", url + key + "&min=" + requestCount  + "&lid=0");
-
-        return new JsonArrayRequest(url + key + "&min=" + requestCount  + "&lid=0",
-                response -> {
-                    if (requestCount == 1) {
-                        listFeed.clear();
-                        recyclerView.post(() -> recyclerView.scrollToPosition(0));
-                    }
-                    progressBar.setVisibility(View.GONE);
-                    ProgressBarBottom.setVisibility(View.GONE);
-                    for (int i = 0; i < response.length(); i++) {
-                        FeedForum jsonFeed = new FeedForum();
-                        JSONObject json;
-                        try {
-                            json = response.getJSONObject(i);
-                            jsonFeed.setImageUrl(json.getString(Config.TAG_IMAGE_URL));
-                            jsonFeed.setTitle(json.getString(Config.TAG_TITLE));
-                            jsonFeed.setText(json.getString(Config.TAG_TEXT));
-                            jsonFeed.setDate(json.getString(Config.TAG_DATE));
-                            jsonFeed.setUser(json.getString(Config.TAG_USER));
-                            jsonFeed.setRazdel(json.getString(Config.TAG_RAZDEL));
-                            jsonFeed.setCategory(json.getString(Config.TAG_CATEGORY));
-                            jsonFeed.setState(json.getString(Config.TAG_RAZDEL));
-                            jsonFeed.setTime(json.getLong(Config.TAG_TIME));
-                            jsonFeed.setId(json.getInt(Config.TAG_ID));
-                            jsonFeed.setPost_id(json.getInt(Config.TAG_POST_ID));
-                            jsonFeed.setMin(json.getInt(Config.TAG_MIN));
-                        } catch (JSONException ignored) {
-
-                        }
-                        listFeed.add(jsonFeed);
-                    }
-                    recyclerView.post(() -> {
-                        adapter.notifyDataSetChanged();
-                    });
-                    Log.e("---", String.valueOf(response));
-                },
-                error -> {
-                    progressBar.setVisibility(View.GONE);
-                    ProgressBarBottom.setVisibility(View.GONE);
-                });
-    }
-
-    // получение данных и увеличение номера страницы
     private void getData() {
+        String key = GetRazdelName.getRazdelName(razdel, 0);
+        String url = "18".equals(razdel) || "new".equals(razdel)
+                ? Config.COMMENTS_NEW_READS_URL : Config.COMMENTS_READS_URL;
         ProgressBarBottom.setVisibility(View.VISIBLE);
-        controller.addToRequestQueue(getDataFromServer(requestCount));
-        requestCount++;
+        int page = requestCount++;
+        comments.load(url + key + "&min=" + page + "&lid=0", page == 1, () -> {
+            progressBar.setVisibility(View.GONE);
+            ProgressBarBottom.setVisibility(View.GONE);
+            swipLayout.setRefreshing(false);
+        });
     }
 
     // опредление последнего элемента
@@ -226,7 +163,6 @@ public class MainFragmentCommentsTab extends Fragment {
     public void onDestroy() {
         if (EventBus.getDefault().isRegistered(this)) EventBus.getDefault().unregister(this);
         super.onDestroy();
-        binding = null;
     }
 
     @Override
@@ -241,5 +177,12 @@ public class MainFragmentCommentsTab extends Fragment {
     public void onStop() {
         super.onStop();
         if (EventBus.getDefault().isRegistered(this)) EventBus.getDefault().unregister(this);
+    }
+
+    @Override public void onDestroyView() {
+        comments.close();
+        comments = null;
+        binding = null;
+        super.onDestroyView();
     }
 }

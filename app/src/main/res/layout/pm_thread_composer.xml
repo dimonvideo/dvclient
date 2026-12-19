@@ -19,99 +19,112 @@
         android:paddingVertical="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintWidth_max="680dp">
 
-        <LinearLayout
-            android:id="@+id/replyContext"
+        <!-- При высокой клавиатуре прокручиваем цитату и выбор адресата, оставляя ввод и отправку на месте. -->
+        <ScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:visibility="gone">
-
-            <View
-                android:layout_width="3dp"
-                android:layout_height="36dp"
-                android:layout_marginHorizontal="8dp"
-                android:background="@color/form_primary" />
+            android:layout_weight="1">
 
             <LinearLayout
-                android:id="@+id/quote"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:accessibilityLiveRegion="polite"
-                android:background="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:minHeight="48dp"
                 android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/recipient"
+                <LinearLayout
+                    android:id="@+id/replyContext"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="2"
-                    android:textColor="@color/form_primary"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:visibility="gone">
 
-                <TextView
-                    android:id="@+id/preview"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:singleLine="true"
-                    android:textColor="@color/form_on_surface_variant"
-                    android:textColorHint="@color/form_on_surface_variant"
-                    android:textColorLink="@color/form_on_surface_variant"
-                    android:textSize="13sp" />
+                    <View
+                        android:layout_width="3dp"
+                        android:layout_height="36dp"
+                        android:layout_marginHorizontal="8dp"
+                        android:background="@color/form_primary" />
 
-                <TextView
-                    android:id="@+id/attachment"
+                    <LinearLayout
+                        android:id="@+id/quote"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:accessibilityLiveRegion="polite"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/recipient"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:textColor="@color/form_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/preview"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:singleLine="true"
+                            android:textColor="@color/form_on_surface_variant"
+                            android:textColorHint="@color/form_on_surface_variant"
+                            android:textColorLink="@color/form_on_surface_variant"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/attachment"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:accessibilityLiveRegion="polite"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="@color/form_on_surface_variant"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/detach"
+                        style="@style/PmIconButton"
+                        android:contentDescription="@string/pm_detach_image"
+                        android:src="@drawable/pm_close_24" />
+
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/cancelReply"
+                        style="@style/PmIconButton"
+                        android:contentDescription="@string/pm_dismiss_reply"
+                        android:src="@drawable/pm_close_24" />
+                </LinearLayout>
+
+                <RadioGroup
+                    android:id="@+id/destination"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:accessibilityLiveRegion="polite"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/form_on_surface_variant"
-                    android:textSize="13sp"
-                    android:visibility="gone" />
+                    android:layout_marginBottom="6dp"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <androidx.appcompat.widget.AppCompatRadioButton
+                        android:id="@+id/publish"
+                        style="@style/PmDestination"
+                        android:layout_marginEnd="4dp"
+                        android:text="@string/pm_forum_hint" />
+
+                    <androidx.appcompat.widget.AppCompatRadioButton
+                        android:id="@+id/privately"
+                        style="@style/PmDestination"
+                        android:layout_marginStart="4dp"
+                        android:text="@string/pm_private_mode" />
+                </RadioGroup>
             </LinearLayout>
-
-            <androidx.appcompat.widget.AppCompatImageButton
-                android:id="@+id/detach"
-                style="@style/PmIconButton"
-                android:contentDescription="@string/pm_detach_image"
-                android:src="@drawable/pm_close_24" />
-
-            <androidx.appcompat.widget.AppCompatImageButton
-                android:id="@+id/cancelReply"
-                style="@style/PmIconButton"
-                android:contentDescription="@string/pm_dismiss_reply"
-                android:src="@drawable/pm_close_24" />
-        </LinearLayout>
-
-        <RadioGroup
-            android:id="@+id/destination"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
-            android:orientation="horizontal"
-            android:visibility="gone">
-
-            <androidx.appcompat.widget.AppCompatRadioButton
-                android:id="@+id/publish"
-                style="@style/PmDestination"
-                android:layout_marginEnd="4dp"
-                android:text="@string/pm_forum_hint" />
-
-            <androidx.appcompat.widget.AppCompatRadioButton
-                android:id="@+id/privately"
-                style="@style/PmDestination"
-                android:layout_marginStart="4dp"
-                android:text="@string/pm_private_mode" />
-        </RadioGroup>
+        </ScrollView>
 
         <LinearLayout
             android:layout_width="match_parent"

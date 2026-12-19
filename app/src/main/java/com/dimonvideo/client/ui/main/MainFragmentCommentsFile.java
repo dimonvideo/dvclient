@@ -6,7 +6,6 @@
 
 package com.dimonvideo.client.ui.main;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
@@ -33,13 +32,11 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.SimpleItemAnimator;
 
-import com.android.volley.toolbox.JsonArrayRequest;
 import com.dimonvideo.client.Config;
 import com.dimonvideo.client.MainActivity;
 import com.dimonvideo.client.R;
-import com.dimonvideo.client.adater.AdapterComments;
+import com.dimonvideo.client.adater.DiscussionFooter;
 import com.dimonvideo.client.databinding.CommentsListBinding;
-import com.dimonvideo.client.model.FeedForum;
 import com.dimonvideo.client.util.AppController;
 import com.dimonvideo.client.util.BBCodes;
 import com.dimonvideo.client.util.MessageEvent;
@@ -51,22 +48,17 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
-import org.json.JSONException;
-import org.json.JSONObject;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
 public class MainFragmentCommentsFile extends BottomSheetDialogFragment {
-    private List<FeedForum> listFeed;
-    private AdapterComments adapter;
+    private CommentList comments;
     private String comm_url;
     private String file_title;
     private String image_uploaded;
     private String razdel, lid;
     private int requestCount = 1;
-    private ProgressBar progressBar, ProgressBarBottom;
+    private ProgressBar progressBar;
     private CommentsListBinding binding;
     private String story = null;
     private Button imagePick;
@@ -134,21 +126,14 @@ public class MainFragmentCommentsFile extends BottomSheetDialogFragment {
 
         recyclerView = binding.recyclerView;
 
-        listFeed = new ArrayList<>();
-
         progressBar = binding.progressbar;
         progressBar.setVisibility(View.VISIBLE);
-        ProgressBarBottom = binding.ProgressBarBottom;
-        ProgressBarBottom.setVisibility(View.GONE);
+        binding.ProgressBarBottom.setVisibility(View.GONE);
         TextView title = binding.title;
         if (file_title != null) title.setText(file_title);
         ImageView search_icon = binding.searchIcon;
         search_icon.setVisibility(View.GONE);
 
-
-        // получение данных
-        getData();
-        adapter = new AdapterComments(listFeed, getContext());
         // разделитель позиций
         DividerItemDecoration horizontalDecoration = new DividerItemDecoration(recyclerView.getContext(), DividerItemDecoration.VERTICAL);
         Drawable horizontalDivider = ContextCompat.getDrawable(requireContext(), R.drawable.divider);
@@ -161,9 +146,12 @@ public class MainFragmentCommentsFile extends BottomSheetDialogFragment {
         recyclerView.setDrawingCacheQuality(View.DRAWING_CACHE_QUALITY_HIGH);
         recyclerView.setItemViewCacheSize(10);
         ((SimpleItemAnimator) Objects.requireNonNull(recyclerView.getItemAnimator())).setSupportsChangeAnimations(false);
-        recyclerView.setAdapter(adapter);
-
-        recyclerView.setAdapter(adapter);
+        boolean canReply = auth_state > 0 && controller.isUserGroup() <= 4
+                && !"Read_only".equals(controller.userName(""));
+        comments = new CommentList(recyclerView, binding.emptyView, file_title,
+                new DiscussionFooter(R.string.discussion_empty, canReply));
+        requestCount = 1;
+        getData();
 
         // показ кнопки наверх
         FloatingActionButton fab = binding.fabTop;
@@ -184,7 +172,7 @@ public class MainFragmentCommentsFile extends BottomSheetDialogFragment {
                 super.onScrollStateChanged(recyclerView, newState);
 
                 // подгрузка ленты
-                if (isLastItemDisplaying(recyclerView)) {
+                if (comments.canLoadMore() && isLastItemDisplaying(recyclerView)) {
                     getData();
                 }
             }
@@ -202,13 +190,22 @@ public class MainFragmentCommentsFile extends BottomSheetDialogFragment {
 
         btnSend.setOnClickListener(v -> {
             String text = textInput.getText().toString();
-            NetworkUtils.sendPm(getContext(), Integer.parseInt(lid), BBCodes.imageCodes(text, image_uploaded, razdel), 20, razdel, 0);
-            textInput.getText().clear();
-            InputMethodManager imm = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
-            imm.hideSoftInputFromWindow(textInput.getWindowToken(), 0);
-            imagePick.setVisibility(View.GONE);
-            requestCount = 1;
-            getData();
+            btnSend.setEnabled(false);
+            NetworkUtils.sendPm(requireContext(), Integer.parseInt(lid), BBCodes.imageCodes(text, image_uploaded, razdel), 20, razdel, 0,
+                    new NetworkUtils.PmOperationCallback() {
+                        @Override public void onSuccess() {
+                            if (binding == null || binding.post.btnSend != btnSend) return;
+                            btnSend.setEnabled(true);
+                            if (text.contentEquals(textInput.getText())) textInput.getText().clear();
+                            InputMethodManager imm = requireContext().getSystemService(InputMethodManager.class);
+                            imm.hideSoftInputFromWindow(textInput.getWindowToken(), 0);
+                            imagePick.setVisibility(View.GONE);
+                            requestCount = 1;
+                            getData();
+                        }
+
+                        @Override public void onError() { btnSend.setEnabled(true); }
+                    });
         });
 
         imagePick = binding.post.imgBtn;
@@ -222,59 +219,12 @@ public class MainFragmentCommentsFile extends BottomSheetDialogFragment {
         imageDismiss.setOnClickListener(v -> {
             dismiss();
         });
-
-
-                }
-    // запрос к серверу апи
-    @SuppressLint("NotifyDataSetChanged")
-    private JsonArrayRequest getDataFromServer(int requestCount) {
-
-        return new JsonArrayRequest(comm_url + requestCount,
-                response -> {
-                    if (requestCount == 1) {
-                        listFeed.clear();
-                        recyclerView.post(() -> recyclerView.scrollToPosition(0));
-                    }
-                    progressBar.setVisibility(View.GONE);
-                    ProgressBarBottom.setVisibility(View.GONE);
-                    for (int i = 0; i < response.length(); i++) {
-                        FeedForum jsonFeed = new FeedForum();
-                        JSONObject json;
-                        try {
-                            json = response.getJSONObject(i);
-                            jsonFeed.setImageUrl(json.getString(Config.TAG_IMAGE_URL));
-                            jsonFeed.setTitle(file_title);
-                            jsonFeed.setText(json.getString(Config.TAG_TEXT));
-                            jsonFeed.setDate(json.getString(Config.TAG_DATE));
-                            jsonFeed.setUser(json.getString(Config.TAG_USER));
-                            jsonFeed.setCategory(json.getString(Config.TAG_CATEGORY));
-                            jsonFeed.setState(json.getString(Config.TAG_RAZDEL));
-                            jsonFeed.setRazdel(json.getString(Config.TAG_RAZDEL));
-                            jsonFeed.setTime(json.getLong(Config.TAG_TIME));
-                            jsonFeed.setId(json.getInt(Config.TAG_ID));
-                            jsonFeed.setPost_id(json.getInt(Config.TAG_POST_ID));
-                            jsonFeed.setMin(json.getInt(Config.TAG_MIN));
-                        } catch (JSONException ignored) {
-
-                        }
-                        listFeed.add(jsonFeed);
-                    }
-                    recyclerView.post(() -> {
-                        adapter.notifyDataSetChanged();
-                    });
-
-                },
-                error -> {
-                    progressBar.setVisibility(View.GONE);
-                    ProgressBarBottom.setVisibility(View.GONE);
-                });
     }
 
-    // получение данных и увеличение номера страницы
     private void getData() {
         progressBar.setVisibility(View.VISIBLE);
-        controller.addToRequestQueue(getDataFromServer(requestCount));
-        requestCount++;
+        int page = requestCount++;
+        comments.load(comm_url + page, page == 1, () -> progressBar.setVisibility(View.GONE));
     }
 
     // определение последнего элемента
@@ -290,7 +240,6 @@ public class MainFragmentCommentsFile extends BottomSheetDialogFragment {
     public void onDestroy() {
         if (EventBus.getDefault().isRegistered(this)) EventBus.getDefault().unregister(this);
         super.onDestroy();
-        binding = null;
     }
 
     @Override
@@ -314,6 +263,9 @@ public class MainFragmentCommentsFile extends BottomSheetDialogFragment {
 
     @Override
     public void onDestroyView() {
+        comments.close();
+        comments = null;
+        binding = null;
         super.onDestroyView();
     }
 

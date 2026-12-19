@@ -271,7 +271,7 @@ public class AdapterForumPosts extends RecyclerView.Adapter<RecyclerView.ViewHol
     public void onViewRecycled(@NonNull RecyclerView.ViewHolder holder) {
         ItemViewHolder item = (ItemViewHolder) holder;
         htmlRenderer.clear(item.textViewText);
-        Glide.with(item.itemView.getContext()).clear(item.imageView);
+        Glide.with(item.itemView.getContext().getApplicationContext()).clear(item.imageView);
         super.onViewRecycled(holder);
     }
 

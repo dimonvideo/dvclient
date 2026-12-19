@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.SimpleItemAnimator;
 import com.dimonvideo.client.R;
 import com.dimonvideo.client.adater.AdapterPm;
+import com.dimonvideo.client.databinding.DiscussionEmptyBinding;
 import com.dimonvideo.client.databinding.FragmentHomeBinding;
 import com.dimonvideo.client.model.FeedPm;
 import com.dimonvideo.client.util.AppController;
@@ -45,6 +46,7 @@ import java.util.Set;
 /** Displays a continuous mailbox with guarded pagination and durable deletion filtering. */
 public class PmFragment extends Fragment {
     private FragmentHomeBinding binding;
+    private DiscussionEmptyBinding emptyState;
     private PmInbox inbox;
     private AdapterPm adapter;
     private LinearLayoutManager layoutManager;
@@ -110,6 +112,7 @@ public class PmFragment extends Fragment {
         });
         binding.fabTop.setOnClickListener(v -> binding.recyclerView.smoothScrollToPosition(0));
         binding.swipeLayout.setOnRefreshListener(this::refresh);
+        emptyState = DiscussionEmptyBinding.bind(binding.pmEmpty.inflate());
         binding.emptyView.setOnClickListener(v -> retry());
         attachSwipeActions();
         PmNotifications.dismissAll(requireContext());
@@ -149,7 +152,6 @@ public class PmFragment extends Fragment {
             waitingForQueue = false;
             finishLoading();
             updateEmptyState();
-            binding.emptyView.setText(R.string.unsuccess_auth);
             return;
         }
         final int token = generation;
@@ -169,6 +171,7 @@ public class PmFragment extends Fragment {
         if (binding == null || waitingForQueue || loadFailed || mailboxAccount == null) return;
         int page = pagination.begin();
         if (page == 0) return;
+        updateEmptyState();
         final int token = generation;
         if (folder == 0 && page == 1 && messages.isEmpty()) {
             PmClassicPage saved = inbox.previewClassic(mailboxAccount);
@@ -269,9 +272,14 @@ public class PmFragment extends Fragment {
     private void updateEmptyState() {
         if (binding == null) return;
         boolean empty = messages.isEmpty() && !waitingForQueue && !pagination.isLoading();
-        binding.linearEmpty.setVisibility(View.GONE);
-        binding.emptyView.setVisibility(empty ? View.VISIBLE : View.GONE);
-        binding.emptyView.setText(loadFailed ? R.string.pm_load_more_failed : R.string.no_data_available);
+        boolean error = loadFailed || mailboxAccount == null;
+        binding.emptyView.setVisibility(empty && error ? View.VISIBLE : View.GONE);
+        binding.emptyView.setText(loadFailed ? R.string.pm_load_more_failed : R.string.unsuccess_auth);
+        if (empty && !error && pagination.isEndReached() && adapter.getItemCount() == 0) {
+            PmEmptyState.show(emptyState, folder, false, 0);
+        } else {
+            emptyState.getRoot().setVisibility(View.GONE);
+        }
     }
 
     /** Removes accepted IDs from the source list so later page submissions cannot resurrect them. */
@@ -405,6 +413,7 @@ public class PmFragment extends Fragment {
             binding.recyclerView.setAdapter(null);
         }
         if (EventBus.getDefault().isRegistered(this)) EventBus.getDefault().unregister(this);
+        emptyState = null;
         binding = null;
         adapter = null;
         layoutManager = null;

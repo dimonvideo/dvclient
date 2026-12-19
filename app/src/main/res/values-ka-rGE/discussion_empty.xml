@@ -1,0 +1,15 @@
+<resources>
+    <string name="pm_empty_messages">შეტყობინებები ჯერ არ არის</string>
+    <string name="pm_empty_threads">საუბრები ჯერ არ არის</string>
+    <string name="pm_empty_service">სისტემური საუბრები არ არის</string>
+    <string name="pm_empty_users">მომხმარებლებთან საუბრები არ არის</string>
+    <string name="pm_empty_trash">ურნა ცარიელია</string>
+    <string name="pm_empty_inbox_hint">აქ გამოჩნდება პირადი შეტყობინებები და სისტემური გაფრთხილებები.</string>
+    <string name="pm_empty_sent_hint">აქ ინახება გაგზავნილი შეტყობინებების ასლები.</string>
+    <string name="pm_empty_archive_hint">აქ გამოჩნდება არქივში გადატანილი შეტყობინებები.</string>
+    <string name="pm_empty_outgoing_hint">აქ ჩანს შეტყობინებები, რომლებიც მიმღებებს ჯერ არ წაუკითხავთ.</string>
+    <string name="pm_empty_trash_hint">სხვა საქაღალდეების გასუფთავებისას შეტყობინებები აქ ხვდება.</string>
+    <string name="discussion_empty">განხილვა ჯერ არ დაწყებულა</string>
+    <string name="discussion_first">იყავით პირველი!</string>
+    <string name="comments_empty">კომენტარები ვერ მოიძებნა</string>
+</resources>

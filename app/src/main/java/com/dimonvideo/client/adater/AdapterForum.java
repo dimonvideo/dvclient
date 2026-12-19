@@ -126,6 +126,7 @@ public class AdapterForum extends RecyclerView.Adapter<AdapterForum.ViewHolder> 
             bundle.putString(Config.TAG_TITLE, Feed.getTitle());
             bundle.putString(Config.TAG_ID, String.valueOf(Feed.getId()));
             bundle.putString(Config.TAG_RAZDEL, "8");
+            bundle.putString(Config.TAG_STATE, Feed.getState());
             fragment.setArguments(bundle);
             fragment.show(((AppCompatActivity)context).getSupportFragmentManager(), "ForumFragmentPosts");
 

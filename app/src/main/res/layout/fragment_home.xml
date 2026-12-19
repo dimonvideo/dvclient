@@ -28,6 +28,12 @@
                 android:overScrollMode="never"
                 android:scrollbars="vertical" />
             </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    <ViewStub
+        android:id="@+id/pmEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout="@layout/discussion_empty" />
+
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_top"
         android:layout_width="wrap_content"

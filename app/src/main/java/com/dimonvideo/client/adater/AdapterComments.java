@@ -263,7 +263,7 @@ public class AdapterComments extends RecyclerView.Adapter<AdapterComments.ViewHo
     @Override
     public void onViewRecycled(@NonNull ViewHolder holder) {
         htmlRenderer.clear(holder.textViewText);
-        Glide.with(holder.itemView.getContext()).clear(holder.imageView);
+        Glide.with(holder.itemView.getContext().getApplicationContext()).clear(holder.imageView);
         super.onViewRecycled(holder);
     }
 

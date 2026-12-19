@@ -1,0 +1,15 @@
+<resources>
+    <string name="pm_empty_messages">No messages yet</string>
+    <string name="pm_empty_threads">No conversations yet</string>
+    <string name="pm_empty_service">No notifications</string>
+    <string name="pm_empty_users">No conversations with other users</string>
+    <string name="pm_empty_trash">Trash is empty</string>
+    <string name="pm_empty_inbox_hint">Private messages and notifications will appear here.</string>
+    <string name="pm_empty_sent_hint">Copies of sent messages are kept here.</string>
+    <string name="pm_empty_archive_hint">Messages you archive will appear here.</string>
+    <string name="pm_empty_outgoing_hint">Messages that recipients haven’t read yet appear here.</string>
+    <string name="pm_empty_trash_hint">Messages go here when you clear other folders.</string>
+    <string name="discussion_empty">No discussion yet</string>
+    <string name="discussion_first">Be the first to reply!</string>
+    <string name="comments_empty">No comments found</string>
+</resources>

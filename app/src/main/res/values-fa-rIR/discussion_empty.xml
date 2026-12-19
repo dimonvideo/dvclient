@@ -1,0 +1,15 @@
+<resources>
+    <string name="pm_empty_messages">هنوز پیامی نیست</string>
+    <string name="pm_empty_threads">هنوز گفتگویی نیست</string>
+    <string name="pm_empty_service">هیچ گفتگویی در بخش اعلان‌ها نیست</string>
+    <string name="pm_empty_users">گفتگویی با کاربران وجود ندارد</string>
+    <string name="pm_empty_trash">سطل زباله خالی است</string>
+    <string name="pm_empty_inbox_hint">پیام‌های خصوصی و اعلان‌ها اینجا نمایش داده می‌شوند.</string>
+    <string name="pm_empty_sent_hint">نسخه‌ای از پیام‌های ارسالی اینجا نگهداری می‌شود.</string>
+    <string name="pm_empty_archive_hint">پیام‌هایی که بایگانی می‌کنید اینجا نمایش داده می‌شوند.</string>
+    <string name="pm_empty_outgoing_hint">اینجا پیام‌هایی را می‌بینید که گیرندگان هنوز نخوانده‌اند.</string>
+    <string name="pm_empty_trash_hint">با پاک کردن پوشه‌های دیگر، پیام‌ها به اینجا منتقل می‌شوند.</string>
+    <string name="discussion_empty">هنوز بحثی شروع نشده است</string>
+    <string name="discussion_first">اولین نفر باشید!</string>
+    <string name="comments_empty">نظری پیدا نشد</string>
+</resources>
