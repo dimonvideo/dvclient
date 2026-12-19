@@ -508,11 +508,11 @@ public final class PmMessageDialog {
     }
 
     /** Binds the UI boundary to existing production APIs without storing credentials in the draft. */
-    private static final class RuntimeOperations implements Operations {
+    public static final class RuntimeOperations implements Operations {
         private final Context context;
 
-        /** Keeps the current themed activity only for the lifetime of its owned sheet. */
-        RuntimeOperations(Context context) { this.context = context; }
+        /** Для выбора изображения требуется Activity, для отправки достаточно Application. */
+        public RuntimeOperations(Context context) { this.context = context; }
 
         /** Returns the non-secret identity already used by the deletion queue. */
         @Override public String currentAccountKey() { return PmDeletionQueue.currentAccountKey(); }

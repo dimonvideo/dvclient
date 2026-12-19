@@ -1,9 +1,12 @@
 package com.dimonvideo.client.ui.pm;
 
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.View;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.FragmentActivity;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -11,8 +14,12 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.NoCache;
 import com.dimonvideo.client.R;
+import com.dimonvideo.client.databinding.PmThreadComposerBinding;
 import com.dimonvideo.client.model.FeedPm;
 import com.dimonvideo.client.util.AppController;
+import com.dimonvideo.client.util.pm.PmAttachmentEvent;
+import com.dimonvideo.client.util.pm.PmAttachmentOwner;
+import com.dimonvideo.client.util.pm.PmDeletionQueue;
 import com.dimonvideo.client.util.pm.PmHttpTransport;
 import com.google.android.material.tabs.TabLayout;
 
@@ -27,7 +34,9 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.annotation.LooperMode;
+import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -220,6 +229,151 @@ public class PmThreadsTest {
         adapter.onViewRecycled(holder);
         list.setAdapter(null);
         ShadowLooper.shadowMainLooper().idle();
+    }
+
+    private PmThreadsFragment history(String thread, boolean writable, JSONObject... rows) throws Exception {
+        PmMailboxFragment mailbox = PmMailboxFragment.create(0);
+        activity.get().getSupportFragmentManager().beginTransaction().add(android.R.id.content, mailbox).commitNow();
+        mailbox.openHistory(thread, "Борис");
+        mailbox.getChildFragmentManager().executePendingTransactions();
+        // Запрос истории выполняется после чтения очереди отложенного удаления.
+        for (int i = 0; i < 200 && !last.getUrl().endsWith("?op=25"); i++) {
+            Thread.sleep(10);
+            ShadowLooper.shadowMainLooper().idle();
+        }
+        assertTrue(last.getUrl().endsWith("?op=25"));
+        deliver(new JSONObject().put("ok", true).put("writable", writable).put("next", "")
+                .put("items", new JSONArray(rows)));
+        return (PmThreadsFragment) mailbox.getChildFragmentManager().findFragmentById(R.id.pm_mailbox);
+    }
+
+    private void deliver(JSONObject response) {
+        ReflectionHelpers.callInstanceMethod(last, "deliverResponse",
+                ReflectionHelpers.ClassParameter.from(String.class, response.toString()));
+    }
+
+    private PmThreadComposerBinding editor(PmThreadsFragment fragment) {
+        return PmThreadComposerBinding.bind(fragment.requireView().findViewById(R.id.composer));
+    }
+
+    @Test public void privateComposerIsVisibleAndUsesPeerForSentOnlyHistory() throws Exception {
+        PmThreadComposerBinding form = editor(history("u-7", true, message(80, true).put("peer_id", 7)));
+        assertEquals(View.VISIBLE, form.getRoot().getVisibility());
+        assertEquals(View.VISIBLE, form.attach.getVisibility());
+        assertEquals(View.GONE, form.secondary.getVisibility());
+        assertEquals(View.VISIBLE, form.removeSource.getVisibility());
+        form.input.setText("Hello");
+        form.send.performClick();
+        assertTrue(last.getUrl().contains("&pm_id=0&pm=12&delete=0"));
+        assertTrue(last.getUrl().endsWith("&uid=7"));
+        assertFalse(form.send.isEnabled());
+    }
+
+    @Test @Config(qualifiers = "ru-night")
+    public void publicReplyRequiresConfirmationAndKeepsDraftOnFailure() throws Exception {
+        PmThreadsFragment fragment = history("forum-25", true, message(21, false).put("target", "forum"));
+        PmThreadComposerBinding form = editor(fragment);
+        assertEquals(View.VISIBLE, form.secondary.getVisibility());
+        assertEquals(View.GONE, form.removeSource.getVisibility());
+        assertEquals(app.getString(R.string.pm_forum_reply), form.send.getContentDescription());
+        assertTrue(form.privately.getText().toString().contains("Борис"));
+        form.input.setText("Ответ");
+        form.send.performClick();
+        assertTrue(last.getUrl().endsWith("?op=25"));
+        ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        ShadowLooper.shadowMainLooper().idle();
+        assertTrue(last.getUrl().endsWith("?op=27"));
+        String body = new String(last.getBody(), StandardCharsets.UTF_8);
+        assertTrue(body.contains("target=forum") && body.contains("pm_id=21"));
+        assertFalse(form.privately.isEnabled());
+        deliver(new JSONObject().put("ok", false));
+        assertEquals("Ответ", form.input.getText().toString());
+        form.privately.performClick();
+        assertTrue(last.getUrl().contains("&pm_id=21&pm=12&delete=0"));
+    }
+
+    @Test public void commentWithImageWaitsForUploadAndClearsAfterSuccess() throws Exception {
+        PmThreadsFragment fragment = history("files-6E657773-12", true, message(33, false).put("target", "comment"));
+        PmThreadComposerBinding form = editor(fragment);
+        assertEquals(app.getString(R.string.pm_comment_reply), form.send.getContentDescription());
+        PmThreadDraft draft = new ViewModelProvider(fragment).get(PmThreadDraft.class);
+        PmAttachmentOwner uploads = new ViewModelProvider(activity.get()).get(PmAttachmentOwner.class);
+        String account = PmDeletionQueue.currentAccountKey();
+        draft.request = "picked";
+        assertTrue(uploads.beginPicker("picked", account));
+        assertFalse(form.send.isEnabled());
+        uploads.complete("picked", account, "test.png", PmAttachmentEvent.Outcome.READY, account);
+        assertTrue(form.send.isEnabled());
+        assertEquals(View.VISIBLE, form.attachment.getVisibility());
+        form.send.performClick();
+        ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        ShadowLooper.shadowMainLooper().idle();
+        String body = new String(last.getBody(), StandardCharsets.UTF_8);
+        assertTrue(body.contains("target=comment") && body.contains("pm_id=33") && body.contains("test.png"));
+        deliver(new JSONObject().put("ok", true));
+        assertNull(draft.image);
+        assertEquals(View.GONE, form.attachment.getVisibility());
+        assertEquals(View.VISIBLE, form.getRoot().getVisibility());
+    }
+
+    @Test public void readOnlyHistoryHasNoComposer() throws Exception {
+        assertEquals(View.GONE, editor(history("u-7", false, message(22, false))).getRoot().getVisibility());
+    }
+
+    @Test public void refreshDoesNotRedirectDraftToAnotherAuthor() throws Exception {
+        JSONObject original = message(21, false).put("target", "forum");
+        JSONObject newer = message(22, false).put("target", "forum").put("author", "Анна");
+        PmThreadComposerBinding form = editor(history("forum-25", true, original));
+        form.input.setText("Для Бориса");
+        JSONObject result = new JSONObject().put("ok", true).put("writable", true).put("next", "");
+        deliver(result.put("items", new JSONArray().put(newer).put(original)));
+        assertTrue(form.privately.getText().toString().contains("Борис"));
+        deliver(result.put("items", new JSONArray().put(newer)));
+        assertFalse(form.send.isEnabled());
+        assertFalse(form.privately.isEnabled());
+        assertEquals("Для Бориса", form.input.getText().toString());
+    }
+
+    @Test public void replyIconSelectsSourceAndTrashConfirmsOnlyThatMessage() throws Exception {
+        PmThreadsFragment fragment = history("forum-25", true,
+                message(22, false).put("target", "forum").put("author", "Анна"),
+                message(21, false).put("target", "forum"));
+        PmThreadComposerBinding form = editor(fragment);
+        assertTrue(form.privately.getText().toString().contains("Анна"));
+        RecyclerView rows = fragment.requireView().findViewById(R.id.rows);
+        PmThreadAdapter adapter = (PmThreadAdapter) rows.getAdapter();
+        RecyclerView.ViewHolder holder = adapter.onCreateViewHolder(rows, 0);
+        adapter.onBindViewHolder(holder, 1);
+        holder.itemView.findViewById(R.id.reply).performClick();
+        assertTrue(form.privately.getText().toString().contains("Борис"));
+        form.removeNotification.performClick();
+        assertTrue(last.getUrl().endsWith("?op=25"));
+        ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        ShadowLooper.shadowMainLooper().idle();
+        assertTrue(last.getUrl().endsWith("?op=26"));
+        String body = new String(last.getBody(), StandardCharsets.UTF_8);
+        assertTrue(body.contains("remove=message") && body.contains("pm_id=21"));
+        adapter.onViewRecycled(holder);
+    }
+
+    @Test @Config(qualifiers = "w800dp-h640dp-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void inlineInputGrowsAndLeavesSpaceForHistory() throws Exception {
+        PmThreadComposerBinding form = editor(history("u-7", true, message(22, false)));
+        View root = form.getRoot();
+        int width = View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.AT_MOST);
+        int height = View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.AT_MOST);
+        root.measure(width, height);
+        int compact = form.input.getMeasuredWidth();
+        form.input.setText(String.join("", Collections.nCopies(300, "Long text ")));
+        root.measure(width, height);
+        assertTrue(form.input.getMeasuredWidth() > compact);
+        assertTrue(form.input.getMeasuredWidth() <= 560);
+        assertTrue(root.getMeasuredHeight() < 320);
+        root.measure(View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.AT_MOST), height);
+        root.layout(0, 0, root.getMeasuredWidth(), root.getMeasuredHeight());
+        assertTrue(form.removeSource.getRight() <= 320);
+        assertTrue(form.input.getMeasuredWidth() >= 120);
     }
 
     private static JSONObject message(int id, boolean outgoing) throws JSONException {

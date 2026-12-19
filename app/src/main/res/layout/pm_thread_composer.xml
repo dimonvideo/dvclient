@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="4dp"
+    android:paddingVertical="4dp"
+    android:visibility="gone">
+
+    <TextView
+        android:id="@+id/attachment"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:textColor="@color/form_primary"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/attach"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/pm_attach_image"
+            android:src="@drawable/outline_image_24"
+            app:tint="@color/form_primary" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/field"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:theme="@style/ThemeOverlay.DVClient.PmDialog"
+            android:maxWidth="560dp"
+            android:hint="@string/pm_message_text"
+            app:boxCornerRadiusBottomEnd="16dp"
+            app:boxCornerRadiusBottomStart="16dp"
+            app:boxCornerRadiusTopEnd="16dp"
+            app:boxCornerRadiusTopStart="16dp"
+            app:boxStrokeColor="@color/pm_reply_outline"
+            app:hintTextColor="@color/form_primary">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="start|center_vertical"
+                android:imeOptions="flagNoExtractUi|flagNoFullscreen"
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLines="5"
+                android:minHeight="48dp"
+                android:minWidth="172dp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="10dp"
+                android:saveEnabled="false"
+                android:scrollbars="vertical"
+                android:textColor="@color/form_on_surface"
+                android:textSize="16sp" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/send"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/pm_send"
+            android:src="@drawable/outline_send_24"
+            app:tint="@color/form_primary" />
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/removeSource"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/pm_delete_source"
+            android:src="@drawable/outline_delete_outline_24"
+            app:tint="@color/form_error" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end|center_vertical"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/privately"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingHorizontal="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/form_primary"
+            app:icon="@drawable/outline_email_24"
+            app:iconGravity="textStart"
+            app:iconTint="@color/form_primary" />
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/removeNotification"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/pm_delete_source"
+            android:src="@drawable/outline_delete_outline_24"
+            app:tint="@color/form_error" />
+    </LinearLayout>
+</LinearLayout>

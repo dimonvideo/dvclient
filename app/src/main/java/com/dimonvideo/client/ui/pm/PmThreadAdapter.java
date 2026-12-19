@@ -55,20 +55,30 @@ final class PmThreadAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             items.clear();
         }
         int start = items.size();
+        boolean permissionsChanged = writable != page.writable;
         writable = page.writable;
         for (Item item : page.items) {
             if (history && pending.contains(item.id) && !item.outgoing) continue;
             if (keys.add(item.key)) items.add(item);
         }
-        if (reset) notifyDataSetChanged();
+        if (reset || permissionsChanged) notifyDataSetChanged();
         else {
             if (start > 0 && history) notifyItemChanged(start - 1);
             notifyItemRangeInserted(start, items.size() - start);
         }
     }
 
-    Item replyTarget() {
+    Item replyTarget() { return replyTarget(0); }
+
+    /** Не перенаправляем черновик новому автору при обновлении или догрузке истории. */
+    Item replyTarget(int selected) {
         if (!writable) return null;
+        if (selected > 0) {
+            for (Item item : items) {
+                if (item.id == selected && (item.reply || item.peerId > 0)) return item;
+            }
+            return null;
+        }
         for (Item item : items) if (item.reply) return item;
         return !items.isEmpty() && items.get(0).peerId > 0 ? items.get(0) : null;
     }

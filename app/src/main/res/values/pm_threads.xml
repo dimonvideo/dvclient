@@ -32,4 +32,11 @@
     <string name="pm_load_threads_failed">Could not load conversations. You can switch to the classic list in Settings.</string>
     <color name="pm_bubble_in">#EFF2F6</color>
     <color name="pm_bubble_out">#D9EAFF</color>
+    <string name="pm_private_author">Reply privately · %1$s</string>
+    <string name="pm_delete_source">Delete the original message</string>
+    <string name="pm_image_uploading">Uploading image…</string>
+    <string name="pm_image_failed">Could not upload the image. Try again.</string>
+    <string name="pm_choose_reply">Choose a message to reply to.</string>
+    <string name="pm_forum_hint">Reply on forum</string>
+    <string name="pm_comment_hint">Post a comment</string>
 </resources>
