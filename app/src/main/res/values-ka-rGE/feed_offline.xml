@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">მონაცემები ვერ ჩაიტვირთა</string>
+    <string name="feed_offline_message">ამ სიისთვის მონაცემები ჯერ არ შენახულა. განაახლეთ სია, როცა კავშირი გაუმჯობესდება.</string>
+    <string name="feed_saved_notice">მონაცემები ვერ განახლდა. ნაჩვენებია შენახული ჩანაწერები.</string>
+    <string name="feed_retry">განახლება</string>
+</resources>

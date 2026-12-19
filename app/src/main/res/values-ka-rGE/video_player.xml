@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_player_close">ვიდეოს დახურვა</string>
+    <string name="video_player_error">ვიდეო ვერ ჩაირთო. შეამოწმეთ კავშირი და ხელახლა სცადეთ.</string>
+    <string name="video_player_retry">ხელახლა ცდა</string>
+    <string name="video_player_unavailable">ვიდეო ახლა ვერ გაიხსნა. ხელახლა სცადეთ, როცა აპი ეკრანზე გამოჩნდება.</string>
+    <string name="video_player_crop_summary">ვიდეოს პროპორციების შენარჩუნებით დამკვრელის ფანჯრის შევსება. კადრის კიდეები შეიძლება მოიჭრას. სრული კადრის სანახავად გამორთეთ ეს პარამეტრი.</string>
+</resources>

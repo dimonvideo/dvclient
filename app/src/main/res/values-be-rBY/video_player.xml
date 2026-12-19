@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_player_close">Закрыць відэа</string>
+    <string name="video_player_error">Не ўдалося прайграць відэа. Праверце злучэнне і паўтарыце спробу.</string>
+    <string name="video_player_retry">Паўтарыць</string>
+    <string name="video_player_unavailable">Зараз не ўдалося адкрыць відэа. Паўтарыце спробу, калі праграма будзе на экране.</string>
+    <string name="video_player_crop_summary">Запаўняць увесь прайгравальнік відэа з захаваннем прапорцый. Краі кадра могуць абразацца. Выключыце, каб бачыць увесь кадр.</string>
+</resources>

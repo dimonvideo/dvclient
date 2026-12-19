@@ -3,4 +3,10 @@
     <locale android:name="en" />
     <locale android:name="ru" />
     <locale android:name="fa-IR" />
+    <locale android:name="be-BY" />
+    <locale android:name="kk-KZ" />
+    <locale android:name="uk-UA" />
+    <locale android:name="uz-UZ" />
+    <locale android:name="ka-GE" />
+    <locale android:name="hy-AM" />
 </locale-config>

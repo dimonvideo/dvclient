@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="pm_entries">
+        <item>გამორთულია</item>
+        <item>ჩართულია</item>
+    </string-array>
+    <string-array name="uploader_entries">
+        <item>ყველა</item>
+        <item>Android</item>
+        <item>კომპიუტერი</item>
+        <item>Symbian</item>
+        <item>ყველა წიგნი</item>
+        <item>აუდიოწიგნები</item>
+        <item>მხატვრული ლიტერატურა</item>
+        <item>Android-ის თამაშები</item>
+        <item>Android-ის აპები</item>
+    </string-array>
+    <string-array name="android_entries">
+        <item>ყველა</item>
+        <item>აპები</item>
+        <item>თამაშები</item>
+        <item>თემები და ფონები</item>
+    </string-array>
+    <string-array name="vuploader_entries">
+        <item>ყველა</item>
+        <item>ფილმები</item>
+        <item>სერიალები</item>
+        <item>ვიდეოკლიპები</item>
+        <item>სახალისო ვიდეოები</item>
+    </string-array>
+    <string-array name="muzon_entries">
+        <item>ყველა</item>
+        <item>ალბომები</item>
+        <item>სიმღერები</item>
+        <item>ზარის მელოდიები</item>
+        <item>სხვა</item>
+    </string-array>
+    <string-array name="books_entries">
+        <item>ყველა</item>
+        <item>აუდიოწიგნები</item>
+        <item>ფანტასტიკა</item>
+        <item>ფენტეზი</item>
+        <item>სხვა</item>
+    </string-array>
+    <string-array name="articles_entries">
+        <item>ყველა</item>
+        <item>Apple</item>
+        <item>მოწყობილობების მიმოხილვები</item>
+        <item>კომპიუტერი</item>
+        <item>სხვა</item>
+    </string-array>
+    <string-array name="news_entries">
+        <item>ყველა</item>
+        <item>ტექნიკის სიახლეები</item>
+        <item>Apple-ის სიახლეები</item>
+        <item>თამაშების სიახლეები</item>
+        <item>პროგრამული უზრუნველყოფის სიახლეები</item>
+    </string-array>
+    <string-array name="gallery_entries">
+        <item>ყველა</item>
+        <item>იუმორი</item>
+        <item>ფონები</item>
+        <item>სხვა</item>
+    </string-array>
+    <string name="theme_system">სისტემის პარამეტრების მიხედვით</string>
+</resources>

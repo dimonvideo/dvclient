@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_player_close">Փակել տեսանյութը</string>
+    <string name="video_player_error">Չհաջողվեց նվագարկել տեսանյութը։ Ստուգեք կապը և նորից փորձեք։</string>
+    <string name="video_player_retry">Կրկին փորձել</string>
+    <string name="video_player_unavailable">Այս պահին չհաջողվեց բացել տեսանյութը։ Նորից փորձեք, երբ հավելվածը հայտնվի էկրանին։</string>
+    <string name="video_player_crop_summary">Տեսանյութով լրացնել նվագարկչի պատուհանը՝ պահպանելով համամասնությունները։ Կադրի եզրերը կարող են կտրվել։ Ամբողջ կադրը տեսնելու համար անջատեք այս գործառույթը։</string>
+</resources>

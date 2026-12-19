@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="pm_entries">
+        <item>Вимкнено</item>
+        <item>Увімкнено</item>
+    </string-array>
+    <string-array name="uploader_entries">
+        <item>Усі</item>
+        <item>Android</item>
+        <item>ПК</item>
+        <item>Symbian</item>
+        <item>Усі книги</item>
+        <item>Аудіокниги</item>
+        <item>Художня література</item>
+        <item>Ігри для Android</item>
+        <item>Застосунки для Android</item>
+    </string-array>
+    <string-array name="android_entries">
+        <item>Усі</item>
+        <item>Застосунки</item>
+        <item>Ігри</item>
+        <item>Теми та шпалери</item>
+    </string-array>
+    <string-array name="vuploader_entries">
+        <item>Усі</item>
+        <item>Фільми</item>
+        <item>Серіали</item>
+        <item>Відеокліпи</item>
+        <item>Кумедні відео</item>
+    </string-array>
+    <string-array name="muzon_entries">
+        <item>Усі</item>
+        <item>Альбоми</item>
+        <item>Пісні</item>
+        <item>Рингтони</item>
+        <item>Інше</item>
+    </string-array>
+    <string-array name="books_entries">
+        <item>Усі</item>
+        <item>Аудіокниги</item>
+        <item>Фантастика</item>
+        <item>Фентезі</item>
+        <item>Інше</item>
+    </string-array>
+    <string-array name="articles_entries">
+        <item>Усі</item>
+        <item>Apple</item>
+        <item>Огляди пристроїв</item>
+        <item>ПК</item>
+        <item>Інше</item>
+    </string-array>
+    <string-array name="news_entries">
+        <item>Усі</item>
+        <item>Новини про обладнання</item>
+        <item>Новини Apple</item>
+        <item>Новини ігор</item>
+        <item>Новини програмного забезпечення</item>
+    </string-array>
+    <string-array name="gallery_entries">
+        <item>Усі</item>
+        <item>Гумор</item>
+        <item>Шпалери</item>
+        <item>Інше</item>
+    </string-array>
+    <string name="theme_system">Як у системі</string>
+</resources>

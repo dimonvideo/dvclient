@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">Maʼlumotlarni yuklab boʻlmadi</string>
+    <string name="feed_offline_message">Bu roʻyxat uchun hali saqlangan maʼlumotlar yoʻq. Aloqa yaxshilanganda roʻyxatni yangilang.</string>
+    <string name="feed_saved_notice">Maʼlumotlarni yangilab boʻlmadi. Saqlangan yozuvlar koʻrsatilmoqda.</string>
+    <string name="feed_retry">Yangilash</string>
+</resources>

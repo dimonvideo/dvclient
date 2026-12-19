@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">Չհաջողվեց բեռնել տվյալները</string>
+    <string name="feed_offline_message">Այս ցանկի համար դեռ չկան պահպանված տվյալներ։ Թարմացրեք ցանկը, երբ կապը բարելավվի։</string>
+    <string name="feed_saved_notice">Չհաջողվեց թարմացնել տվյալները։ Ցուցադրվում են պահպանված գրառումները։</string>
+    <string name="feed_retry">Թարմացնել</string>
+</resources>

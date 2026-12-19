@@ -75,16 +75,50 @@ public class SettingsActivityTest {
 
     @Test @Config(qualifiers = "fa-rIR")
     public void iranSettingsShowPersianLabelsAndKeepPreferenceValues() {
+        assertLocalizedSettings("پیام‌های خصوصی", "خاموش", "روشن", "گفتگوها");
+    }
+
+    @Test @Config(qualifiers = "be-rBY")
+    public void belarusianSettings() {
+        assertLocalizedSettings("Асабістыя паведамленні", "Выключаны", "Уключаны", "Размовы");
+    }
+
+    @Test @Config(qualifiers = "kk-rKZ")
+    public void kazakhSettings() {
+        assertLocalizedSettings("Жеке хабарламалар", "Өшірулі", "Қосулы", "Сұхбаттар");
+    }
+
+    @Test @Config(qualifiers = "uk-rUA")
+    public void ukrainianSettings() {
+        assertLocalizedSettings("Особисті повідомлення", "Вимкнено", "Увімкнено", "Бесіди");
+    }
+
+    @Test @Config(qualifiers = "uz-rUZ")
+    public void uzbekSettings() {
+        assertLocalizedSettings("Shaxsiy xabarlar", "Oʻchirilgan", "Yoqilgan", "Suhbatlar");
+    }
+
+    @Test @Config(qualifiers = "ka-rGE")
+    public void georgianSettings() {
+        assertLocalizedSettings("პირადი შეტყობინებები", "გამორთულია", "ჩართულია", "საუბრები");
+    }
+
+    @Test @Config(qualifiers = "hy-rAM")
+    public void armenianSettings() {
+        assertLocalizedSettings("Անձնական հաղորդագրություններ", "Անջատված", "Միացված", "Զրույցներ");
+    }
+
+    private void assertLocalizedSettings(String title, String off, String on, String threads) {
         saveAccount("Alice", 12);
         openSettings();
         ListPreference pm = (ListPreference) preference("dvc_pm");
-        assertEquals("پیام‌های خصوصی", pm.getTitle().toString());
-        assertEquals("خاموش", pm.getEntries()[0].toString());
-        assertEquals("روشن", pm.getEntries()[1].toString());
+        assertEquals(title, pm.getTitle().toString());
+        assertEquals(off, pm.getEntries()[0].toString());
+        assertEquals(on, pm.getEntries()[1].toString());
         assertEquals("off", pm.getEntryValues()[0].toString());
         assertEquals("on", pm.getEntryValues()[1].toString());
         assertTrue(preference("dvc_site_login").getSummary().toString().contains("Alice"));
-        assertEquals("گفتگوها", preference("dvc_pm_threads").getTitle().toString());
+        assertEquals(threads, preference("dvc_pm_threads").getTitle().toString());
     }
 
     @Test public void conversationTabsDependOnThreadsAndKeepTheirOwnSetting() {
