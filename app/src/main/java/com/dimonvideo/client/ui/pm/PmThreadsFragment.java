@@ -358,7 +358,8 @@ public class PmThreadsFragment extends Fragment {
         }
         int token = generation;
         int label = "forum".equals(feed.getPublicTarget()) ? R.string.pm_forum_reply : R.string.pm_comment_reply;
-        confirmation = new MaterialAlertDialogBuilder(requireContext())
+        confirmation = new MaterialAlertDialogBuilder(requireContext(),
+                R.style.ThemeOverlay_DVClient_FormDialog)
                 .setTitle(label).setMessage(R.string.pm_public_confirm)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(label, (dialog, which) -> {
@@ -369,7 +370,8 @@ public class PmThreadsFragment extends Fragment {
     private void confirmRemoval(String key, int messageId) {
         if (!isResumed() || loading || removing || (draft != null && draft.busy()) || !current(generation)) return;
         int token = generation;
-        confirmation = new MaterialAlertDialogBuilder(requireContext())
+        confirmation = new MaterialAlertDialogBuilder(requireContext(),
+                R.style.ThemeOverlay_DVClient_FormDialog_PmRemoval)
                 .setMessage(messageId == 0 ? R.string.pm_remove_thread : R.string.pm_remove_message)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.pm_delete, (dialog, which) -> {
