@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="pm_entries">
+        <item>خاموش</item>
+        <item>روشن</item>
+    </string-array>
+    <string-array name="uploader_entries">
+        <item>همه</item>
+        <item>اندروید</item>
+        <item>رایانه</item>
+        <item>سیمبین</item>
+        <item>همهٔ کتاب‌ها</item>
+        <item>کتاب‌های صوتی</item>
+        <item>کتاب‌های داستانی</item>
+        <item>بازی‌های اندروید</item>
+        <item>برنامه‌های اندروید</item>
+    </string-array>
+    <string-array name="android_entries">
+        <item>همه</item>
+        <item>برنامه‌ها</item>
+        <item>بازی‌ها</item>
+        <item>تم و تصویر زمینه</item>
+    </string-array>
+    <string-array name="vuploader_entries">
+        <item>همه</item>
+        <item>فیلم‌ها</item>
+        <item>سریال‌ها</item>
+        <item>کلیپ‌ها</item>
+        <item>طنز</item>
+    </string-array>
+    <string-array name="muzon_entries">
+        <item>همه</item>
+        <item>آلبوم‌ها</item>
+        <item>آهنگ‌ها</item>
+        <item>زنگ گوشی</item>
+        <item>سایر موارد</item>
+    </string-array>
+    <string-array name="books_entries">
+        <item>همه</item>
+        <item>کتاب‌های صوتی</item>
+        <item>علمی‌تخیلی</item>
+        <item>فانتزی</item>
+        <item>سایر موارد</item>
+    </string-array>
+    <string-array name="articles_entries">
+        <item>همه</item>
+        <item>اپل</item>
+        <item>نقد و بررسی دستگاه‌ها</item>
+        <item>رایانه</item>
+        <item>سایر موارد</item>
+    </string-array>
+    <string-array name="news_entries">
+        <item>همه</item>
+        <item>سخت‌افزار</item>
+        <item>اپل</item>
+        <item>بازی‌ها</item>
+        <item>نرم‌افزار</item>
+    </string-array>
+    <string-array name="gallery_entries">
+        <item>همه</item>
+        <item>طنز</item>
+        <item>تصاویر پس‌زمینه</item>
+        <item>سایر موارد</item>
+    </string-array>
+    <string name="theme_system">مطابق تنظیمات دستگاه</string>
+</resources>

@@ -172,7 +172,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:layout_marginTop="5dp"
-                android:gravity="left"
+                android:gravity="start"
                 android:visibility="gone"
                 tools:text="+1" />
         </LinearLayout>

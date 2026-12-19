@@ -1,8 +1,15 @@
+/*
+ * Copyright (c) 2026. Разработчик: Дмитрий Вороной.
+ * Разработано для сайта dimonvideo.ru
+ * При использовании кода ссылка на проект dimonvideo.ru обязательна.
+ */
+
 package com.dimonvideo.client;
 
 import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 import androidx.preference.SwitchPreferenceCompat;
@@ -64,6 +71,20 @@ public class SettingsActivityTest {
         assertFalse(preference("dvc_new_files").isEnabled());
         assertFalse(preference("dvc_add_file").isEnabled());
         assertTrue(preference("dvc_register").isVisible());
+    }
+
+    @Test @Config(qualifiers = "fa-rIR")
+    public void iranSettingsShowPersianLabelsAndKeepPreferenceValues() {
+        saveAccount("Alice", 12);
+        openSettings();
+        ListPreference pm = (ListPreference) preference("dvc_pm");
+        assertEquals("پیام‌های خصوصی", pm.getTitle().toString());
+        assertEquals("خاموش", pm.getEntries()[0].toString());
+        assertEquals("روشن", pm.getEntries()[1].toString());
+        assertEquals("off", pm.getEntryValues()[0].toString());
+        assertEquals("on", pm.getEntryValues()[1].toString());
+        assertTrue(preference("dvc_site_login").getSummary().toString().contains("Alice"));
+        assertEquals("گفتگوها", preference("dvc_pm_threads").getTitle().toString());
     }
 
     @Test public void conversationTabsDependOnThreadsAndKeepTheirOwnSetting() {

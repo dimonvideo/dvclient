@@ -1,7 +1,7 @@
 /*
- * Copyright (c) 2025. Разработчик: Дмитрий Вороной.
+ * Copyright (c) 2026. Разработчик: Дмитрий Вороной.
  * Разработано для сайта dimonvideo.ru
- * При использовании кода ссылка на проект обязательна.
+ * При использовании кода ссылка на проект dimonvideo.ru обязательна.
  */
 
 package com.dimonvideo.client.ui.main;
@@ -190,7 +190,7 @@ public class MainFragmentAddFile extends Fragment {
                     ProgressHelper.dismissDialog();
                 }
             }, error -> {
-                Toast.makeText(requireContext(), "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), getString(R.string.error_details, error.getMessage()), Toast.LENGTH_SHORT).show();
                 Log.e("MainFragmentAddFile", "Volley error", error);
                 ProgressHelper.dismissDialog();
             }) {

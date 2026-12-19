@@ -1,7 +1,7 @@
 /*
- * Copyright (c) 2025. Разработчик: Дмитрий Вороной.
+ * Copyright (c) 2026. Разработчик: Дмитрий Вороной.
  * Разработано для сайта dimonvideo.ru
- * При использовании кода ссылка на проект обязательна.
+ * При использовании кода ссылка на проект dimonvideo.ru обязательна.
  */
 
 package com.dimonvideo.client;
@@ -124,7 +124,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         notificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
 
         String channelId = PmNotifications.CHANNEL_ID;
-        String channelName = "PM";
+        String channelName = context.getString(R.string.pm_title);
 
         int importance = NotificationManager.IMPORTANCE_HIGH;
         NotificationChannel mChannel = new NotificationChannel(

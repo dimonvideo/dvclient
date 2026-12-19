@@ -273,4 +273,8 @@
     <string name="pm_recipient_loading">Поиск получателя…</string>
     <string name="pm_recipient_unavailable">Не удалось проверить получателя. Повторите при наличии интернета.</string>
     <string name="pm_members_load_failed">Не удалось загрузить пользователей. Текущий список сохранён.</string>
+    <string name="registration_email">Электронная почта</string>
+    <string name="pm_permission_title">Разрешение на уведомления</string>
+    <string name="pm_permission_message">Для получения уведомлений о личных сообщениях требуется разрешение. Хотите попробовать снова?</string>
+    <string name="error_details">Ошибка: %1$s</string>
 </resources>

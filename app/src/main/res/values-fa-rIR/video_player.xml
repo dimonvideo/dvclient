@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_player_close">بستن ویدئو</string>
+    <string name="video_player_error">پخش ویدئو ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="video_player_retry">تلاش دوباره</string>
+    <string name="video_player_unavailable">اکنون نمی‌توان ویدئو را باز کرد. وقتی برنامه روی صفحه است دوباره تلاش کنید.</string>
+    <string name="video_player_crop_summary">ویدئو با حفظ تناسب تصویر تمام صفحهٔ پخش را پر می‌کند. ممکن است لبه‌های تصویر بریده شود. برای دیدن کل تصویر، این گزینه را خاموش کنید.</string>
+</resources>

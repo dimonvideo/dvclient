@@ -1,7 +1,7 @@
 /*
- * Copyright (c) 2025. Разработчик: Дмитрий Вороной.
+ * Copyright (c) 2026. Разработчик: Дмитрий Вороной.
  * Разработано для сайта dimonvideo.ru
- * При использовании кода ссылка на проект обязательна.
+ * При использовании кода ссылка на проект dimonvideo.ru обязательна.
  */
 
 package com.dimonvideo.client.util;
@@ -17,6 +17,7 @@ import androidx.annotation.NonNull;
 import com.android.volley.Request;
 import com.android.volley.toolbox.StringRequest;
 import com.dimonvideo.client.Config;
+import com.dimonvideo.client.R;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.json.JSONException;
@@ -54,7 +55,7 @@ public class GetToken {
                             .addOnCompleteListener(task -> {
                                 if (!task.isSuccessful()) {
                                     Log.w("FCM", "Fetching FCM token failed", task.getException());
-                                    Toast.makeText(context, "Error: " + Objects.requireNonNull(task.getException()).getMessage(), Toast.LENGTH_LONG).show();
+                                    Toast.makeText(context, context.getString(R.string.error_details, Objects.requireNonNull(task.getException()).getMessage()), Toast.LENGTH_LONG).show();
                                     return;
                                 }
                                 String token = task.getResult();

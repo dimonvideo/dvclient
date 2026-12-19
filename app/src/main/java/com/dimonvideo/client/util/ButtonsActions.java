@@ -1,7 +1,7 @@
 /*
- * Copyright (c) 2025. Разработчик: Дмитрий Вороной.
+ * Copyright (c) 2026. Разработчик: Дмитрий Вороной.
  * Разработано для сайта dimonvideo.ru
- * При использовании кода ссылка на проект обязательна.
+ * При использовании кода ссылка на проект dimonvideo.ru обязательна.
  */
 
 package com.dimonvideo.client.util;
@@ -289,7 +289,7 @@ public class ButtonsActions {
     private static void showErrorToast(Context context, VolleyError error) {
 
         if (context != null) {
-            Toast.makeText(context, "ERROR: "+error, Toast.LENGTH_LONG).show();
+            Toast.makeText(context, context.getString(R.string.error_details, error), Toast.LENGTH_LONG).show();
         }
     }
 }
