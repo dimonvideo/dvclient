@@ -32,6 +32,7 @@
     <string name="no_records">Файлів не знайдено</string>
     <string name="action_screen">Відкрити знімок екрана</string>
     <string name="close">Закрити</string>
+    <string name="cover_image">Обкладинка матеріалу</string>
     <string name="download">Завантажити</string>
     <string name="download_mod">Завантажити мод</string>
     <string name="search">Пошук</string>
@@ -123,7 +124,7 @@
     <string name="listen_online">Слухати</string>
     <string name="muzon_play_behavior">Відтворювати трек після натискання на знімок екрана</string>
     <string name="whats_new_title">Що нового?</string>
-    <string name="whats_new_text">Виправлено помилки та поліпшено роботу застосунку.</string>
+    <string name="whats_new_text">• Особисті повідомлення тепер згруповано в бесіди.\n• Щоб повернути попередній список повідомлень, вимкніть «Бесіди» в налаштуваннях.\n• Додано переклади мовами країн СНД та перською (Іран).\n• Під час входу застосунок перевіряє, чи підтверджено адресу електронної пошти.\n• Покращено продуктивність застосунку.</string>
     <string name="export">Експортувати налаштування на SD-карту</string>
     <string name="export_success">Налаштування експортовано</string>
     <string name="import_success">Налаштування імпортовано. Перезапустіть застосунок.</string>
@@ -268,6 +269,7 @@
     <string name="pm_recipient_unavailable">Не вдалося перевірити одержувача. Спробуйте ще раз, коли буде доступ до інтернету.</string>
     <string name="pm_members_load_failed">Не вдалося завантажити користувачів. Поточний список збережено.</string>
     <string name="registration_email">Електронна пошта</string>
+    <string name="registration_email_warning">Якщо ви не підтвердите адресу електронної пошти, ваш обліковий запис буде видалено через 3 дні після реєстрації.</string>
     <string name="pm_permission_title">Дозвіл на сповіщення</string>
     <string name="pm_permission_message">Щоб отримувати сповіщення про особисті повідомлення, надайте застосунку дозвіл. Спробувати ще раз?</string>
     <string name="error_details">Помилка: %1$s</string>

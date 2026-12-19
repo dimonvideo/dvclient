@@ -22,6 +22,7 @@ import android.view.ViewParent;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.android.volley.Request;
@@ -87,6 +88,26 @@ public class SettingsRegistrationTest {
         if (!paused) activity.pause();
         activity.stop().destroy();
         ShadowLooper.shadowMainLooper().idle();
+    }
+
+    /** Предупреждение видно до согласия с правилами и после неудачной регистрации. */
+    @Test
+    @Config(qualifiers = "ru")
+    public void emailWarningAppearsBelowRulesBeforeRegistration() {
+        CheckBox rules = dialog.findViewById(R.id.regCheckBox);
+        rules.setChecked(false);
+        TextView notice = dialog.findViewById(R.id.registration_email_notice);
+        LinearLayout form = (LinearLayout) rules.getParent();
+        assertEquals(form.indexOfChild(rules) + 1, form.indexOfChild(notice));
+        assertTrue(notice.isShown());
+        assertEquals(activity.get().getString(R.string.registration_email_warning), notice.getText().toString());
+        assertTrue(notice.getText().toString().contains("3 дня после регистрации"));
+        assertFalse(submit().isEnabled());
+        rules.setChecked(true);
+        submit().performClick();
+        respondToRegistration("{\"state\":0}");
+        assertTrue(notice.isShown());
+        assertTrue(submit().isEnabled());
     }
 
     /** Creation alone must not expose a stub session; a verified positive identity enables account features. */

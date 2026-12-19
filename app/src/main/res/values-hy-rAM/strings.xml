@@ -32,6 +32,7 @@
     <string name="no_records">Ֆայլեր չեն գտնվել</string>
     <string name="action_screen">Բացել էկրանակադրը</string>
     <string name="close">Փակել</string>
+    <string name="cover_image">Նյութի շապիկը</string>
     <string name="download">Ներբեռնել</string>
     <string name="download_mod">Ներբեռնել մոդը</string>
     <string name="search">Որոնում</string>
@@ -123,7 +124,7 @@
     <string name="listen_online">Լսել</string>
     <string name="muzon_play_behavior">Նվագարկել ձայնագրությունը՝ էկրանակադրին հպվելիս</string>
     <string name="whats_new_title">Ի՞նչ նորություն կա։</string>
-    <string name="whats_new_text">Սխալներն ուղղվել են, հավելվածի աշխատանքը բարելավվել է։</string>
+    <string name="whats_new_text">• Անձնական հաղորդագրություններն այժմ խմբավորված են ըստ զրույցների։\n• Հաղորդագրությունների նախկին ցանկին վերադառնալու համար կարգավորումներում անջատեք «Զրույցներ» տարբերակը։\n• Հավելվածը թարգմանվել է ԱՊՀ երկրների լեզուներով և պարսկերենով (Իրան)։\n• Մուտք գործելիս հավելվածը ստուգում է՝ արդյոք ձեր էլ․ փոստի հասցեն հաստատված է։\n• Բարելավվել է հավելվածի արագագործությունը։</string>
     <string name="export">Արտահանել կարգավորումները SD քարտ</string>
     <string name="export_success">Կարգավորումներն արտահանվեցին</string>
     <string name="import_success">Կարգավորումները ներմուծվեցին։ Վերագործարկեք հավելվածը։</string>
@@ -268,6 +269,7 @@
     <string name="pm_recipient_unavailable">Չհաջողվեց ստուգել ստացողին։ Միացեք ինտերնետին և նորից փորձեք։</string>
     <string name="pm_members_load_failed">Չհաջողվեց բեռնել օգտատերերի ցանկը։ Ընթացիկ ցանկը պահպանվել է։</string>
     <string name="registration_email">Էլ․ փոստ</string>
+    <string name="registration_email_warning">Եթե չհաստատեք ձեր էլ․ փոստի հասցեն, ձեր հաշիվը կջնջվի գրանցումից 3 օր անց։</string>
     <string name="pm_permission_title">Ծանուցումների թույլտվություն</string>
     <string name="pm_permission_message">Անձնական հաղորդագրությունների մասին ծանուցումներ ստանալու համար անհրաժեշտ է թույլտվություն տալ հավելվածին։ Կրկի՞ն փորձել։</string>
     <string name="error_details">Սխալ՝ %1$s</string>

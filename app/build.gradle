@@ -30,8 +30,8 @@ android {
         applicationId "com.dimonvideo.client"
         minSdkVersion 27
         targetSdkVersion 37
-        versionCode 300000088
-        versionName "5.1"
+        versionCode 300000089
+        versionName "5.2"
 
         buildConfigField("String", "BASE64_ENCODED_PUBLIC_KEY", "\"" + localProperties['base64EncodedPublicKey'] + "\"")
 

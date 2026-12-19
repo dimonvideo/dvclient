@@ -29,7 +29,7 @@
             android:text="@string/register"
             android:textSize="28sp"
             android:textStyle="bold"
-            android:textColor="@color/colorPrimary"
+            android:textColor="@color/form_primary"
             android:gravity="center"
             android:layout_marginBottom="24dp"/>
 
@@ -84,6 +84,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/rules"
+            android:textColorLink="@color/form_primary"
             style="@style/Widget.Material3.CompoundButton.CheckBox"/>
 
         <TextView
@@ -92,9 +93,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:accessibilityLiveRegion="polite"
-            android:text="@string/site_login_email_unconfirmed"
-            android:textColor="?attr/colorOnSurface"
-            android:visibility="gone" />
+            android:background="@drawable/registration_warning_background"
+            android:drawableStart="@drawable/outline_info_24"
+            android:drawablePadding="12dp"
+            android:drawableTint="?attr/colorOnErrorContainer"
+            android:padding="12dp"
+            android:text="@string/registration_email_warning"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="?attr/colorOnErrorContainer" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLogin"

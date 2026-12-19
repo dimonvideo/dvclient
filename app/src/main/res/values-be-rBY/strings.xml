@@ -32,6 +32,7 @@
     <string name="no_records">Файлы не знойдзены</string>
     <string name="action_screen">Адкрыць здымак экрана</string>
     <string name="close">Закрыць</string>
+    <string name="cover_image">Вокладка матэрыялу</string>
     <string name="download">Спампаваць</string>
     <string name="download_mod">Спампаваць мод</string>
     <string name="search">Пошук</string>
@@ -123,7 +124,7 @@
     <string name="listen_online">Слухаць</string>
     <string name="muzon_play_behavior">Прайграваць трэк пры націсканні на здымак экрана</string>
     <string name="whats_new_title">Што новага?</string>
-    <string name="whats_new_text">Выпраўлены памылкі і палепшана праца праграмы.</string>
+    <string name="whats_new_text">• Асабістыя паведамленні цяпер згрупаваны ў размовы.\n• Каб вярнуць ранейшы спіс паведамленняў, выключыце «Размовы» ў наладах.\n• Дададзены пераклады на мовы краін СНД і на персідскую мову (Іран).\n• Пры ўваходзе праграма правярае, ці пацверджаны адрас электроннай пошты.\n• Палепшана прадукцыйнасць праграмы.</string>
     <string name="export">Экспартаваць налады на SD-карту</string>
     <string name="export_success">Налады экспартаваны</string>
     <string name="import_success">Налады імпартаваны. Перазапусціце праграму.</string>
@@ -268,6 +269,7 @@
     <string name="pm_recipient_unavailable">Не ўдалося праверыць атрымальніка. Паўтарыце спробу пры наяўнасці інтэрнэту.</string>
     <string name="pm_members_load_failed">Не ўдалося загрузіць спіс карыстальнікаў. Бягучы спіс захаваны.</string>
     <string name="registration_email">Электронная пошта</string>
+    <string name="registration_email_warning">Калі вы не пацвердзіце адрас электроннай пошты, ваш уліковы запіс будзе выдалены праз 3 дні пасля рэгістрацыі.</string>
     <string name="pm_permission_title">Дазвол на апавяшчэнні</string>
     <string name="pm_permission_message">Каб атрымліваць апавяшчэнні пра асабістыя паведамленні, дайце праграме дазвол. Паспрабаваць яшчэ раз?</string>
     <string name="error_details">Памылка: %1$s</string>

@@ -32,6 +32,7 @@
     <string name="no_records">ფაილები ვერ მოიძებნა</string>
     <string name="action_screen">ეკრანის ანაბეჭდის გახსნა</string>
     <string name="close">დახურვა</string>
+    <string name="cover_image">მასალის გარეკანი</string>
     <string name="download">ჩამოტვირთვა</string>
     <string name="download_mod">მოდის ჩამოტვირთვა</string>
     <string name="search">ძიება</string>
@@ -123,7 +124,7 @@
     <string name="listen_online">მოსმენა</string>
     <string name="muzon_play_behavior">ეკრანის ანაბეჭდზე შეხებისას ტრეკის დაკვრა</string>
     <string name="whats_new_title">რა არის ახალი?</string>
-    <string name="whats_new_text">გასწორდა შეცდომები და გაუმჯობესდა აპის მუშაობა.</string>
+    <string name="whats_new_text">• პირადი შეტყობინებები ახლა საუბრებადაა დაჯგუფებული.\n• შეტყობინებების ძველ სიაზე დასაბრუნებლად პარამეტრებში გამორთეთ „საუბრები“.\n• აპი ითარგმნა დსთ-ის ქვეყნების ენებზე და სპარსულად (ირანი).\n• ანგარიშში შესვლისას აპი ამოწმებს, დადასტურებულია თუ არა თქვენი ელფოსტის მისამართი.\n• გაუმჯობესდა აპის წარმადობა.</string>
     <string name="export">პარამეტრების ექსპორტი SD ბარათზე</string>
     <string name="export_success">პარამეტრების ექსპორტი დასრულდა</string>
     <string name="import_success">პარამეტრების იმპორტი დასრულდა. გადატვირთეთ აპი.</string>
@@ -268,6 +269,7 @@
     <string name="pm_recipient_unavailable">მიმღები ვერ შემოწმდა. ინტერნეტთან დაკავშირების შემდეგ ხელახლა სცადეთ.</string>
     <string name="pm_members_load_failed">მომხმარებლების სია ვერ ჩაიტვირთა. მიმდინარე სია შენარჩუნებულია.</string>
     <string name="registration_email">ელფოსტა</string>
+    <string name="registration_email_warning">თუ ელფოსტის მისამართს არ დაადასტურებთ, თქვენი ანგარიში რეგისტრაციიდან 3 დღეში წაიშლება.</string>
     <string name="pm_permission_title">შეტყობინებების ნებართვა</string>
     <string name="pm_permission_message">პირადი შეტყობინებების შესახებ გაფრთხილებების მისაღებად აპს ნებართვა სჭირდება. ხელახლა სცდით?</string>
     <string name="error_details">შეცდომა: %1$s</string>

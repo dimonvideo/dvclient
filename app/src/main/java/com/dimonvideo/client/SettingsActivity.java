@@ -368,7 +368,6 @@ public class SettingsActivity extends AppCompatActivity {
                 submit.setOnClickListener(view -> {
                     if (busy || disposed) return;
                     if (passwordLayout != null) passwordLayout.setError(null);
-                    emailNotice.setVisibility(View.GONE);
                     if (registeredLogin == null) register();
                     else verify(registeredLogin, password.getText().toString());
                 });
@@ -432,6 +431,7 @@ public class SettingsActivity extends AppCompatActivity {
             /** Retries sign-in after account creation without submitting registration a second time. */
             private void verify(String login, String enteredPassword) {
                 int token = ++generation;
+                emailNotice.setVisibility(View.GONE);
                 setBusy(true);
                 RegistrationCancellation attempt;
                 try {
@@ -454,6 +454,7 @@ public class SettingsActivity extends AppCompatActivity {
                                 if (failure == LoginService.Failure.EMAIL_UNCONFIRMED) {
                                     generation++;
                                     setBusy(false);
+                                    emailNotice.setText(R.string.site_login_email_unconfirmed);
                                     emailNotice.setVisibility(View.VISIBLE);
                                     submit.setText(R.string.site_login_retry);
                                     return;

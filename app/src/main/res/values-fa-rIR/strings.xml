@@ -32,6 +32,7 @@
     <string name="no_records">فایلی پیدا نشد</string>
     <string name="action_screen">نمایش تصویر</string>
     <string name="close">بستن</string>
+    <string name="cover_image">تصویر روی جلد</string>
     <string name="download">دانلود</string>
     <string name="download_mod">دانلود نسخهٔ تغییر‌یافته</string>
     <string name="search">جست‌وجو</string>
@@ -123,7 +124,7 @@
     <string name="listen_online">پخش آنلاین</string>
     <string name="muzon_play_behavior">پخش آهنگ با لمس تصویر پیش‌نمایش</string>
     <string name="whats_new_title">چه خبر؟</string>
-    <string name="whats_new_text">برخی از اشکال‌ها برطرف شده و عملکرد برنامه بهبود یافته است.</string>
+    <string name="whats_new_text">• پیام‌های خصوصی اکنون در قالب گفتگوها گروه‌بندی می‌شوند.\n• برای بازگشت به فهرست قبلی پیام‌ها، «گفتگوها» را در تنظیمات خاموش کنید.\n• برنامه به زبان‌های کشورهای مستقل مشترک‌المنافع و فارسی (ایران) ترجمه شده است.\n• هنگام ورود، برنامه بررسی می‌کند که آیا نشانی ایمیل شما تأیید شده است یا خیر.\n• عملکرد برنامه بهبود یافته است.</string>
     <string name="export">ذخیرهٔ تنظیمات در فایل</string>
     <string name="export_success">تنظیمات ذخیره شد.</string>
     <string name="import_success">تنظیمات وارد شد. برنامه را دوباره اجرا کنید.</string>
@@ -268,6 +269,7 @@
     <string name="pm_recipient_unavailable">تأیید گیرنده ممکن نشد. پس از اتصال به اینترنت دوباره تلاش کنید.</string>
     <string name="pm_members_load_failed">بارگیری فهرست کاربران ممکن نشد. فهرست فعلی حفظ شده است.</string>
     <string name="registration_email">ایمیل</string>
+    <string name="registration_email_warning">اگر نشانی ایمیل خود را تأیید نکنید، حساب شما ۳ روز پس از ثبت‌نام حذف می‌شود.</string>
     <string name="pm_permission_title">اجازهٔ ارسال اعلان</string>
     <string name="pm_permission_message">برای دریافت اعلان پیام‌های خصوصی باید به برنامه اجازه دهید. دوباره تلاش می‌کنید؟</string>
     <string name="error_details">خطا: &#x2068;%1$s&#x2069;</string>
