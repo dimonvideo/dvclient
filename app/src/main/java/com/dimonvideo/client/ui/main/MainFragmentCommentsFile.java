@@ -6,24 +6,16 @@
 
 package com.dimonvideo.client.ui.main;
 
-import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import androidx.activity.result.PickVisualMediaRequest;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -33,21 +25,13 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.SimpleItemAnimator;
 
 import com.dimonvideo.client.Config;
-import com.dimonvideo.client.MainActivity;
 import com.dimonvideo.client.R;
 import com.dimonvideo.client.adater.DiscussionFooter;
 import com.dimonvideo.client.databinding.CommentsListBinding;
+import com.dimonvideo.client.ui.DiscussionComposer;
 import com.dimonvideo.client.util.AppController;
-import com.dimonvideo.client.util.BBCodes;
-import com.dimonvideo.client.util.MessageEvent;
-import com.dimonvideo.client.util.NetworkUtils;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
-import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-
-import org.greenrobot.eventbus.EventBus;
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.Objects;
 
@@ -55,42 +39,15 @@ public class MainFragmentCommentsFile extends BottomSheetDialogFragment {
     private CommentList comments;
     private String comm_url;
     private String file_title;
-    private String image_uploaded;
     private String razdel, lid;
     private int requestCount = 1;
     private ProgressBar progressBar;
     private CommentsListBinding binding;
-    private String story = null;
-    private Button imagePick;
-    private EditText textInput;
     private RecyclerView recyclerView;
     private AppController controller;
 
     public MainFragmentCommentsFile(){
         // Required empty public constructor
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onMessageEvent(MessageEvent event){
-        razdel = event.razdel;
-        story = event.story;
-        image_uploaded = event.image_uploaded;
-        Bitmap bitmap = event.bitmap;
-        String cit = event.action;
-        // если скриншот загружен на сервер
-        if (bitmap != null) {
-            BitmapDrawable bitmapDrawable = new BitmapDrawable(getResources(), bitmap);
-            imagePick.setBackground(bitmapDrawable);
-            imagePick.setBackgroundTintList(null);
-        }
-        // если скриншот загружен на сервер
-        if (cit != null) {
-            textInput.setText(cit);
-            textInput.setSelection(textInput.getText().length());
-            textInput.requestFocus();
-            InputMethodManager imm = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
-            imm.showSoftInput(textInput, InputMethodManager.SHOW_IMPLICIT);
-        }
     }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -100,20 +57,9 @@ public class MainFragmentCommentsFile extends BottomSheetDialogFragment {
     }
 
     @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-    }
-
-    @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
 
         controller = AppController.getInstance();
-
-        final int auth_state = controller.isAuth();
-
-        if (!EventBus.getDefault().isRegistered(this)) {
-            EventBus.getDefault().register(this);
-        }
 
         if (this.getArguments() != null) {
             file_title = getArguments().getString(Config.TAG_TITLE);
@@ -121,8 +67,6 @@ public class MainFragmentCommentsFile extends BottomSheetDialogFragment {
             razdel = getArguments().getString(Config.TAG_RAZDEL);
             lid = getArguments().getString(Config.TAG_ID);
         }
-
-        if (image_uploaded != null) EventBus.getDefault().postSticky(new MessageEvent(razdel, story, image_uploaded, null, null, null));
 
         recyclerView = binding.recyclerView;
 
@@ -146,12 +90,12 @@ public class MainFragmentCommentsFile extends BottomSheetDialogFragment {
         recyclerView.setDrawingCacheQuality(View.DRAWING_CACHE_QUALITY_HIGH);
         recyclerView.setItemViewCacheSize(10);
         ((SimpleItemAnimator) Objects.requireNonNull(recyclerView.getItemAnimator())).setSupportsChangeAnimations(false);
-        boolean canReply = auth_state > 0 && controller.isUserGroup() <= 4
-                && !"Read_only".equals(controller.userName(""));
+        DiscussionComposer composer = razdel == null ? null
+                : DiscussionComposer.attach(this, binding, lid, razdel, this::reload);
         comments = new CommentList(recyclerView, binding.emptyView, file_title,
-                new DiscussionFooter(R.string.discussion_empty, canReply));
-        requestCount = 1;
-        getData();
+                new DiscussionFooter(R.string.discussion_empty, composer != null),
+                composer == null ? null : item -> composer.replyTo(item.getUser(), item.getText()), composer != null);
+        reload();
 
         // показ кнопки наверх
         FloatingActionButton fab = binding.fabTop;
@@ -181,44 +125,15 @@ public class MainFragmentCommentsFile extends BottomSheetDialogFragment {
             recyclerView.post(() -> recyclerView.smoothScrollToPosition(0));
         });
 
-        MaterialCardView post_layout = binding.post.linearLayout1;
-        if (auth_state > 0) post_layout.setVisibility(View.VISIBLE);
-        // отправка ответа
-        Button btnSend = binding.post.btnSend;
-        textInput = binding.post.textInput;
-        textInput.requestFocus();
-
-        btnSend.setOnClickListener(v -> {
-            String text = textInput.getText().toString();
-            btnSend.setEnabled(false);
-            NetworkUtils.sendPm(requireContext(), Integer.parseInt(lid), BBCodes.imageCodes(text, image_uploaded, razdel), 20, razdel, 0,
-                    new NetworkUtils.PmOperationCallback() {
-                        @Override public void onSuccess() {
-                            if (binding == null || binding.post.btnSend != btnSend) return;
-                            btnSend.setEnabled(true);
-                            if (text.contentEquals(textInput.getText())) textInput.getText().clear();
-                            InputMethodManager imm = requireContext().getSystemService(InputMethodManager.class);
-                            imm.hideSoftInputFromWindow(textInput.getWindowToken(), 0);
-                            imagePick.setVisibility(View.GONE);
-                            requestCount = 1;
-                            getData();
-                        }
-
-                        @Override public void onError() { btnSend.setEnabled(true); }
-                    });
-        });
-
-        imagePick = binding.post.imgBtn;
-        imagePick.setOnClickListener(v -> {
-            MainActivity.pickMedia.launch(new PickVisualMediaRequest.Builder()
-                    .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
-                    .build());
-        });
-
         ImageView imageDismiss = binding.dismiss;
         imageDismiss.setOnClickListener(v -> {
             dismiss();
         });
+    }
+
+    private void reload() {
+        requestCount = 1;
+        getData();
     }
 
     private void getData() {
@@ -237,37 +152,11 @@ public class MainFragmentCommentsFile extends BottomSheetDialogFragment {
     }
 
     @Override
-    public void onDestroy() {
-        if (EventBus.getDefault().isRegistered(this)) EventBus.getDefault().unregister(this);
-        super.onDestroy();
-    }
-
-    @Override
-    public void onStart() {
-        super.onStart();
-        if (!EventBus.getDefault().isRegistered(this)) {
-            EventBus.getDefault().register(this);
-        }
-    }
-
-    @Override
-    public void onStop() {
-        super.onStop();
-        if (EventBus.getDefault().isRegistered(this)) EventBus.getDefault().unregister(this);
-    }
-
-    @Override
-    public void onDetach() {
-        super.onDetach();
-    }
-
-    @Override
     public void onDestroyView() {
         comments.close();
         comments = null;
         binding = null;
         super.onDestroyView();
     }
-
 
 }

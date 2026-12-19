@@ -9,8 +9,6 @@ package com.dimonvideo.client.ui.pm;
 import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.PopupMenu;
@@ -24,15 +22,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.dimonvideo.client.R;
-import com.dimonvideo.client.adater.PmMessageDialog.RuntimeOperations;
 import com.dimonvideo.client.databinding.FragmentPmThreadsBinding;
 import com.dimonvideo.client.databinding.PmThreadComposerBinding;
 import com.dimonvideo.client.model.FeedPm;
+import com.dimonvideo.client.ui.ReplyComposer;
 import com.dimonvideo.client.ui.pm.PmThreadPage.Item;
 import com.dimonvideo.client.util.AppController;
 import com.dimonvideo.client.util.MessageEvent;
 import com.dimonvideo.client.util.NetworkUtils;
-import com.dimonvideo.client.util.pm.PmAttachmentOwner;
 import com.dimonvideo.client.util.pm.PmDeletionEvent;
 import com.dimonvideo.client.util.pm.PmDeletionQueue;
 import com.dimonvideo.client.util.pm.PmHttpTransport;
@@ -48,7 +45,6 @@ import org.greenrobot.eventbus.ThreadMode;
 import java.util.Collections;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 
 /** Карточки листаются вниз, в истории более ранние сообщения догружаются сверху. */
 public class PmThreadsFragment extends Fragment {
@@ -301,26 +297,13 @@ public class PmThreadsFragment extends Fragment {
             draft.clear();
             return;
         }
-        editor.input.setText(draft.text);
-        editor.input.setSelection(draft.text.length());
-        editor.input.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
-            @Override public void afterTextChanged(Editable s) {
-                draft.text = s.toString();
-                if (target != null && s.length() > 0) draft.selected = target.id;
-                updateSendState();
-            }
-        });
-        editor.attach.setOnClickListener(v -> {
-            if (target == null || draft.busy() || !current(generation)) return;
+        ReplyComposer.bind(this, editor, draft, owner, this::renderComposer, text -> {
+            if (target != null && text.length() > 0) draft.selected = target.id;
+            updateSendState();
+        }, () -> {
+            if (target == null || !current(generation)) return false;
             draft.selected = target.id;
-            draft.request = UUID.randomUUID().toString();
-            if (!new RuntimeOperations(requireActivity()).pickImage(draft.request, account)) {
-                draft.request = null;
-                Toast.makeText(requireContext(), R.string.pm_attachment_unavailable, Toast.LENGTH_SHORT).show();
-            }
-            renderComposer();
+            return true;
         });
         editor.send.setOnClickListener(v -> submit());
         editor.publish.setOnClickListener(v -> chooseDestination(false));
@@ -334,20 +317,6 @@ public class PmThreadsFragment extends Fragment {
             draft.explicitReply = false;
             renderComposer();
         });
-        editor.detach.setOnClickListener(v -> {
-            draft.image = null;
-            renderComposer();
-        });
-        draft.sending.observe(getViewLifecycleOwner(), sending -> {
-            if (!sending && draft.text.isEmpty()) editor.input.getText().clear();
-            renderComposer();
-        });
-        PmAttachmentOwner uploads = new ViewModelProvider(requireActivity()).get(PmAttachmentOwner.class);
-        uploads.changes().observe(getViewLifecycleOwner(), ignored -> {
-            draft.receive(uploads, owner);
-            renderComposer();
-        });
-        draft.receive(uploads, owner);
     }
 
     private void chooseDestination(boolean privately) {
@@ -358,10 +327,7 @@ public class PmThreadsFragment extends Fragment {
     }
 
     private void updateSendState() {
-        boolean enabled = target != null && !loading && !modifying && !draft.busy()
-                && (!draft.text.trim().isEmpty() || draft.image != null);
-        binding.composer.send.setEnabled(enabled);
-        binding.composer.send.setAlpha(enabled ? 1f : 0.45f);
+        ReplyComposer.updateSend(binding.composer, draft, target != null && !loading && !modifying);
     }
 
     private void renderComposer() {
@@ -377,7 +343,7 @@ public class PmThreadsFragment extends Fragment {
         target = draft.selected == 0 ? latest : adapter.replyTarget(draft.selected);
         // Если исходное сообщение исчезло, автоматически продолжить можно только с тем же собеседником.
         boolean personal = thread.startsWith("u-");
-        boolean empty = draft.text.isEmpty() && draft.image == null && !draft.busy();
+        boolean empty = draft.empty();
         if (target == null && (personal || empty)) {
             draft.selected = 0;
             draft.explicitReply = false;
@@ -386,11 +352,11 @@ public class PmThreadsFragment extends Fragment {
         boolean missing = target == null;
         boolean forum = !missing && "forum".equals(target.target);
         boolean publish = forum || (!missing && "comment".equals(target.target));
-        boolean sending = Boolean.TRUE.equals(draft.sending.getValue());
+        boolean sending = draft.sending();
         boolean ready = !draft.busy() && !modifying && !loading && !missing;
         editor.input.setEnabled(!sending && !modifying);
         boolean context = missing || !personal || draft.explicitReply || publish;
-        boolean image = draft.request != null || draft.image != null;
+        boolean image = draft.hasImage();
         editor.replyContext.setVisibility(context || image ? View.VISIBLE : View.GONE);
         editor.recipient.setVisibility(context ? View.VISIBLE : View.GONE);
         editor.cancelReply.setVisibility(personal && draft.explicitReply && !image ? View.VISIBLE : View.GONE);
@@ -418,11 +384,7 @@ public class PmThreadsFragment extends Fragment {
                 ? (forum ? R.string.pm_forum_reply : R.string.pm_comment_reply)
                 : publish ? R.string.pm_reply_privately : R.string.pm_send));
         editor.send.setTooltipText(editor.send.getContentDescription());
-        editor.attachment.setVisibility(image ? View.VISIBLE : View.GONE);
-        editor.attachment.setText(draft.request != null ? R.string.pm_image_uploading : R.string.success_image);
-        editor.detach.setVisibility(draft.image != null && draft.request == null ? View.VISIBLE : View.GONE);
-        editor.detach.setEnabled(!sending && !modifying);
-        editor.attach.setEnabled(ready);
+        ReplyComposer.updateAttachment(editor, draft, ready, !sending && !modifying);
         updateSendState();
     }
 
@@ -458,7 +420,7 @@ public class PmThreadsFragment extends Fragment {
 
     private void submit() {
         if (!isResumed() || target == null || loading || modifying || draft.busy() || !current(generation)) return;
-        if (draft.text.trim().isEmpty() && draft.image == null) {
+        if (!draft.hasContent()) {
             binding.composer.input.setError(getString(R.string.pm_empty_reply));
             return;
         }

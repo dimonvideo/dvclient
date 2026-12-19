@@ -18,7 +18,6 @@ import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -34,7 +33,6 @@ import com.bumptech.glide.request.RequestOptions;
 import com.dimonvideo.client.Config;
 import com.dimonvideo.client.R;
 import com.dimonvideo.client.model.FeedForum;
-import com.dimonvideo.client.ui.main.MainFragmentCommentsFile;
 import com.dimonvideo.client.ui.main.MainFragmentViewFileByApi;
 import com.dimonvideo.client.util.AppController;
 import com.dimonvideo.client.util.OpenUrl;
@@ -45,11 +43,14 @@ import org.xml.sax.XMLReader;
 
 import java.util.Calendar;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class AdapterComments extends RecyclerView.Adapter<AdapterComments.ViewHolder> {
 
     Context context;
     private final List<FeedForum> jsonFeed;
+    private final Consumer<FeedForum> select;
+    private final boolean showReply;
     private final AsyncHtmlRenderer htmlRenderer = new AsyncHtmlRenderer();
 
     public static class TagHandler implements Html.TagHandler {
@@ -66,10 +67,12 @@ public class AdapterComments extends RecyclerView.Adapter<AdapterComments.ViewHo
     }
 
     //Constructor of this class
-    public AdapterComments(List<FeedForum> jsonFeed, Context context) {
+    public AdapterComments(List<FeedForum> jsonFeed, Context context, Consumer<FeedForum> select, boolean showReply) {
         super();
         this.jsonFeed = jsonFeed;
         this.context = context;
+        this.select = select;
+        this.showReply = showReply;
     }
 
     @NonNull
@@ -83,7 +86,6 @@ public class AdapterComments extends RecyclerView.Adapter<AdapterComments.ViewHo
     public void onBindViewHolder(@NonNull ViewHolder holder, final int position) {
         onBindViewHold(holder, position);
     }
-
 
     /** Binds comment metadata and parses HTML asynchronously, preserving per-view inline images. */
     @SuppressLint("SetTextI18n")
@@ -165,7 +167,6 @@ public class AdapterComments extends RecyclerView.Adapter<AdapterComments.ViewHo
             textViews[i].setTextSize(selectedSizes[i]);
         }
 
-
         holder.textViewTitle.append(feed.getUser());
         holder.textViewComments.setVisibility(View.GONE);
         holder.rating_logo.setVisibility(View.GONE);
@@ -180,13 +181,12 @@ public class AdapterComments extends RecyclerView.Adapter<AdapterComments.ViewHo
             fragment.show(((AppCompatActivity)context).getSupportFragmentManager(), "MainFragmentViewFileByApi");
         });
 
-        holder.itemView.setOnClickListener(view -> {
-            openComments(feed.getPost_id(), feed.getTitle(), feed.getRazdel());
-        });
-
-        holder.textViewText.setOnClickListener(view -> {
-            openComments(feed.getPost_id(), feed.getTitle(), feed.getRazdel());
-        });
+        View.OnClickListener click = select == null ? null : view -> select.accept(feed);
+        holder.itemView.setOnClickListener(click);
+        holder.reply.setVisibility(showReply ? View.VISIBLE : View.GONE);
+        holder.reply.setOnClickListener(click);
+        // В обсуждении ссылки в тексте открываются без выбора адресата.
+        if (!showReply) holder.textViewText.setOnClickListener(click);
 
         // show dialog
         holder.itemView.setOnLongClickListener(view -> {
@@ -198,19 +198,6 @@ public class AdapterComments extends RecyclerView.Adapter<AdapterComments.ViewHo
             return true;
         });
     }
-
-    private void openComments(int lid, String title, String razdel) {
-        String comm_url = Config.COMMENTS_READS_URL + razdel + "&lid=" + lid + "&min=";
-        MainFragmentCommentsFile fragment = new MainFragmentCommentsFile();
-        Bundle bundle = new Bundle();
-        bundle.putString(Config.TAG_TITLE, title);
-        bundle.putString(Config.TAG_ID, String.valueOf(lid));
-        bundle.putString(Config.TAG_LINK, comm_url);
-        bundle.putString(Config.TAG_RAZDEL, razdel);
-        fragment.setArguments(bundle);
-        fragment.show(((AppCompatActivity)context).getSupportFragmentManager(), "MainFragmentCommentsFile");
-    }
-
 
     // dialog
     /** Shows actions for the current comment, ignoring holders removed during list updates. */
@@ -277,9 +264,9 @@ public class AdapterComments extends RecyclerView.Adapter<AdapterComments.ViewHo
     public static class ViewHolder extends RecyclerView.ViewHolder {
         //Views
         public TextView textViewTitle, textViewDate, textViewComments, textViewHits, textViewNames, textViewCategory;
-        public ImageView rating_logo, status_logo, imageView, views_logo, imagePick;
+        public ImageView rating_logo, status_logo, imageView, views_logo;
         public TextView textViewText;
-        public EditText textInput;
+        final View reply;
         public String url;
         public ClipboardManager myClipboard;
         public ClipData myClip;
@@ -287,6 +274,7 @@ public class AdapterComments extends RecyclerView.Adapter<AdapterComments.ViewHo
         //Initializing Views
         public ViewHolder(View itemView) {
             super(itemView);
+            reply = itemView.findViewById(R.id.reply);
             imageView = itemView.findViewById(R.id.thumbnail);
             rating_logo = itemView.findViewById(R.id.rating_logo);
             views_logo = itemView.findViewById(R.id.views_logo);
@@ -296,10 +284,8 @@ public class AdapterComments extends RecyclerView.Adapter<AdapterComments.ViewHo
             textViewDate = itemView.findViewById(R.id.date);
             textViewComments = itemView.findViewById(R.id.rating);
             textViewTitle = itemView.findViewById(R.id.title);
-            textInput = itemView.findViewById(R.id.textInput);
             textViewCategory = itemView.findViewById(R.id.category);
             textViewNames = itemView.findViewById(R.id.names);
-            imagePick = itemView.findViewById(R.id.img_btn);
         }
 
     }

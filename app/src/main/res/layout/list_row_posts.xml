@@ -41,12 +41,22 @@
         android:contentDescription="@string/Comments"
         android:src="@drawable/ic_status_green" />
 
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/reply"
+        style="@style/PmIconButton"
+        android:layout_alignParentEnd="true"
+        android:contentDescription="@string/pm_reply_action"
+        android:src="@drawable/pm_reply_24"
+        android:visibility="gone"
+        app:tint="@color/form_primary" />
+
     <!-- Title -->
     <TextView
         android:id="@+id/title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_toEndOf="@+id/status"
+        android:layout_toStartOf="@id/reply"
         android:layout_alignTop="@+id/container_post"
         android:textColor="@color/text"
         android:textSize="@dimen/title"
@@ -61,6 +71,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@id/title"
+        android:layout_toStartOf="@id/reply"
         android:layout_marginTop="5dp"
         android:maxLines="1"
         android:ellipsize="marquee"

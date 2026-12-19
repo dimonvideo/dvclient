@@ -27,6 +27,7 @@ import com.dimonvideo.client.Config;
 import com.dimonvideo.client.R;
 import com.dimonvideo.client.adater.DiscussionFooter;
 import com.dimonvideo.client.databinding.FragmentHomeBinding;
+import com.dimonvideo.client.model.FeedForum;
 import com.dimonvideo.client.util.AppController;
 import com.dimonvideo.client.util.GetRazdelName;
 import com.dimonvideo.client.util.MessageEvent;
@@ -98,7 +99,7 @@ public class MainFragmentCommentsTab extends Fragment {
         ((SimpleItemAnimator) Objects.requireNonNull(recyclerView.getItemAnimator())).setSupportsChangeAnimations(false);
         swipLayout = binding.swipeLayout;
         comments = new CommentList(recyclerView, binding.emptyView, null,
-                new DiscussionFooter(R.string.comments_empty, false));
+                new DiscussionFooter(R.string.comments_empty, false), this::openComments, false);
         requestCount = 1;
         getData();
 
@@ -135,6 +136,20 @@ public class MainFragmentCommentsTab extends Fragment {
             requestCount = 1;
             getData();
         });
+    }
+
+    private void openComments(FeedForum item) {
+        int lid = item.getPost_id();
+        String razdel = item.getRazdel();
+        String comm_url = Config.COMMENTS_READS_URL + razdel + "&lid=" + lid + "&min=";
+        MainFragmentCommentsFile fragment = new MainFragmentCommentsFile();
+        Bundle bundle = new Bundle();
+        bundle.putString(Config.TAG_TITLE, item.getTitle());
+        bundle.putString(Config.TAG_ID, String.valueOf(lid));
+        bundle.putString(Config.TAG_LINK, comm_url);
+        bundle.putString(Config.TAG_RAZDEL, razdel);
+        fragment.setArguments(bundle);
+        fragment.show(getParentFragmentManager(), "MainFragmentCommentsFile");
     }
 
     private void getData() {

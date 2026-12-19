@@ -89,7 +89,7 @@ public class ForumFragmentPostSearch extends BottomSheetDialogFragment {
         ProgressBarBottom = binding.ProgressBarBottom;
         ProgressBarBottom.setVisibility(View.GONE);
         // получение данных
-        adapter = new AdapterForumPosts(listFeed);
+        adapter = new AdapterForumPosts(listFeed, null);
         getData();
         ImageView search_icon = binding.searchIcon;
         search_icon.setVisibility(View.GONE);

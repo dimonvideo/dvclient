@@ -17,7 +17,6 @@ import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -35,36 +34,27 @@ import com.dimonvideo.client.model.FeedForum;
 import com.dimonvideo.client.util.AppController;
 import com.dimonvideo.client.util.AsyncHtmlRenderer;
 import com.dimonvideo.client.util.ButtonsActions;
-import com.dimonvideo.client.util.MessageEvent;
 import com.dimonvideo.client.util.OpenUrl;
 import com.dimonvideo.client.util.TextViewClickMovement;
 
-import org.greenrobot.eventbus.EventBus;
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
 import org.xml.sax.XMLReader;
 
 import java.util.Calendar;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 public class AdapterForumPosts extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private Context mContext;
-    String image_uploaded;
-    int razdel = 8;
+    private final BiConsumer<String, String> reply;
     private final AsyncHtmlRenderer htmlRenderer = new AsyncHtmlRenderer();
 
     //List to store all
     List<FeedForum> jsonFeed;
 
-    /** Keeps the feed without subscribing to events before the adapter is actually attached. */
-    public AdapterForumPosts(List<FeedForum> jsonFeed) {
-        super();
+    public AdapterForumPosts(List<FeedForum> jsonFeed, BiConsumer<String, String> reply) {
         this.jsonFeed = jsonFeed;
-    }
-    @Subscribe(sticky = true, threadMode = ThreadMode.MAIN)
-    public void onMessageEvent(MessageEvent event){
-        image_uploaded = event.image_uploaded;
+        this.reply = reply;
     }
 
     public static class TagHandler implements Html.TagHandler {
@@ -123,7 +113,6 @@ public class AdapterForumPosts extends RecyclerView.Adapter<RecyclerView.ViewHol
                 .apply(RequestOptions.circleCropTransform())
                 .into(holder.imageView);
 
-        final int auth_state = AppController.getInstance().isAuth();
         final boolean is_open_link = AppController.getInstance().isOpenLinks();
         final boolean is_vuploader_play_listtext = AppController.getInstance().isVuploaderPlayListtext();
 
@@ -164,7 +153,6 @@ public class AdapterForumPosts extends RecyclerView.Adapter<RecyclerView.ViewHol
             textViews[i].setTextSize(selectedSizes[i]);
         }
 
-
         holder.rating_logo.setVisibility(View.VISIBLE);
 
         if (feed.getComments() == 0) {
@@ -183,12 +171,12 @@ public class AdapterForumPosts extends RecyclerView.Adapter<RecyclerView.ViewHol
                 OpenUrl.open_url(url, is_open_link, is_vuploader_play_listtext, mContext, feed.getRazdel());
             }
         });
-        // цитирование
-        holder.itemView.setOnClickListener(view -> {
-            if (auth_state > 0) {
-                EventBus.getDefault().post(new MessageEvent("8", null, null, null, "[b]" + feed.getLast_poster_name() + "[/b], ", null));
-            }
-        });
+        if (reply != null) {
+            View.OnClickListener select = view -> reply.accept(feed.getLast_poster_name(), feed.getText());
+            holder.reply.setVisibility(View.VISIBLE);
+            holder.reply.setOnClickListener(select);
+            holder.itemView.setOnClickListener(select);
+        }
 
         // меню по долгому нажатию
         holder.itemView.setOnLongClickListener(view -> {
@@ -198,7 +186,6 @@ public class AdapterForumPosts extends RecyclerView.Adapter<RecyclerView.ViewHol
             }
             return true;
         });
-
 
     }
 
@@ -256,14 +243,11 @@ public class AdapterForumPosts extends RecyclerView.Adapter<RecyclerView.ViewHol
         return jsonFeed.size();
     }
 
-    /** Restores renderer resources and the upload subscription after an adapter is attached again. */
+    /** Restores renderer resources after an adapter is attached again. */
     @Override
     public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
         super.onAttachedToRecyclerView(recyclerView);
         htmlRenderer.activate();
-        if (!EventBus.getDefault().isRegistered(this)) {
-            EventBus.getDefault().register(this);
-        }
     }
 
     /** Invalidates background HTML and avatar work as a holder enters the recycled pool. */
@@ -275,12 +259,9 @@ public class AdapterForumPosts extends RecyclerView.Adapter<RecyclerView.ViewHol
         super.onViewRecycled(holder);
     }
 
-    /** Releases view-bound HTML work and the EventBus subscription when the list detaches. */
+    /** Releases view-bound HTML work when the list detaches. */
     @Override
     public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
-        if (EventBus.getDefault().isRegistered(this)) {
-            EventBus.getDefault().unregister(this);
-        }
         htmlRenderer.release();
         super.onDetachedFromRecyclerView(recyclerView);
     }
@@ -288,9 +269,9 @@ public class AdapterForumPosts extends RecyclerView.Adapter<RecyclerView.ViewHol
     public static class ItemViewHolder extends RecyclerView.ViewHolder {
         //Views
         public TextView textViewTitle, textViewDate, textViewComments, textViewCategory, textViewHits, textViewNames;
-        public ImageView rating_logo, status_logo, imageView, views_logo, imagePick;
+        public ImageView rating_logo, status_logo, imageView, views_logo;
         public TextView textViewText;
-        public EditText textInput;
+        final View reply;
         public String url;
         public ClipboardManager myClipboard;
         public ClipData myClip;
@@ -298,6 +279,7 @@ public class AdapterForumPosts extends RecyclerView.Adapter<RecyclerView.ViewHol
         //Initializing Views
         public ItemViewHolder(@NonNull View itemView) {
             super(itemView);
+            reply = itemView.findViewById(R.id.reply);
             imageView = itemView.findViewById(R.id.thumbnail);
             rating_logo = itemView.findViewById(R.id.rating_logo);
             status_logo = itemView.findViewById(R.id.status);
@@ -309,8 +291,6 @@ public class AdapterForumPosts extends RecyclerView.Adapter<RecyclerView.ViewHol
             textViewCategory = itemView.findViewById(R.id.category);
             textViewHits = itemView.findViewById(R.id.views_count);
             textViewTitle = itemView.findViewById(R.id.names);
-            textInput = itemView.findViewById(R.id.textInput);
-            imagePick = itemView.findViewById(R.id.img_btn);
 
         }
 

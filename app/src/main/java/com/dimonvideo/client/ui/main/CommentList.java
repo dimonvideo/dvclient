@@ -27,6 +27,7 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 /** Одинаково обрабатывает пустую страницу API в ленте раздела и у отдельного материала. */
 final class CommentList {
@@ -38,12 +39,13 @@ final class CommentList {
     private final DiscussionFooter empty;
     private JsonArrayRequest request;
 
-    CommentList(RecyclerView rows, TextView error, String fileTitle, DiscussionFooter empty) {
+    CommentList(RecyclerView rows, TextView error, String fileTitle, DiscussionFooter empty,
+                Consumer<FeedForum> select, boolean showReply) {
         this.rows = rows;
         this.error = error;
         this.fileTitle = fileTitle;
         this.empty = empty;
-        adapter = new AdapterComments(items, rows.getContext());
+        adapter = new AdapterComments(items, rows.getContext(), select, showReply);
         rows.setAdapter(new ConcatAdapter(adapter, empty));
     }
 

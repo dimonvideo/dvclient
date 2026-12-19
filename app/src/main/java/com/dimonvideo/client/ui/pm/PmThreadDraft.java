@@ -9,73 +9,44 @@ package com.dimonvideo.client.ui.pm;
 import android.os.Bundle;
 import android.widget.Toast;
 
-import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.SavedStateHandle;
-import androidx.lifecycle.ViewModel;
 
 import com.dimonvideo.client.R;
 import com.dimonvideo.client.adater.PmMessageDialog.RuntimeOperations;
 import com.dimonvideo.client.model.FeedPm;
+import com.dimonvideo.client.ui.ReplyDraft;
 import com.dimonvideo.client.util.AppController;
 import com.dimonvideo.client.util.MessageEvent;
 import com.dimonvideo.client.util.NetworkUtils;
-import com.dimonvideo.client.util.pm.PmAttachmentEvent;
-import com.dimonvideo.client.util.pm.PmAttachmentOwner;
 import com.dimonvideo.client.util.pm.PmDeletionQueue;
 
 import org.greenrobot.eventbus.EventBus;
 
 /** Один черновик на открытую историю. Не хранит Activity и переживает поворот во время отправки. */
-public final class PmThreadDraft extends ViewModel {
-    final MutableLiveData<Boolean> sending = new MutableLiveData<>(false);
-    String text = "", image, request;
+public final class PmThreadDraft extends ReplyDraft {
     int selected;
     boolean explicitReply, privateReply;
 
     public PmThreadDraft(SavedStateHandle state) {
+        super(state);
         Bundle saved = state.get("draft");
         if (saved != null) {
-            text = saved.getString("text", "");
-            image = saved.getString("image");
-            request = saved.getString("request");
             selected = saved.getInt("selected");
             explicitReply = saved.getBoolean("explicitReply");
             privateReply = saved.getBoolean("privateReply");
         }
-        state.setSavedStateProvider("draft", () -> {
-            Bundle draft = new Bundle();
-            draft.putString("text", text);
-            draft.putString("image", image);
-            draft.putString("request", request);
-            draft.putInt("selected", selected);
-            draft.putBoolean("explicitReply", explicitReply);
-            draft.putBoolean("privateReply", privateReply);
-            return draft;
-        });
     }
 
-    boolean busy() { return Boolean.TRUE.equals(sending.getValue()) || request != null; }
+    @Override protected void saveContext(Bundle draft) {
+        draft.putInt("selected", selected);
+        draft.putBoolean("explicitReply", explicitReply);
+        draft.putBoolean("privateReply", privateReply);
+    }
 
-    void clear() {
-        text = "";
-        image = request = null;
+    @Override public void clear() {
+        super.clear();
         selected = 0;
         explicitReply = privateReply = false;
-    }
-
-    /** Получает только результат своего выбора, в том числе после восстановления окна. */
-    void receive(PmAttachmentOwner owner, String account) {
-        if (request == null || !account.equals(PmDeletionQueue.currentAccountKey())) return;
-        PmAttachmentEvent result = owner.result(request, account);
-        if (result == null && owner.isPending(request, account)) return;
-        String completed = request;
-        request = null;
-        if (result != null && result.outcome == PmAttachmentEvent.Outcome.READY) {
-            image = result.filename;
-        } else if (result == null || result.outcome == PmAttachmentEvent.Outcome.FAILED) {
-            Toast.makeText(AppController.getInstance(), R.string.pm_image_failed, Toast.LENGTH_LONG).show();
-        }
-        owner.consume(completed, account);
     }
 
     /** Использует те же запросы и BB-коды, что и классический режим. Очищает только подтверждённый ответ. */

@@ -401,10 +401,10 @@ public class PmThreadsTest {
         PmThreadDraft draft = new ViewModelProvider(fragment).get(PmThreadDraft.class);
         PmAttachmentOwner uploads = new ViewModelProvider(activity.get()).get(PmAttachmentOwner.class);
         String account = PmDeletionQueue.currentAccountKey();
-        draft.request = "picked";
-        assertTrue(uploads.beginPicker("picked", account));
+        String request = draft.beginAttachment();
+        assertTrue(uploads.beginPicker(request, account));
         assertFalse(form.send.isEnabled());
-        uploads.complete("picked", account, "test.png", PmAttachmentEvent.Outcome.READY, account);
+        uploads.complete(request, account, "test.png", PmAttachmentEvent.Outcome.READY, account);
         assertTrue(form.send.isEnabled());
         assertEquals(View.VISIBLE, form.attachment.getVisibility());
         form.send.performClick();
@@ -413,7 +413,7 @@ public class PmThreadsTest {
         String body = new String(last.getBody(), StandardCharsets.UTF_8);
         assertTrue(body.contains("target=comment") && body.contains("pm_id=33") && body.contains("test.png"));
         deliver(new JSONObject().put("ok", true));
-        assertNull(draft.image);
+        assertFalse(draft.hasImage());
         assertEquals(View.GONE, form.attachment.getVisibility());
         assertEquals(View.VISIBLE, form.getRoot().getVisibility());
     }
@@ -540,14 +540,14 @@ public class PmThreadsTest {
         PmAttachmentOwner owner = new ViewModelProvider(activity.get()).get(PmAttachmentOwner.class);
         String account = PmDeletionQueue.currentAccountKey();
         form.input.setText("Draft");
-        draft.request = "picked";
-        assertTrue(owner.beginPicker("picked", account));
-        owner.complete("picked", account, "photo.png", PmAttachmentEvent.Outcome.READY, account);
+        String request = draft.beginAttachment();
+        assertTrue(owner.beginPicker(request, account));
+        owner.complete(request, account, "photo.png", PmAttachmentEvent.Outcome.READY, account);
         assertEquals(View.VISIBLE, form.attachment.getVisibility());
         form.detach.performClick();
-        assertNull(draft.image);
+        assertFalse(draft.hasImage());
         assertEquals(View.GONE, form.attachment.getVisibility());
-        assertEquals("Draft", draft.text);
+        assertEquals("Draft", form.input.getText().toString());
         assertTrue(last.getUrl().endsWith("?op=25"));
     }
 
@@ -625,9 +625,9 @@ public class PmThreadsTest {
         PmThreadDraft draft = new ViewModelProvider(fragment).get(PmThreadDraft.class);
         PmAttachmentOwner owner = new ViewModelProvider(activity.get()).get(PmAttachmentOwner.class);
         String account = PmDeletionQueue.currentAccountKey();
-        draft.request = "picked";
-        assertTrue(owner.beginPicker("picked", account));
-        owner.complete("picked", account, "photo.png", PmAttachmentEvent.Outcome.READY, account);
+        String request = draft.beginAttachment();
+        assertTrue(owner.beginPicker(request, account));
+        owner.complete(request, account, "photo.png", PmAttachmentEvent.Outcome.READY, account);
         android.view.ViewGroup root = (android.view.ViewGroup) fragment.requireView();
         for (int height : new int[]{640, 226, 640}) {
             root.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY),

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.dimonvideo.client.ui.pm.PmThreadLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.dimonvideo.client.ui.ReplyLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -122,4 +122,4 @@
     <include
         android:id="@+id/composer"
         layout="@layout/pm_thread_composer" />
-</com.dimonvideo.client.ui.pm.PmThreadLayout>
+</com.dimonvideo.client.ui.ReplyLayout>
