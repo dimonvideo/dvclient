@@ -119,7 +119,6 @@ dependencies {
     implementation 'androidx.media3:media3-exoplayer-dash:1.11.1'
     implementation 'androidx.media3:media3-exoplayer-smoothstreaming:1.11.1'
     implementation 'androidx.media3:media3-exoplayer-rtsp:1.11.1'
-    implementation 'com.github.chrisbanes:PhotoView:2.3.0'
 
     // Room dependencies
     implementation 'androidx.room:room-runtime:2.8.5'
