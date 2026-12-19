@@ -12,4 +12,12 @@
         <item name="android:textColorLink">@color/form_primary</item>
         <item name="android:navigationBarColor">@color/form_surface</item>
     </style>
+
+    <style name="ThemeOverlay.DVClient.FormDialog.PmRemoval" parent="ThemeOverlay.DVClient.FormDialog">
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.DVClient.PmDeleteButton</item>
+    </style>
+
+    <style name="Widget.DVClient.PmDeleteButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">?attr/colorError</item>
+    </style>
 </resources>

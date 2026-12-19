@@ -1,10 +1,14 @@
 package com.dimonvideo.client.ui.pm;
 
 import android.content.DialogInterface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.InsetDrawable;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -21,6 +25,7 @@ import com.dimonvideo.client.util.pm.PmAttachmentEvent;
 import com.dimonvideo.client.util.pm.PmAttachmentOwner;
 import com.dimonvideo.client.util.pm.PmDeletionQueue;
 import com.dimonvideo.client.util.pm.PmHttpTransport;
+import com.google.android.material.shape.MaterialShapeDrawable;
 import com.google.android.material.tabs.TabLayout;
 
 import org.json.JSONArray;
@@ -256,6 +261,36 @@ public class PmThreadsTest {
         return PmThreadComposerBinding.bind(fragment.requireView().findViewById(R.id.composer));
     }
 
+    private AlertDialog readableConfirmation() {
+        AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+        Drawable background = dialog.getWindow().getDecorView().getBackground();
+        while (background instanceof InsetDrawable) background = ((InsetDrawable) background).getDrawable();
+        int surface = ((MaterialShapeDrawable) background).getFillColor().getDefaultColor();
+        for (int action : new int[]{DialogInterface.BUTTON_NEGATIVE, DialogInterface.BUTTON_POSITIVE}) {
+            Button button = dialog.getButton(action);
+            assertEquals(View.VISIBLE, button.getVisibility());
+            double contrast = ColorUtils.calculateContrast(button.getCurrentTextColor(), surface);
+            assertTrue(button.getText() + " — контраст " + contrast, contrast >= 4.5);
+        }
+        return dialog;
+    }
+
+    @Test @Config(qualifiers = "ru-night")
+    public void nightRemovalActionsAreReadableAndCancelKeepsMessageAndThread() throws Exception {
+        PmThreadsFragment fragment = history("service", true, message(21, false));
+        View removeThread = fragment.requireView().findViewById(R.id.header).findViewById(R.id.remove);
+        Request<?> historyRequest = last;
+        for (View remove : new View[]{editor(fragment).removeSource, removeThread}) {
+            remove.performClick();
+            AlertDialog dialog = readableConfirmation();
+            assertEquals(app.getString(R.string.pm_delete), dialog.getButton(DialogInterface.BUTTON_POSITIVE).getText());
+            dialog.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
+            ShadowLooper.shadowMainLooper().idle();
+            assertFalse(dialog.isShowing());
+            assertSame(historyRequest, last);
+        }
+    }
+
     @Test public void privateComposerIsVisibleAndUsesPeerForSentOnlyHistory() throws Exception {
         PmThreadComposerBinding form = editor(history("u-7", true, message(80, true).put("peer_id", 7)));
         assertEquals(View.VISIBLE, form.getRoot().getVisibility());
@@ -280,7 +315,7 @@ public class PmThreadsTest {
         form.input.setText("Ответ");
         form.send.performClick();
         assertTrue(last.getUrl().endsWith("?op=25"));
-        ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        readableConfirmation().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
         ShadowLooper.shadowMainLooper().idle();
         assertTrue(last.getUrl().endsWith("?op=27"));
         String body = new String(last.getBody(), StandardCharsets.UTF_8);
@@ -306,7 +341,7 @@ public class PmThreadsTest {
         assertTrue(form.send.isEnabled());
         assertEquals(View.VISIBLE, form.attachment.getVisibility());
         form.send.performClick();
-        ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        readableConfirmation().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
         ShadowLooper.shadowMainLooper().idle();
         String body = new String(last.getBody(), StandardCharsets.UTF_8);
         assertTrue(body.contains("target=comment") && body.contains("pm_id=33") && body.contains("test.png"));
@@ -348,7 +383,7 @@ public class PmThreadsTest {
         assertTrue(form.privately.getText().toString().contains("Борис"));
         form.removeNotification.performClick();
         assertTrue(last.getUrl().endsWith("?op=25"));
-        ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        readableConfirmation().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
         ShadowLooper.shadowMainLooper().idle();
         assertTrue(last.getUrl().endsWith("?op=26"));
         String body = new String(last.getBody(), StandardCharsets.UTF_8);
