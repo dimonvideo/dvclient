@@ -6,7 +6,7 @@
     <string name="action_settings">تنظیمات</string>
     <string name="menu_home">خانه</string>
     <string name="menu_gallery">گالری</string>
-    <string name="menu_slideshow">اشتراک فایل</string>
+    <string name="menu_slideshow">فایل‌ها</string>
     <string name="Comments">دیدگاه‌ها</string>
     <string name="no_more">فایل دیگری نیست</string>
     <string name="menu_news">اخبار</string>
@@ -14,7 +14,7 @@
     <string name="signature_title">نام کاربری در سایت</string>
     <string name="pm_title">پیام‌های خصوصی</string>
     <string name="password_title">گذرواژه</string>
-    <string name="uploader">اشتراک فایل</string>
+    <string name="uploader">فایل‌ها</string>
     <string name="refresh">تازه‌سازی</string>
     <string name="action_others">برنامه‌های دیگر</string>
     <string name="action_feedback">ارسال بازخورد</string>
@@ -56,7 +56,7 @@
     <string name="tab_favorites">علاقه‌مندی‌ها</string>
     <string name="tab_saved_posts">پاسخ‌های ذخیره‌شده</string>
     <string name="cats_text">"تعداد فایل‌ها: "</string>
-    <string name="uploader_pref_tab">تنظیمات اشتراک فایل</string>
+    <string name="uploader_pref_tab">تنظیمات بخش «فایل‌ها»</string>
     <string name="muzon_pref_tab">تنظیمات موسیقی</string>
     <string name="vuploader_pref_tab">تنظیمات ویدئو</string>
     <string name="books_pref_tab">تنظیمات کتابخانه</string>

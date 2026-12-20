@@ -13,7 +13,7 @@
 
     <string name="menu_home">Главное</string>
     <string name="menu_gallery">Картинки</string>
-    <string name="menu_slideshow">Обменник</string>
+    <string name="menu_slideshow">Файлы</string>
     <string name="menu_news">Новости</string>
     <string name="menu_share_title">Поделится</string>
     <string name="menu_forum">Форум</string>
@@ -30,7 +30,7 @@
     <string name="pm_title">Личные сообщения</string>
 
     <string name="content_header">Разделы</string>
-    <string name="uploader">Обменник</string>
+    <string name="uploader">Файлы</string>
     <string name="category_title">Выбор категорий</string>
     <string name="vuploader">Видео</string>
     <string name="muzon">Музыка</string>
@@ -74,7 +74,7 @@
     <string name="tab_forums">Форумы</string>
     <string name="tab_topics">Новое</string>
     <string name="cats_text">Файлов:</string>
-    <string name="uploader_pref_tab">Настройки Обменника</string>
+    <string name="uploader_pref_tab">Настройки раздела «Файлы»</string>
     <string name="muzon_pref_tab">Настройки раздела Музыка</string>
     <string name="vuploader_pref_tab">Настройки раздела Видео</string>
     <string name="books_pref_tab">Настройки Библиотеки</string>

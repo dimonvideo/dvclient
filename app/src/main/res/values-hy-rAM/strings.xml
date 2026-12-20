@@ -6,7 +6,7 @@
     <string name="action_settings">Կարգավորումներ</string>
     <string name="menu_home">Գլխավոր</string>
     <string name="menu_gallery">Նկարներ</string>
-    <string name="menu_slideshow">Ֆայլերի փոխանակում</string>
+    <string name="menu_slideshow">Ֆայլեր</string>
     <string name="Comments">Մեկնաբանություններ</string>
     <string name="no_more">Այլևս ֆայլեր չկան</string>
     <string name="menu_news">Նորություններ</string>
@@ -14,7 +14,7 @@
     <string name="signature_title">Կայքի օգտանուն</string>
     <string name="pm_title">Անձնական հաղորդագրություններ</string>
     <string name="password_title">Կայքի գաղտնաբառ</string>
-    <string name="uploader">Ֆայլերի փոխանակում</string>
+    <string name="uploader">Ֆայլեր</string>
     <string name="refresh">Թարմացնել</string>
     <string name="action_others">Այլ հավելվածներ</string>
     <string name="action_feedback">Հետադարձ կապ</string>
@@ -56,7 +56,7 @@
     <string name="tab_favorites">Ընտրյալներ</string>
     <string name="tab_saved_posts">Պահված պատասխաններ</string>
     <string name="cats_text">Ֆայլերի քանակը՝</string>
-    <string name="uploader_pref_tab">Ֆայլերի փոխանակման կարգավորումներ</string>
+    <string name="uploader_pref_tab">«Ֆայլեր» բաժնի կարգավորումներ</string>
     <string name="muzon_pref_tab">«Երաժշտություն» բաժնի կարգավորումներ</string>
     <string name="vuploader_pref_tab">«Տեսանյութեր» բաժնի կարգավորումներ</string>
     <string name="books_pref_tab">Գրադարանի կարգավորումներ</string>

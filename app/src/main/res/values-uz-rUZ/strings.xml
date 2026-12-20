@@ -6,7 +6,7 @@
     <string name="action_settings">Sozlamalar</string>
     <string name="menu_home">Bosh sahifa</string>
     <string name="menu_gallery">Rasmlar</string>
-    <string name="menu_slideshow">Fayl almashish</string>
+    <string name="menu_slideshow">Fayllar</string>
     <string name="Comments">Izohlar</string>
     <string name="no_more">Boshqa fayl yoʻq</string>
     <string name="menu_news">Yangiliklar</string>
@@ -14,7 +14,7 @@
     <string name="signature_title">Saytdagi login</string>
     <string name="pm_title">Shaxsiy xabarlar</string>
     <string name="password_title">Saytdagi parol</string>
-    <string name="uploader">Fayl almashish</string>
+    <string name="uploader">Fayllar</string>
     <string name="refresh">Yangilash</string>
     <string name="action_others">Boshqa ilovalar</string>
     <string name="action_feedback">Fikr bildirish</string>
@@ -56,7 +56,7 @@
     <string name="tab_favorites">Saralanganlar</string>
     <string name="tab_saved_posts">Saqlangan javoblar</string>
     <string name="cats_text">Fayllar soni:</string>
-    <string name="uploader_pref_tab">Fayl almashish sozlamalari</string>
+    <string name="uploader_pref_tab">«Fayllar» boʻlimi sozlamalari</string>
     <string name="muzon_pref_tab">Musiqa boʻlimi sozlamalari</string>
     <string name="vuploader_pref_tab">Video boʻlimi sozlamalari</string>
     <string name="books_pref_tab">Kutubxona sozlamalari</string>

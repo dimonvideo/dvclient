@@ -6,7 +6,7 @@
     <string name="action_settings">პარამეტრები</string>
     <string name="menu_home">მთავარი</string>
     <string name="menu_gallery">სურათები</string>
-    <string name="menu_slideshow">ფაილების გაცვლა</string>
+    <string name="menu_slideshow">ფაილები</string>
     <string name="Comments">კომენტარები</string>
     <string name="no_more">მეტი ფაილი აღარ არის</string>
     <string name="menu_news">სიახლეები</string>
@@ -14,7 +14,7 @@
     <string name="signature_title">მომხმარებლის სახელი საიტზე</string>
     <string name="pm_title">პირადი შეტყობინებები</string>
     <string name="password_title">საიტის პაროლი</string>
-    <string name="uploader">ფაილების გაცვლა</string>
+    <string name="uploader">ფაილები</string>
     <string name="refresh">განახლება</string>
     <string name="action_others">სხვა აპები</string>
     <string name="action_feedback">უკუკავშირი</string>
@@ -56,7 +56,7 @@
     <string name="tab_favorites">რჩეულები</string>
     <string name="tab_saved_posts">შენახული პასუხები</string>
     <string name="cats_text">ფაილების რაოდენობა:</string>
-    <string name="uploader_pref_tab">ფაილების გაცვლის პარამეტრები</string>
+    <string name="uploader_pref_tab">განყოფილების „ფაილები“ პარამეტრები</string>
     <string name="muzon_pref_tab">მუსიკის განყოფილების პარამეტრები</string>
     <string name="vuploader_pref_tab">ვიდეოს განყოფილების პარამეტრები</string>
     <string name="books_pref_tab">ბიბლიოთეკის პარამეტრები</string>
