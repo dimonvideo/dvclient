@@ -6,7 +6,7 @@
     <string name="action_settings">Баптаулар</string>
     <string name="menu_home">Басты бет</string>
     <string name="menu_gallery">Суреттер</string>
-    <string name="menu_slideshow">Файл алмасу</string>
+    <string name="menu_slideshow">Файлдар</string>
     <string name="Comments">Пікірлер</string>
     <string name="no_more">Басқа файл жоқ</string>
     <string name="menu_news">Жаңалықтар</string>
@@ -14,7 +14,7 @@
     <string name="signature_title">Сайттағы логин</string>
     <string name="pm_title">Жеке хабарламалар</string>
     <string name="password_title">Сайттағы құпиясөз</string>
-    <string name="uploader">Файл алмасу</string>
+    <string name="uploader">Файлдар</string>
     <string name="refresh">Жаңарту</string>
     <string name="action_others">Басқа қолданбалар</string>
     <string name="action_feedback">Кері байланыс</string>
@@ -56,7 +56,7 @@
     <string name="tab_favorites">Таңдаулылар</string>
     <string name="tab_saved_posts">Сақталған жауаптар</string>
     <string name="cats_text">Файл саны:</string>
-    <string name="uploader_pref_tab">Файл алмасу баптаулары</string>
+    <string name="uploader_pref_tab">«Файлдар» бөлімінің баптаулары</string>
     <string name="muzon_pref_tab">«Музыка» бөлімінің баптаулары</string>
     <string name="vuploader_pref_tab">«Бейне» бөлімінің баптаулары</string>
     <string name="books_pref_tab">Кітапхана баптаулары</string>

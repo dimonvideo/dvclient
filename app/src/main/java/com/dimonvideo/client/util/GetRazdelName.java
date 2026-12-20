@@ -10,7 +10,7 @@ import com.dimonvideo.client.Config;
 
 public class GetRazdelName {
 
-    // До объединения с Обменником в настройках хранился номер, а в кэше — имя раздела.
+    // До объединения с разделом «Файлы» в настройках хранился номер, а в кэше — имя раздела.
     public static boolean isLegacyAndroid(String section) {
         return "11".equals(section) || "android".equals(section);
     }

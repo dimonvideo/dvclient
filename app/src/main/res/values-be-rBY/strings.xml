@@ -6,7 +6,7 @@
     <string name="action_settings">Налады</string>
     <string name="menu_home">Галоўная</string>
     <string name="menu_gallery">Выявы</string>
-    <string name="menu_slideshow">Файлаабменнік</string>
+    <string name="menu_slideshow">Файлы</string>
     <string name="Comments">Каментарыі</string>
     <string name="no_more">Больш файлаў няма</string>
     <string name="menu_news">Навіны</string>
@@ -14,7 +14,7 @@
     <string name="signature_title">Лагін на сайце</string>
     <string name="pm_title">Асабістыя паведамленні</string>
     <string name="password_title">Пароль на сайце</string>
-    <string name="uploader">Файлаабменнік</string>
+    <string name="uploader">Файлы</string>
     <string name="refresh">Абнавіць</string>
     <string name="action_others">Іншыя праграмы</string>
     <string name="action_feedback">Зваротная сувязь</string>
@@ -56,7 +56,7 @@
     <string name="tab_favorites">Абранае</string>
     <string name="tab_saved_posts">Захаваныя адказы</string>
     <string name="cats_text">Файлаў:</string>
-    <string name="uploader_pref_tab">Налады файлаабменніка</string>
+    <string name="uploader_pref_tab">Налады раздзела «Файлы»</string>
     <string name="muzon_pref_tab">Налады раздзела «Музыка»</string>
     <string name="vuploader_pref_tab">Налады раздзела «Відэа»</string>
     <string name="books_pref_tab">Налады бібліятэкі</string>

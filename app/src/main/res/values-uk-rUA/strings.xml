@@ -6,7 +6,7 @@
     <string name="action_settings">Налаштування</string>
     <string name="menu_home">Головна</string>
     <string name="menu_gallery">Зображення</string>
-    <string name="menu_slideshow">Файлообмінник</string>
+    <string name="menu_slideshow">Файли</string>
     <string name="Comments">Коментарі</string>
     <string name="no_more">Більше файлів немає</string>
     <string name="menu_news">Новини</string>
@@ -14,7 +14,7 @@
     <string name="signature_title">Логін на сайті</string>
     <string name="pm_title">Особисті повідомлення</string>
     <string name="password_title">Пароль на сайті</string>
-    <string name="uploader">Файлообмінник</string>
+    <string name="uploader">Файли</string>
     <string name="refresh">Оновити</string>
     <string name="action_others">Інші застосунки</string>
     <string name="action_feedback">Зворотний зв’язок</string>
@@ -56,7 +56,7 @@
     <string name="tab_favorites">Обране</string>
     <string name="tab_saved_posts">Збережені відповіді</string>
     <string name="cats_text">Файлів:</string>
-    <string name="uploader_pref_tab">Налаштування файлообмінника</string>
+    <string name="uploader_pref_tab">Налаштування розділу «Файли»</string>
     <string name="muzon_pref_tab">Налаштування розділу «Музика»</string>
     <string name="vuploader_pref_tab">Налаштування розділу «Відео»</string>
     <string name="books_pref_tab">Налаштування бібліотеки</string>
