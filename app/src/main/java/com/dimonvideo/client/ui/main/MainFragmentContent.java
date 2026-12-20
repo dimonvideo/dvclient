@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.SimpleItemAnimator;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.dimonvideo.client.Config;
 import com.dimonvideo.client.MainActivity;
@@ -44,6 +45,7 @@ import com.dimonvideo.client.util.GetRazdelName;
 import com.dimonvideo.client.util.MessageEvent;
 import com.dimonvideo.client.util.NetworkUtils;
 import com.dimonvideo.client.util.UpdatePm;
+import com.dimonvideo.client.util.auth.SiteSession;
 import com.dimonvideo.client.util.feed.FeedCodec;
 import com.dimonvideo.client.util.feed.FeedQuery;
 
@@ -74,6 +76,11 @@ public class MainFragmentContent extends Fragment {
     private int viewGeneration, requestGeneration, nextPage = 1, failedPage = 1;
     private int readMarkItemCount;
     private boolean loading, cacheLoaded, freshFirstPage, loadFailed, endReached;
+
+    // Let all preference listeners finish invalidating the old session before starting another read.
+    private final SharedPreferences.OnSharedPreferenceChangeListener accountListener = (prefs, key) -> {
+        if (SiteSession.isSessionKey(key)) handler.post(this::checkQuery);
+    };
 
     /** Provides the public empty constructor required when Android restores the fragment. */
     public MainFragmentContent() { }
@@ -140,6 +147,7 @@ public class MainFragmentContent extends Fragment {
             }
         });
         binding.fabTop.setOnClickListener(v -> markReadAndScrollToTop());
+        sharedPrefs.registerOnSharedPreferenceChangeListener(accountListener);
         startQuery(createQuery());
         if (MainActivity.binding != null) {
             Toolbar toolbar = MainActivity.binding.appBarMain.toolbar;
@@ -154,9 +162,14 @@ public class MainFragmentContent extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        checkQuery();
+    }
+
+    private void checkQuery() {
         if (binding != null && query != null) {
             FeedQuery current = createQuery();
-            if (!query.scopeKey().equals(current.scopeKey())) startQuery(current);
+            if (!query.scopeKey().equals(current.scopeKey())
+                    || (activeRequest != null && activeRequest.isCanceled())) startQuery(current);
             else if (query.isFavorites() && !loading) refresh();
         }
     }
@@ -185,7 +198,8 @@ public class MainFragmentContent extends Fragment {
         }
         String sectionKey = GetRazdelName.getRazdelName(razdel, 0);
         return new FeedQuery(razdel, cid, story, mode, controller.isMoreOdob(),
-                sharedPrefs.getStringSet("dvc_" + sectionKey + "_cat", null), controller.userName(""));
+                sharedPrefs.getStringSet("dvc_" + sectionKey + "_cat", null), controller.userName(""),
+                controller.siteSession().memberId());
     }
 
     /** Cancels obsolete work and restores only data belonging to the newly selected query. */
@@ -269,8 +283,9 @@ public class MainFragmentContent extends Fragment {
         int requestToken = ++requestGeneration;
         loading = true;
         loadFailed = false;
+        binding.offlineExplanation.setText(R.string.feed_offline_message);
         renderState();
-        activeRequest = new JsonArrayRequest(selected.url(page), response -> {
+        activeRequest = controller.siteSession().read(selected.url(page), response -> {
             if (!isCurrentRequest(viewToken, requestToken, selected)) return;
             final List<Feed> feeds;
             try {
@@ -298,7 +313,9 @@ public class MainFragmentContent extends Fragment {
             persistPage(selected, page, response.toString(), feeds);
             renderState();
         }, error -> {
-            if (isCurrentRequest(viewToken, requestToken, selected)) handleFailure(page);
+            if (!isCurrentRequest(viewToken, requestToken, selected)) return;
+            if (error instanceof AuthFailureError) binding.offlineExplanation.setText(R.string.unsuccess_auth);
+            handleFailure(page);
         });
         controller.addToRequestQueue(activeRequest);
     }
@@ -430,6 +447,7 @@ public class MainFragmentContent extends Fragment {
         requestGeneration++;
         if (activeRequest != null) activeRequest.cancel();
         activeRequest = null;
+        sharedPrefs.unregisterOnSharedPreferenceChangeListener(accountListener);
         handler.removeCallbacksAndMessages(null);
         if (adapter != null) adapter.cleanup();
         binding = null;

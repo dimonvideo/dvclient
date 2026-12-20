@@ -60,7 +60,7 @@
         android:layout_centerInParent="true"
         android:gravity="center"
         android:padding="24dp"
-        android:text="@string/no_data_available"
+        android:text="@string/dialog_no_result"
         android:textColor="?attr/colorOnSurface"
         android:visibility="gone" />
 

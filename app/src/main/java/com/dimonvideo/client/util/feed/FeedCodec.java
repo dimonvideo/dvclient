@@ -8,6 +8,8 @@ package com.dimonvideo.client.util.feed;
 
 import com.dimonvideo.client.Config;
 import com.dimonvideo.client.db.FeedEntity;
+import com.dimonvideo.client.db.FeedPageEntity;
+import com.dimonvideo.client.db.ReadMarkEntity;
 import com.dimonvideo.client.model.Feed;
 import com.dimonvideo.client.util.GetRazdelName;
 
@@ -94,6 +96,23 @@ public final class FeedCodec {
             feeds.add(feed);
         }
         return feeds;
+    }
+
+    /** Member pages stay out of the public index, so the toolbar uses their saved IDs directly. */
+    public static List<ReadMarkEntity> recentMarks(List<FeedPageEntity> pages, long cutoff) throws JSONException {
+        List<ReadMarkEntity> marks = new ArrayList<>();
+        for (FeedPageEntity page : pages) {
+            if (page.page > FeedQuery.READ_MARK_PAGES) break;
+            for (Feed feed : parse(new JSONArray(page.payload), false)) {
+                if (feed.getId() == 0 || feed.getTime() <= cutoff) continue;
+                ReadMarkEntity mark = new ReadMarkEntity();
+                mark.lid = feed.getId();
+                mark.razdel = feed.getRazdel();
+                mark.status = 1;
+                marks.add(mark);
+            }
+        }
+        return marks;
     }
 
     /** Builds the legacy latest-feed index used by read marks without discarding full HTML or time. */

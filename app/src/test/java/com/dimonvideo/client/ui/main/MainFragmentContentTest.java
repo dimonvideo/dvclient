@@ -34,6 +34,7 @@ import com.dimonvideo.client.db.FeedEntity;
 import com.dimonvideo.client.model.Feed;
 import com.dimonvideo.client.util.AppController;
 import com.dimonvideo.client.util.MessageEvent;
+import com.dimonvideo.client.util.feed.FeedCodec;
 import com.dimonvideo.client.util.feed.FeedQuery;
 
 import org.greenrobot.eventbus.EventBus;
@@ -412,6 +413,64 @@ public class MainFragmentContentTest {
         latestRequest().deliverError(new VolleyError());
         drainDisk();
         assertItems(61);
+    }
+
+    @Test
+    public void memberBooksStayOutOfPublicCacheAndDisappearOnLogout() throws JSONException {
+        app.account = "reader";
+        Set<String> categories = Set.of("hbooks");
+        app.getSharedPreferences().edit().putInt("auth_state", 1).putInt("user_id", 7)
+                .putString("dvc_login", app.account).putString("dvc_password", "sample_pass")
+                .putStringSet("dvc_uploader_cat", categories).commit();
+        open("2", null);
+        assertEquals(Config.WRITE_URL + "/apps/dvclient.php?op=1&razdel=uploader&min=1&c=limit,10,hbooks",
+                latestRequest().getUrl());
+        JSONArray books = page("uploader", 71, 1);
+        books.getJSONObject(0).put(Config.TAG_TITLE, "Member book").put(Config.TAG_MOD, "fb2");
+        succeed(latestRequest(), books);
+        drainDisk();
+        assertItems(71);
+
+        FeedQuery member = new FeedQuery("2", 0, null, FeedQuery.LATEST, false, categories, app.account, 7);
+        FeedQuery guest = new FeedQuery("2", 0, null, FeedQuery.LATEST, false, categories, "");
+        assertEquals(books.toString(), app.getDatabase().feedPageDao()
+                .loadPages(member.scopeKey()).get(0).payload);
+        assertTrue(app.getDatabase().feedPageDao().loadPages(guest.scopeKey()).isEmpty());
+        assertTrue(app.getDatabase().feedDao().getRecentRows("uploader", Long.MIN_VALUE, 20).isEmpty());
+        app.getDatabase().readMarkDao().insertAll(FeedCodec.recentMarks(
+                app.getDatabase().feedPageDao().loadPages(member.scopeKey()), AppDatabase.feedCutoffSeconds()));
+        assertEquals(1, app.getDatabase().readMarkDao().getStatus(71, "uploader"));
+
+        host.pause();
+        app.account = "";
+        app.getSharedPreferences().edit().putInt("auth_state", 0).remove("user_id")
+                .remove("dvc_login").remove("dvc_password").commit();
+        host.resume();
+        assertItems();
+        assertEquals(Config.UPLOADER_URL + "1&c=limit,10,hbooks", latestRequest().getUrl());
+        latestRequest().deliverError(new VolleyError());
+        drainDisk();
+        assertItems();
+        assertEquals(View.VISIBLE, view(R.id.offline_empty).getVisibility());
+    }
+
+    @Test
+    public void activeFeedDropsOldMemberRequestOnAccountSwitchWithoutPausing() throws JSONException {
+        app.getSharedPreferences().edit().putInt("auth_state", 1).putInt("user_id", 7).commit();
+        open("2", null);
+        JsonArrayRequest oldRequest = latestRequest();
+        app.getSharedPreferences().edit().putInt("user_id", 8).commit();
+        ShadowLooper.shadowMainLooper().idle();
+        assertTrue(oldRequest.isCanceled());
+        assertEquals(2, app.requests.size());
+        succeed(oldRequest, page("uploader", 71, 1));
+        assertItems();
+        succeed(latestRequest(), page("uploader", 81, 1));
+        assertItems(81);
+        app.getSharedPreferences().edit().putInt("auth_state", 0).commit();
+        ShadowLooper.shadowMainLooper().idle();
+        assertItems();
+        assertTrue(latestRequest().getUrl().startsWith(Config.UPLOADER_URL));
     }
 
     /** Switching favorites accounts discards old cards and rejects both obsolete disk and network callbacks. */

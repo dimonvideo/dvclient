@@ -70,6 +70,7 @@ import com.dimonvideo.client.util.ImageUtils;
 import com.dimonvideo.client.util.MessageEvent;
 import com.dimonvideo.client.util.NetworkUtils;
 import com.dimonvideo.client.util.SafeWindowInsets;
+import com.dimonvideo.client.util.feed.FeedCodec;
 import com.dimonvideo.client.util.feed.FeedQuery;
 import com.dimonvideo.client.util.pm.PmAttachmentEvent;
 import com.dimonvideo.client.util.pm.PmAttachmentOwner;
@@ -80,6 +81,7 @@ import com.google.android.material.navigation.NavigationView;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
+import org.json.JSONException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -750,11 +752,22 @@ public class MainActivity extends AppCompatActivity {
         }
         if (id == R.id.action_mark) {
             String key = GetRazdelName.getRazdelName(razdel, 0);
-            int limit = FeedQuery.READ_MARK_PAGES * FeedQuery.PAGE_SIZE;
+            FeedQuery latest = new FeedQuery(razdel, 0, null, FeedQuery.LATEST, false,
+                    controller.getSharedPreferences().getStringSet("dvc_" + key + "_cat", null),
+                    controller.userName(""), controller.siteSession().memberId());
             controller.getExecutor().execute(() -> {
                 try {
-                    controller.getDatabase().readMarkDao().markRecentRead(key, limit, AppDatabase.feedCutoffSeconds());
-                } catch (RuntimeException error) {
+                    AppDatabase database = controller.getDatabase();
+                    long cutoff = AppDatabase.feedCutoffSeconds();
+                    if (latest.memberId() > 0) {
+                        if (controller.isAuth() != 1 || controller.isUserId() != latest.memberId()) return;
+                        database.readMarkDao().insertAll(FeedCodec.recentMarks(
+                                database.feedPageDao().loadPages(latest.scopeKey()), cutoff));
+                    } else {
+                        int limit = FeedQuery.READ_MARK_PAGES * FeedQuery.PAGE_SIZE;
+                        database.readMarkDao().markRecentRead(key, limit, cutoff);
+                    }
+                } catch (RuntimeException | JSONException error) {
                     Log.w("MainActivity", "Could not save read markers", error);
                     return;
                 }
