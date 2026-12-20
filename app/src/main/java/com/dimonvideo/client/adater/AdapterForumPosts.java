@@ -32,6 +32,7 @@ import com.dimonvideo.client.Config;
 import com.dimonvideo.client.R;
 import com.dimonvideo.client.model.FeedForum;
 import com.dimonvideo.client.util.AppController;
+import com.dimonvideo.client.util.BookmarkChange;
 import com.dimonvideo.client.util.AsyncHtmlRenderer;
 import com.dimonvideo.client.util.ButtonsActions;
 import com.dimonvideo.client.util.OpenUrl;
@@ -191,9 +192,11 @@ public class AdapterForumPosts extends RecyclerView.Adapter<RecyclerView.ViewHol
 
     // dialog
     private void show_dialog(ItemViewHolder holder, int position){
-        final CharSequence[] items = {mContext.getString(R.string.menu_share_title), mContext.getString(R.string.action_open),
-                mContext.getString(R.string.action_like), mContext.getString(R.string.copy_listtext)};
         FeedForum feed = jsonFeed.get(position);
+        boolean saved = feed.getFav() == 1;
+        final CharSequence[] items = {mContext.getString(R.string.menu_share_title), mContext.getString(R.string.action_open),
+                mContext.getString(R.string.action_like), mContext.getString(R.string.copy_listtext),
+                mContext.getString(saved ? R.string.menu_unfav : R.string.menu_fav)};
 
         AlertDialog.Builder builder = new AlertDialog.Builder(mContext);
         holder.url = Config.WRITE_URL + "/forum/post_" + feed.getId();
@@ -224,6 +227,9 @@ public class AdapterForumPosts extends RecyclerView.Adapter<RecyclerView.ViewHol
             }
             if (item == 2) { // like
                 ButtonsActions.like_forum_post(mContext, feed.getId(), 1);
+            }
+            if (item == 4) {
+                ButtonsActions.add_to_fav_file(mContext, BookmarkChange.POSTS, feed.getId(), saved ? 2 : 1);
             }
             if (item == 3) { // copy text
                 try {

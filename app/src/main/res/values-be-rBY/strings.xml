@@ -54,6 +54,7 @@
     <string name="tab_details">Падрабязна</string>
     <string name="tab_categories">Катэгорыі</string>
     <string name="tab_favorites">Абранае</string>
+    <string name="tab_saved_posts">Захаваныя адказы</string>
     <string name="cats_text">Файлаў:</string>
     <string name="uploader_pref_tab">Налады файлаабменніка</string>
     <string name="muzon_pref_tab">Налады раздзела «Музыка»</string>

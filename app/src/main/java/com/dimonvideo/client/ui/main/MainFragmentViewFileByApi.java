@@ -187,9 +187,7 @@ public class MainFragmentViewFileByApi extends BottomSheetDialogFragment {
         ImageView likeButton = binding.thumbButton; // Добавлено: thumbButton
         ImageView imageView = binding.logo;
         ImageView imageDismiss = binding.dismiss;
-        starButton.setImageResource(fav == 1 ? R.drawable.favorite_24px_fill : R.drawable.favorite_24px);
-
-        Log.w(Config.TAG, "FAV file api: "+fav);
+        ButtonsActions.bindBookmark(starButton, razdel, jsonFeed.getId(), fav == 1);
 
         btn_odob.setVisibility(View.GONE);
         Log.e("---", "status: " + status);
@@ -298,13 +296,6 @@ public class MainFragmentViewFileByApi extends BottomSheetDialogFragment {
         // Скачать
         btn_download.setOnClickListener(v -> DownloadFile.download(context, link, razdel));
 
-        // Лайк и избранное
-        starButton.setOnClickListener(v -> {
-            int invertedFav = (fav == 0) ? 1 : 2;
-            ButtonsActions.add_to_fav_file(context, razdel, Integer.parseInt(lid), invertedFav);
-            starButton.setImageResource(fav == 1 ? R.drawable.favorite_24px : R.drawable.favorite_24px_fill);
-        });
-
         likeButton.setOnClickListener(v -> {
             Snackbar.make(views, context.getString(R.string.like), Snackbar.LENGTH_LONG).show();
             ButtonsActions.like_file(context, razdel, Integer.parseInt(lid), 1);
@@ -353,6 +344,7 @@ public class MainFragmentViewFileByApi extends BottomSheetDialogFragment {
                         jsonFeed.setId(json.getInt(Config.TAG_ID));
                         jsonFeed.setMin(json.getInt(Config.TAG_MIN));
                         jsonFeed.setPlus(json.getInt(Config.TAG_PLUS));
+                        jsonFeed.setFav(json.optInt(Config.TAG_FAV));
                         jsonFeed.setStatus(json.getInt(Config.TAG_STATUS));
                     } catch (JSONException ignored) {
                     }

@@ -54,6 +54,7 @@
     <string name="tab_details">Толығырақ</string>
     <string name="tab_categories">Санаттар</string>
     <string name="tab_favorites">Таңдаулылар</string>
+    <string name="tab_saved_posts">Сақталған жауаптар</string>
     <string name="cats_text">Файл саны:</string>
     <string name="uploader_pref_tab">Файл алмасу баптаулары</string>
     <string name="muzon_pref_tab">«Музыка» бөлімінің баптаулары</string>

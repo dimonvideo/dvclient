@@ -28,9 +28,11 @@ import com.dimonvideo.client.Config;
 import com.dimonvideo.client.MainActivity;
 import com.dimonvideo.client.R;
 import com.dimonvideo.client.adater.AdapterForum;
+import com.dimonvideo.client.adater.AdapterForumPosts;
 import com.dimonvideo.client.databinding.FragmentHomeBinding;
 import com.dimonvideo.client.model.FeedForum;
 import com.dimonvideo.client.util.AppController;
+import com.dimonvideo.client.util.BookmarkChange;
 import com.dimonvideo.client.util.MessageEvent;
 import com.dimonvideo.client.util.NetworkUtils;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -49,7 +51,20 @@ public class ForumFragmentTopics extends Fragment {
 
     private List<FeedForum> listFeed;
     private RecyclerView recyclerView;
-    private AdapterForum adapter;
+    private RecyclerView.Adapter<?> adapter;
+    private String bookmarkSection;
+    private String owner;
+    private JsonArrayRequest activeRequest;
+    private boolean endReached;
+
+    /** Выбор вкладки закладок не зависит от языка интерфейса. */
+    static ForumFragmentTopics bookmarks(String section) {
+        Bundle args = new Bundle();
+        args.putString("bookmarkSection", section);
+        ForumFragmentTopics fragment = new ForumFragmentTopics();
+        fragment.setArguments(args);
+        return fragment;
+    }
 
     private int requestCount = 1;
     private ProgressBar progressBar, ProgressBarBottom;
@@ -81,6 +96,7 @@ public class ForumFragmentTopics extends Fragment {
 
         if (this.getArguments() != null) {
             tab_title = getArguments().getString("tab");
+            bookmarkSection = getArguments().getString("bookmarkSection");
             id = getArguments().getInt(Config.TAG_ID);
             story = (String) getArguments().getSerializable(Config.TAG_STORY);
             String f_name = getArguments().getString(Config.TAG_CATEGORY);
@@ -98,9 +114,10 @@ public class ForumFragmentTopics extends Fragment {
         progressBar.setVisibility(View.VISIBLE);
         ProgressBarBottom = binding.ProgressBarBottom;
         ProgressBarBottom.setVisibility(View.GONE);
-        // получение данных
-        getData();
-        adapter = new AdapterForum(listFeed, getContext());
+        requestCount = 1;
+        endReached = false;
+        adapter = BookmarkChange.POSTS.equals(bookmarkSection)
+                ? new AdapterForumPosts(listFeed, null) : new AdapterForum(listFeed, requireContext());
 
 
         recyclerView = binding.recyclerView;
@@ -111,6 +128,7 @@ public class ForumFragmentTopics extends Fragment {
         recyclerView.setItemAnimator(new DefaultItemAnimator());
         recyclerView.setItemViewCacheSize(10);
         recyclerView.setAdapter(adapter);
+        if (bookmarkSection == null) getData();
 
 
         // показ кнопки наверх
@@ -144,19 +162,46 @@ public class ForumFragmentTopics extends Fragment {
         // обновление
         swipLayout = binding.swipeLayout;
         swipLayout.setOnRefreshListener(() -> {
-            requestCount = 1;
-            getData();
+            refresh();
             swipLayout.setRefreshing(false);
         });
     }
 
 
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onMessageEvent(MessageEvent event){
-        // forum fragment
-        String razdel = event.razdel;
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (bookmarkSection != null) refresh();
     }
 
+    /** После записи перечитываем закладки с первой страницы, поскольку позиции остальных строк изменились. */
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onBookmarkChanged(BookmarkChange change) {
+        if (binding == null || bookmarkSection == null || !change.matches(owner, bookmarkSection)) return;
+        if (!change.added) {
+            for (int i = 0; i < listFeed.size(); i++) {
+                if (listFeed.get(i).getId() == change.id) {
+                    listFeed.remove(i);
+                    adapter.notifyItemRemoved(i);
+                    break;
+                }
+            }
+        }
+        if (isResumed()) refresh();
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    private void refresh() {
+        if (activeRequest != null) activeRequest.cancel();
+        activeRequest = null;
+        requestCount = 1;
+        endReached = false;
+        if (bookmarkSection != null && !controller.userName("").equals(owner)) {
+            listFeed.clear();
+            adapter.notifyDataSetChanged();
+        }
+        getData();
+    }
 
     // запрос к серверу апи
     @SuppressLint("NotifyDataSetChanged")
@@ -166,7 +211,7 @@ public class ForumFragmentTopics extends Fragment {
             s_url = "&story=" + story;
         }
 
-        final String login_name = controller.userName(getString(R.string.nav_header_title));
+        owner = controller.userName("");
 
         if (id > 0) {
             s_url = "&id=" + id;
@@ -175,11 +220,18 @@ public class ForumFragmentTopics extends Fragment {
         if ((tab_title != null) && (tab_title.equalsIgnoreCase(requireContext().getString(R.string.tab_details)))) {
             url_final = Config.FORUM_FEED_NO_POSTS_URL + requestCount + s_url;
         }
-        if ((tab_title != null) && (tab_title.equalsIgnoreCase(requireContext().getString(R.string.tab_favorites)))) {
-            url_final = Config.FORUM_FEED_URL + requestCount + s_url+"&fav=1&login_name="+ login_name;
+        if (bookmarkSection != null) {
+            url_final = BookmarkChange.forumUrl(bookmarkSection, requestCount, owner);
         }
         return new JsonArrayRequest(url_final,
                 response -> {
+                    activeRequest = null;
+                    if (bookmarkSection != null && !owner.equals(controller.userName(""))) {
+                        refresh();
+                        return;
+                    }
+                    this.requestCount = requestCount + 1;
+                    endReached = response.length() == 0;
                     progressBar.setVisibility(View.GONE);
                     ProgressBarBottom.setVisibility(View.GONE);
                     if (requestCount == 1) {
@@ -191,6 +243,13 @@ public class ForumFragmentTopics extends Fragment {
                         JSONObject json;
                         try {
                             json = response.getJSONObject(i);
+                            if (bookmarkSection != null && json.optInt(Config.TAG_FAV) != 1) continue;
+                            if (BookmarkChange.POSTS.equals(bookmarkSection)) {
+                                jsonFeed.setImageUrl(json.getString(Config.TAG_IMAGE_URL));
+                                jsonFeed.setTopic_id(json.getInt(Config.TAG_TOPIC_ID));
+                                jsonFeed.setNewtopic(json.getInt(Config.TAG_NEW_TOPIC));
+                                jsonFeed.setMin(json.getInt(Config.TAG_MIN));
+                            }
                             jsonFeed.setId(json.getInt(Config.TAG_ID));
                             jsonFeed.setLast_poster_name(json.getString(Config.TAG_LAST_POSTER_NAME));
                             jsonFeed.setUser(json.getString(Config.TAG_USER));
@@ -202,18 +261,17 @@ public class ForumFragmentTopics extends Fragment {
                             jsonFeed.setPinned(json.getString(Config.TAG_PINNED));
                             jsonFeed.setComments(json.getInt(Config.TAG_COMMENTS));
                             jsonFeed.setTime(json.getLong(Config.TAG_TIME));
-                            jsonFeed.setFav(json.getInt(Config.TAG_FAV));
+                            jsonFeed.setFav(json.optInt(Config.TAG_FAV));
                             jsonFeed.setHits(json.getInt(Config.TAG_HITS));
                         } catch (JSONException ignored) {
-
+                            continue;
                         }
                         listFeed.add(jsonFeed);
                     }
-                    recyclerView.post(() -> {
-                        adapter.notifyDataSetChanged();
-                    });
+                    adapter.notifyDataSetChanged();
                 },
                 error -> {
+                    activeRequest = null;
                     progressBar.setVisibility(View.GONE);
                     ProgressBarBottom.setVisibility(View.GONE);
                 });
@@ -221,9 +279,10 @@ public class ForumFragmentTopics extends Fragment {
 
     // получение данных и увеличение номера страницы
     private void getData() {
+        if (activeRequest != null || endReached) return;
         ProgressBarBottom.setVisibility(View.VISIBLE);
-        controller.addToRequestQueue(getDataFromServer(requestCount));
-        requestCount++;
+        activeRequest = getDataFromServer(requestCount);
+        controller.addToRequestQueue(activeRequest);
     }
 
     // опредление последнего элемента
@@ -263,6 +322,10 @@ public class ForumFragmentTopics extends Fragment {
 
     @Override
     public void onDestroyView() {
+        if (activeRequest != null) activeRequest.cancel();
+        activeRequest = null;
+        recyclerView.setAdapter(null);
+        binding = null;
         super.onDestroyView();
     }
 }

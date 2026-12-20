@@ -539,10 +539,6 @@ public class AdapterMainRazdel extends RecyclerView.Adapter<AdapterMainRazdel.Vi
             return;
         }
         Feed feed = jsonFeed.get(position);
-        jsonFeed.remove(position);
-        notifyItemRemoved(position);
-        String cacheKey = feed.getId() + "_" + feed.getRazdel();
-        statusCache.remove(cacheKey); // Удаляем из кэша
         ButtonsActions.add_to_fav_file(context, feed.getRazdel(), feed.getId(), 2);
     }
 

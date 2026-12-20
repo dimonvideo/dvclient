@@ -31,6 +31,7 @@ import com.dimonvideo.client.R;
 import com.dimonvideo.client.adater.AdapterTabs;
 import com.dimonvideo.client.databinding.FragmentTabsBinding;
 import com.dimonvideo.client.util.AppController;
+import com.dimonvideo.client.util.BookmarkChange;
 import com.dimonvideo.client.util.MessageEvent;
 import com.dimonvideo.client.util.NetworkUtils;
 import com.google.android.material.tabs.TabLayout;
@@ -118,6 +119,8 @@ public class ForumFragment extends Fragment  {
         if (login.length() > 2 && is_favor) {
             tabTiles.add(getString(R.string.tab_favorites));
             tabIcons.add(R.drawable.outline_star_border_24);
+            tabTiles.add(getString(R.string.tab_saved_posts));
+            tabIcons.add(R.drawable.pm_reply_24);
         }
 
         adapt.clearList();
@@ -131,15 +134,13 @@ public class ForumFragment extends Fragment  {
         ForumFragmentTopics fragment_no_post = new ForumFragmentTopics();
         fragment_no_post.setArguments(bundle);
 
-        bundle = new Bundle();
-        bundle.putString("tab",getString(R.string.tab_favorites));
-        ForumFragmentTopics fragment_fav = new ForumFragmentTopics();
-        fragment_fav.setArguments(bundle);
-
         adapt.addFragment(fragment_main);
         adapt.addFragment(new ForumFragmentForums());
         if (tab_topics_no_posts) adapt.addFragment(fragment_no_post);
-        if (login.length() > 2 && is_favor) adapt.addFragment(fragment_fav);
+        if (login.length() > 2 && is_favor) {
+            adapt.addFragment(ForumFragmentTopics.bookmarks(BookmarkChange.TOPICS));
+            adapt.addFragment(ForumFragmentTopics.bookmarks(BookmarkChange.POSTS));
+        }
 
         toolbar.setTitle(getString(R.string.menu_forum));
 

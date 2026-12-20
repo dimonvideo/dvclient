@@ -54,6 +54,7 @@
     <string name="tab_details">Մանրամասն</string>
     <string name="tab_categories">Կատեգորիաներ</string>
     <string name="tab_favorites">Ընտրյալներ</string>
+    <string name="tab_saved_posts">Պահված պատասխաններ</string>
     <string name="cats_text">Ֆայլերի քանակը՝</string>
     <string name="uploader_pref_tab">Ֆայլերի փոխանակման կարգավորումներ</string>
     <string name="muzon_pref_tab">«Երաժշտություն» բաժնի կարգավորումներ</string>

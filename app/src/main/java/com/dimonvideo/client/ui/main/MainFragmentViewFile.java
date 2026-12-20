@@ -13,7 +13,6 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.Html;
 import android.text.Spanned;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -173,9 +172,7 @@ public class MainFragmentViewFile extends BottomSheetDialogFragment {
         ImageView starButton = binding.starButton; // Обновлено: starButton
         ImageView imageView = binding.logo;
         ImageView imageDismiss = binding.dismiss;
-        starButton.setImageResource(fav == 1 ? R.drawable.favorite_24px_fill : R.drawable.favorite_24px);
-
-        Log.w(Config.TAG, "FAV file: "+fav);
+        ButtonsActions.bindBookmark(starButton, razdel, lid == null ? 0 : Integer.parseInt(lid), fav == 1);
 
         btn_odob.setVisibility(View.GONE);
         if ((status == 0) && (controller.isUserGroup() <= 2)) {
@@ -282,13 +279,6 @@ public class MainFragmentViewFile extends BottomSheetDialogFragment {
 
         // Скачать
         btn_download.setOnClickListener(v -> DownloadFile.download(context, link, razdel));
-
-        // Лайк и избранное
-        starButton.setOnClickListener(v -> {
-            int invertedFav = (fav == 0) ? 1 : 2;
-            ButtonsActions.add_to_fav_file(context, razdel, Integer.parseInt(lid), invertedFav);
-            starButton.setImageResource(fav == 1 ? R.drawable.favorite_24px : R.drawable.favorite_24px_fill);
-        });
 
         likeButton.setOnClickListener(v -> {
             Snackbar.make(views, context.getString(R.string.like), Snackbar.LENGTH_LONG).show();

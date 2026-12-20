@@ -69,6 +69,7 @@
     <string name="tab_details">Detailed view</string>
     <string name="tab_categories">Categories</string>
     <string name="tab_favorites">Favorites</string>
+    <string name="tab_saved_posts">Saved replies</string>
     <string name="cats_text">Items:</string>
     <string name="uploader_pref_tab">Uploader settings</string>
     <string name="muzon_pref_tab">Muzon settings</string>
@@ -108,7 +109,7 @@
     <string name="pm_deletion_check_failed">Could not check the saved deletion. Retry the check or close this message.</string>
     <string name="pm_deletion_reopen">Refresh the message list and open this message again. Your draft is saved.</string>
     <string name="msg_restored">Restored</string>
-    <string name="menu_fav">Favorites</string>
+    <string name="menu_fav">Add to favorites</string>
     <string name="tab_restore">Back</string>
     <string name="success_send_pm">Message sent</string>
     <string name="disable_pm_notify">Disable PM notify</string>
@@ -238,7 +239,7 @@
     <string name="prefs_date_restore">Restore date:</string>
     <string name="token_refresh">Refresh device token</string>
     <string name="token_refresh_sum">if device changed</string>
-    <string name="menu_unfav">Из избранного</string>
+    <string name="menu_unfav">Remove from favorites</string>
     <string name="downloading">Downloading</string>
     <string name="download_channel_name">DV download</string>
     <string name="download_channel_description">Download from dvclient</string>

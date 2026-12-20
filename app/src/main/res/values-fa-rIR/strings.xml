@@ -54,6 +54,7 @@
     <string name="tab_details">جزئیات</string>
     <string name="tab_categories">دسته‌ها</string>
     <string name="tab_favorites">علاقه‌مندی‌ها</string>
+    <string name="tab_saved_posts">پاسخ‌های ذخیره‌شده</string>
     <string name="cats_text">"تعداد فایل‌ها: "</string>
     <string name="uploader_pref_tab">تنظیمات اشتراک فایل</string>
     <string name="muzon_pref_tab">تنظیمات موسیقی</string>
