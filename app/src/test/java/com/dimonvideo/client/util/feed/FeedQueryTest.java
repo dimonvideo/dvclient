@@ -139,10 +139,14 @@ public class FeedQueryTest {
         FeedQuery favorite = query("3", 2, null, FeedQuery.FAVORITES, true,
                 Collections.singleton("video"), "Анна +%&");
         assertEquals(Config.VUPLOADER_URL
-                + "1&where=2&fav=1&login_name=%D0%90%D0%BD%D0%BD%D0%B0+%2B%25%26",
+                + "1&fav=1&login_name=%D0%90%D0%BD%D0%BD%D0%B0+%2B%25%26",
                 favorite.url(1));
         assertNotEquals(favorite.scopeKey(), query("3", 2, null, FeedQuery.FAVORITES,
                 true, Collections.singleton("video"), "other").scopeKey());
+        assertEquals(favorite.scopeKey(), query("3", 0, "ignored", FeedQuery.FAVORITES,
+                false, null, "Анна +%&").scopeKey());
+        assertNotEquals(favorite.scopeKey(), new FeedQuery("3", 0, null, FeedQuery.FAVORITES,
+                false, null, "Анна +%&", 7).scopeKey());
         assertFalse(favorite.url(1).contains("&c="));
         assertFalse(favorite.url(1).contains("&st="));
     }

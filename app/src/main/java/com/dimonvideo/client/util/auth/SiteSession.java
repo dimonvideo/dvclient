@@ -7,6 +7,7 @@
 package com.dimonvideo.client.util.auth;
 
 import android.content.SharedPreferences;
+import android.net.Uri;
 
 import androidx.annotation.MainThread;
 
@@ -81,11 +82,20 @@ public final class SiteSession implements SharedPreferences.OnSharedPreferenceCh
         }
     }
 
-    /** Only uploader and mixed feeds, search, details and comments use the site's private transport. */
+    /** A login identifies the list. Only a verified session gives the viewer the owner's rights. */
+    private static boolean isBookmarkRead(String url) {
+        if (!url.startsWith(Config.READ_URL + "/dvclient.php?")) return false;
+        Uri uri = Uri.parse(url);
+        if (!"1".equals(uri.getQueryParameter("fav"))) return false;
+        String op = uri.getQueryParameter("op");
+        return "1".equals(op) || "3".equals(op) || "5".equals(op) || "7".equals(op);
+    }
+
+    /** Only uploader, mixed feeds and bookmarks require the site's private transport. */
     @MainThread
     public JsonArrayRequest read(String url, Response.Listener<JSONArray> success, Response.ErrorListener error) {
         int userId = memberId();
-        if (userId > 0 && (url.startsWith(Config.UPLOADER_URL) || url.startsWith(Config.UPLOADER_SEARCH_URL)
+        if (userId > 0 && (isBookmarkRead(url) || url.startsWith(Config.UPLOADER_URL) || url.startsWith(Config.UPLOADER_SEARCH_URL)
                 || url.startsWith(Config.NEW_FILES_URL) || url.startsWith(Config.COMMENTS_NEW_READS_URL)
                 || url.startsWith(Config.COMMENTS_READS_URL + Config.UPLOADER_RAZDEL + "&")
                 || url.startsWith(Config.SINGLE_FILE_URL + Config.UPLOADER_RAZDEL + "&"))) {

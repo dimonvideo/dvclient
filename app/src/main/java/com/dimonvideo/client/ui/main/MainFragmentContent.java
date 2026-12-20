@@ -79,7 +79,16 @@ public class MainFragmentContent extends Fragment {
 
     // Let all preference listeners finish invalidating the old session before starting another read.
     private final SharedPreferences.OnSharedPreferenceChangeListener accountListener = (prefs, key) -> {
-        if (SiteSession.isSessionKey(key)) handler.post(this::checkQuery);
+        if (SiteSession.isSessionKey(key)) handler.post(() -> {
+            if (query != null && !query.isFavorites()) {
+                for (int i = 0; i < listFeed.size(); i++) {
+                    if (listFeed.get(i).getFav() == 0) continue;
+                    listFeed.get(i).setFav(0);
+                    adapter.notifyItemChanged(i);
+                }
+            }
+            checkQuery();
+        });
     };
 
     /** Provides the public empty constructor required when Android restores the fragment. */
@@ -174,14 +183,39 @@ public class MainFragmentContent extends Fragment {
         }
     }
 
-    /** Обновляет только избранное текущего пользователя и затронутого раздела. */
+    /** Обновляет звезду в обычной ленте и перечитывает затронутый список закладок. */
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onBookmarkChanged(BookmarkChange change) {
-        if (binding == null || query == null || !query.isFavorites()
-                || !change.matches(controller.userName(""), query.sectionKey())) return;
+        if (binding == null || query == null || controller.siteSession().memberId() == 0) return;
+        String login = controller.userName("");
+        if (!query.isFavorites()) {
+            for (int i = 0; i < listFeed.size(); i++) {
+                Feed feed = listFeed.get(i);
+                if (feed.getId() == change.id && change.matches(login, feed.getRazdel())) {
+                    feed.setFav(change.added ? 1 : 0);
+                    adapter.notifyItemChanged(i);
+                    break;
+                }
+            }
+            return;
+        }
+        if (!change.matches(login, query.sectionKey())
+                || query.memberId() != controller.siteSession().memberId()) return;
         if (!change.added) {
+            // A late disk load or a failed refresh must not restore a confirmed deletion.
+            String scope = query.scopeKey();
+            viewGeneration++;
+            cacheLoaded = true;
+            controller.getExecutor().execute(() -> {
+                try {
+                    database.feedPageDao().deleteScope(scope);
+                } catch (RuntimeException error) {
+                    Log.w("MainFragmentContent", "Could not invalidate saved bookmarks");
+                }
+            });
             List<Feed> kept = new ArrayList<>(listFeed);
             kept.removeIf(feed -> feed.getId() == change.id);
+            readMarkItemCount = Math.min(readMarkItemCount, kept.size());
             replaceFeed(kept);
         }
         refresh();
@@ -205,6 +239,7 @@ public class MainFragmentContent extends Fragment {
     /** Cancels obsolete work and restores only data belonging to the newly selected query. */
     private void startQuery(FeedQuery selected) {
         if (activeRequest != null) activeRequest.cancel();
+        activeRequest = null;
         viewGeneration++;
         requestGeneration++;
         query = selected;
@@ -217,6 +252,12 @@ public class MainFragmentContent extends Fragment {
         freshFirstPage = false;
         loadFailed = false;
         endReached = false;
+        if (selected.isFavorites() && selected.memberId() == 0) {
+            cacheLoaded = true;
+            endReached = true;
+            renderState();
+            return;
+        }
         loadSavedData(viewGeneration, selected);
         requestPage(1);
     }
@@ -277,6 +318,10 @@ public class MainFragmentContent extends Fragment {
         FeedQuery selected = query;
         if (!selected.scopeKey().equals(createQuery().scopeKey())) {
             startQuery(createQuery());
+            return;
+        }
+        if (selected.isFavorites() && selected.memberId() == 0) {
+            binding.swipeLayout.setRefreshing(false);
             return;
         }
         int viewToken = viewGeneration;

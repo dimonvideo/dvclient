@@ -25,6 +25,7 @@ import org.robolectric.util.ReflectionHelpers;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertThrows;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, application = BookmarkButtonTest.TestApp.class)
@@ -47,7 +48,8 @@ public class BookmarkButtonTest {
     @Before public void setup() {
         app = (TestApp) RuntimeEnvironment.getApplication();
         app.getSharedPreferences().edit().clear().putString("dvc_login", "Я 1")
-                .putString("dvc_password", "test").commit();
+                .putString("dvc_password", "test-password").putInt("auth_state", 1)
+                .putInt("user_id", 7).commit();
         star = new ImageView(app);
         ButtonsActions.bindBookmark(star, "books", 12, false);
     }
@@ -59,6 +61,8 @@ public class BookmarkButtonTest {
 
     @Test public void savedOnSiteCanBeRemovedFromAnOrdinaryCard() throws Exception {
         Uri lookup = Uri.parse(app.request.getUrl());
+        assertEquals("dimonvideo.ru", lookup.getHost());
+        assertEquals("/apps/dvclient.php", lookup.getPath());
         assertEquals("12", lookup.getQueryParameter("lid"));
         assertEquals("1", lookup.getQueryParameter("fav"));
         assertEquals("Я 1", lookup.getQueryParameter("login_name"));
@@ -72,8 +76,13 @@ public class BookmarkButtonTest {
         assertFalse(star.isSelected());
     }
 
-    @Test public void onlySuccessfulResponsesToggleTheNextAction() {
+    @Test public void onlySuccessfulResponsesToggleTheNextAction() throws Exception {
         star.performClick();
+        assertEquals(Request.Method.POST, app.request.getMethod());
+        assertFalse(app.request.shouldCache());
+        assertTrue(app.request.getHeaders().get("Cache-Control").contains("no-store"));
+        assertFalse(app.request.toString().contains("test-password"));
+        assertThrows(VolleyError.class, () -> app.request.getRetryPolicy().retry(new VolleyError()));
         Uri add = Uri.parse(app.request.getUrl());
         assertEquals("Я 1", add.getQueryParameter("login_name"));
         assertEquals("books", add.getQueryParameter("razdel"));
@@ -95,6 +104,28 @@ public class BookmarkButtonTest {
         star.performClick();
         reply(1);
         assertFalse(star.isSelected());
+    }
+
+    @Test public void hiddenBookLookupUsesOwnerSessionAndLogoutCancelsIt() {
+        ButtonsActions.bindBookmark(star, "uploader", 77, false);
+        Request<?> lookup = app.request;
+        Uri uri = Uri.parse(lookup.getUrl());
+        assertEquals("dimonvideo.ru", uri.getHost());
+        assertEquals("uploader", uri.getQueryParameter("razdel"));
+        assertEquals("77", uri.getQueryParameter("lid"));
+        app.getSharedPreferences().edit().putInt("auth_state", 0).commit();
+        assertTrue(lookup.isCanceled());
+        ButtonsActions.bindBookmark(star, "uploader", 77, false);
+        star.performClick();
+        assertEquals(lookup, app.request);
+    }
+
+    @Test public void wrongUserIdInReplyDoesNotChangeTheStar() {
+        star.performClick();
+        ReflectionHelpers.callInstanceMethod(app.request, "deliverResponse",
+                ReflectionHelpers.ClassParameter.from(String.class, "{\"state\":1,\"user_id\":8}"));
+        assertFalse(star.isSelected());
+        assertTrue(star.isEnabled());
     }
 
     @Test public void staleReplyAfterAccountSwitchDoesNotChangeTheStar() {

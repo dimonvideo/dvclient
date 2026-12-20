@@ -33,6 +33,7 @@ import com.dimonvideo.client.db.AppDatabase;
 import com.dimonvideo.client.db.FeedEntity;
 import com.dimonvideo.client.model.Feed;
 import com.dimonvideo.client.util.AppController;
+import com.dimonvideo.client.util.BookmarkChange;
 import com.dimonvideo.client.util.MessageEvent;
 import com.dimonvideo.client.util.feed.FeedCodec;
 import com.dimonvideo.client.util.feed.FeedQuery;
@@ -476,6 +477,7 @@ public class MainFragmentContentTest {
     /** Switching favorites accounts discards old cards and rejects both obsolete disk and network callbacks. */
     @Test
     public void favoritesAccountChangeInvalidatesOldCacheAndResponse() throws JSONException {
+        app.getSharedPreferences().edit().putInt("user_id", 7).putInt("auth_state", 1).commit();
         app.account = "first-user";
         save("3", FeedQuery.FAVORITES, app.account, page("vuploader", 71, 1));
         open("3", host.get().getString(R.string.tab_favorites));
@@ -484,6 +486,7 @@ public class MainFragmentContentTest {
         assertItems(71);
         host.pause();
         app.account = "second-user";
+        app.getSharedPreferences().edit().putInt("user_id", 8).commit();
         host.resume();
         assertTrue(oldRequest.isCanceled());
         assertEquals(2, app.requests.size());
@@ -493,6 +496,53 @@ public class MainFragmentContentTest {
         drainDisk();
         assertItems();
         assertEquals(View.VISIBLE, view(R.id.offline_empty).getVisibility());
+    }
+
+    @Test public void removedBookmarkStaysRemovedWhenRefreshFails() throws JSONException {
+        app.account = "reader";
+        app.getSharedPreferences().edit().putInt("auth_state", 1).putInt("user_id", 7).commit();
+        open("2", host.get().getString(R.string.tab_favorites));
+        JSONArray books = page("uploader", 73, 1);
+        books.getJSONObject(0).put(Config.TAG_FAV, 1);
+        succeed(latestRequest(), books);
+        drainDisk();
+        assertItems(73);
+        EventBus.getDefault().post(new BookmarkChange(app.account, "uploader", 73, false));
+        latestRequest().deliverError(new VolleyError());
+        drainDisk();
+        assertItems();
+        assertTrue(app.getDatabase().feedPageDao().loadPages(
+                query("2", FeedQuery.FAVORITES, app.account).scopeKey()).isEmpty());
+    }
+
+    @Test public void ordinaryFeedStarsFollowOnlyThatItemAndAccount() throws JSONException {
+        app.account = "reader";
+        app.getSharedPreferences().edit().putInt("auth_state", 1).putInt("user_id", 7).commit();
+        open("3", null);
+        succeed(latestRequest(), page("vuploader", 73, 1));
+        EventBus bus = EventBus.getDefault();
+        bus.post(new BookmarkChange("reader", "uploader", 73, true));
+        assertEquals(0, items().get(0).getFav());
+        bus.post(new BookmarkChange("reader", "vuploader", 73, true));
+        assertEquals(1, items().get(0).getFav());
+        app.getSharedPreferences().edit().putInt("auth_state", 0).commit();
+        ShadowLooper.shadowMainLooper().idle();
+        assertEquals(0, items().get(0).getFav());
+    }
+
+    @Test public void logoutWithStoredLoginRemovesFavoritesWithoutSendingGuestLookup() throws JSONException {
+        app.account = "AB";
+        app.getSharedPreferences().edit().putInt("auth_state", 1).putInt("user_id", 7).commit();
+        open("2", host.get().getString(R.string.tab_favorites));
+        assertEquals(Config.WRITE_URL + "/apps/dvclient.php?op=1&razdel=uploader&min=1&fav=1&login_name=AB",
+                latestRequest().getUrl());
+        succeed(latestRequest(), page("uploader", 73, 1));
+        drainDisk();
+        assertItems(73);
+        app.getSharedPreferences().edit().putInt("auth_state", 0).commit();
+        ShadowLooper.shadowMainLooper().idle();
+        assertItems();
+        assertEquals(1, app.requests.size());
     }
 
     /** Destroying the feed view cancels its request and prevents late results from being persisted. */
@@ -530,7 +580,7 @@ public class MainFragmentContentTest {
 
     /** Creates the same immutable scope used for an unfiltered feed fixture. */
     private FeedQuery query(String section, String mode, String account) {
-        return new FeedQuery(section, 0, null, mode, false, null, account);
+        return new FeedQuery(section, 0, null, mode, false, null, account, app.siteSession().memberId());
     }
 
     /** Adds a pre-migration section row with the HTML and identifiers used by actual legacy storage. */

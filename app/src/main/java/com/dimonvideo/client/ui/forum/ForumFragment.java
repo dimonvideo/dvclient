@@ -86,10 +86,10 @@ public class ForumFragment extends Fragment  {
         if (!Objects.equals(razdel, "13")) opros.setVisibility(View.VISIBLE);
         final boolean is_opros = controller.isOpros();
         if (!is_opros) opros.setVisibility(View.GONE);
-        String login = controller.userName("");
         final boolean dvc_tab_inline = controller.isTabsInline();
         final boolean tab_topics_no_posts = controller.isTopicsNoPosts();
-        final boolean is_favor = controller.isTabFavor();
+        final boolean showBookmarks = controller.isTabFavor() && controller.siteSession().memberId() > 0
+                && !controller.userName("").trim().isEmpty();
         final boolean dvc_tab_icons = controller.isTabIcons();
 
         TabLayout tabs = binding.tabLayout;
@@ -116,7 +116,7 @@ public class ForumFragment extends Fragment  {
             tabTiles.add(getString(R.string.tab_topics_no_posts));
             tabIcons.add(R.drawable.outline_category_24);
         }
-        if (login.length() > 2 && is_favor) {
+        if (showBookmarks) {
             tabTiles.add(getString(R.string.tab_favorites));
             tabIcons.add(R.drawable.outline_star_border_24);
             tabTiles.add(getString(R.string.tab_saved_posts));
@@ -137,7 +137,7 @@ public class ForumFragment extends Fragment  {
         adapt.addFragment(fragment_main);
         adapt.addFragment(new ForumFragmentForums());
         if (tab_topics_no_posts) adapt.addFragment(fragment_no_post);
-        if (login.length() > 2 && is_favor) {
+        if (showBookmarks) {
             adapt.addFragment(ForumFragmentTopics.bookmarks(BookmarkChange.TOPICS));
             adapt.addFragment(ForumFragmentTopics.bookmarks(BookmarkChange.POSTS));
         }

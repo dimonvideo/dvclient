@@ -48,7 +48,8 @@ public final class FeedQuery {
             throw new IllegalArgumentException("Unknown feed tab");
         }
         this.sectionKey = GetRazdelName.getRazdelName(section, 0);
-        this.memberId = Config.UPLOADER_RAZDEL.equals(sectionKey) || Config.NEW_RAZDEL.equals(sectionKey)
+        this.memberId = FAVORITES.equals(tabMode) || Config.UPLOADER_RAZDEL.equals(sectionKey)
+                || Config.NEW_RAZDEL.equals(sectionKey)
                 ? Math.max(0, memberId) : 0;
         this.story = story == null || FAVORITES.equals(tabMode) ? "" : story;
         this.tabMode = tabMode;
@@ -62,11 +63,11 @@ public final class FeedQuery {
     /** Builds a page URL without changing or re-encoding the original search text. */
     public String url(int page) {
         if (page < 1) throw new IllegalArgumentException("Feed page must be positive");
+        if (isFavorites()) {
+            return baseUrl + page + "&fav=1&login_name=" + encode(loginName);
+        }
         String filter = !story.isEmpty() ? "&story=" + encode(story)
                 : categoryId > 0 ? "&where=" + categoryId : "";
-        if (FAVORITES.equals(tabMode)) {
-            return baseUrl + page + filter + "&fav=1&login_name=" + encode(loginName);
-        }
         return baseUrl + page + "&c=limit," + PAGE_SIZE + "," + categories + filter
                 + (DETAILS.equals(tabMode) && waiting ? "&st=2" : "");
     }

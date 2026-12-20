@@ -100,7 +100,10 @@ public class SiteSessionTest {
     public void coldStartSharesOneVerificationAcrossReadsAndSkipsCancelledRequests() throws Exception {
         SiteSession.MemberRead cancelled = read(BOOKS);
         cancelled.cancel();
-        String[] links = {Config.UPLOADER_URL + "1&where=9", Config.UPLOADER_SEARCH_URL + "2&story=test",
+        String[] links = {Config.FORUM_FEED_URL + "1&fav=1&login_name=reader",
+                Config.FORUM_POSTS_URL + "1&fav=1&login_name=reader",
+                Config.READ_URL + "/dvclient.php?op=1&fav=1&razdel=uploader&lid=71&login_name=reader",
+                Config.BOOKS_URL + "1&fav=1&login_name=reader", Config.UPLOADER_URL + "1&where=9", Config.UPLOADER_SEARCH_URL + "2&story=test",
                 Config.NEW_FILES_URL + "1", Config.SINGLE_FILE_URL + "uploader&lid=21",
                 Config.COMMENTS_READS_URL + "uploader&lid=21&min=1", Config.COMMENTS_NEW_READS_URL + "new&min=1&lid=0"};
         for (String url : links) read(url);
@@ -120,6 +123,7 @@ public class SiteSessionTest {
     @Test
     public void guestAndOtherOriginsNeverGetCredentials() throws Exception {
         for (String url : new String[]{Config.VUPLOADER_URL + "1", Config.NEWS_URL + "1",
+                Config.FORUM_FEED_URL + "1", Config.FORUM_POSTS_URL + "2&id=55",
                 Config.COMMENTS_READS_URL + "books&lid=3", BOOKS.replace(Config.READ_URL, "https://example.test")}) {
             JsonArrayRequest request = session.read(url, ignored -> {}, failures::add);
             assertEquals(url, request.getUrl());

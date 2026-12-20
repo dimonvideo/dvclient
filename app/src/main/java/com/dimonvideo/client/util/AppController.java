@@ -88,6 +88,10 @@ public class AppController extends Application {
     }
 
     public <T> void addToRequestQueue(Request<T> req) {
+        if (req instanceof ButtonsActions.BookmarkRequest) {
+            PmHttpTransport.queue(this).add(req);
+            return;
+        }
         if (req instanceof SiteSession.MemberRead) {
             siteSession().enqueue((SiteSession.MemberRead) req);
             return;
