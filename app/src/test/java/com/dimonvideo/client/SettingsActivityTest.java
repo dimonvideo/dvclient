@@ -7,11 +7,17 @@
 package com.dimonvideo.client;
 
 import android.content.SharedPreferences;
+import android.view.View;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.graphics.ColorUtils;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceManager;
+import androidx.preference.PreferenceScreen;
+import androidx.preference.PreferenceViewHolder;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.dimonvideo.client.ui.settings.SiteLoginDialogFragment;
@@ -55,6 +61,36 @@ public class SettingsActivityTest {
     @After
     public void releaseActivity() {
         if (activity != null) activity.pause().stop().destroy();
+    }
+
+    @Test @Config(qualifiers = "notnight")
+    public void lightSettingsHighlightSectionTitles() {
+        assertSectionTitles();
+    }
+
+    @Test @Config(qualifiers = "night")
+    public void darkSettingsHighlightSectionTitles() {
+        assertSectionTitles();
+    }
+
+    private void assertSectionTitles() {
+        openSettings();
+        PreferenceScreen screen = fragment.getPreferenceScreen();
+        int accent = activity.get().getColor(R.color.form_primary);
+        int surface = activity.get().getColor(R.color.colorList);
+        assertTrue(ColorUtils.calculateContrast(accent, surface) >= 4.5);
+        int categories = 0;
+        for (int i = 0; i < screen.getPreferenceCount(); i++) {
+            Preference preference = screen.getPreference(i);
+            if (!(preference instanceof PreferenceCategory)) continue;
+            View row = activity.get().getLayoutInflater().inflate(
+                    preference.getLayoutResource(), fragment.getListView(), false);
+            preference.onBindViewHolder(PreferenceViewHolder.createInstanceForTests(row));
+            TextView title = row.findViewById(android.R.id.title);
+            assertEquals(preference.getTitle().toString(), accent, title.getCurrentTextColor());
+            categories++;
+        }
+        assertTrue(categories > 0);
     }
 
     /** Sign-in is the first action; removed password fields do not leave broken dependency references. */
