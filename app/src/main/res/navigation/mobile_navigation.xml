@@ -97,21 +97,6 @@
             app:destination="@id/nav_home" />
     </fragment>
     <fragment
-        android:id="@+id/nav_android"
-        android:name="com.dimonvideo.client.ui.main.MainFragment"
-        android:label="@string/menu_android"
-        android:tag="android"
-        tools:layout="@layout/fragment_home">
-        <argument
-            android:name="category"
-            app:argType="string"
-            android:defaultValue="11"
-            />
-        <action
-            android:id="@+id/action_nav_android_to_nav_home"
-            app:destination="@id/nav_home" />
-    </fragment>
-    <fragment
         android:id="@+id/nav_vuploader"
         android:name="com.dimonvideo.client.ui.main.MainFragment"
         android:label="@string/vuploader"
@@ -261,4 +246,17 @@
             android:id="@+id/action_nav_new_to_nav_home"
             app:destination="@id/nav_home" />
     </fragment>
+
+    <fragment
+        android:id="@+id/nav_feed_results"
+        android:name="com.dimonvideo.client.ui.main.MainFragmentContent"
+        android:label="@string/search" />
+    <fragment
+        android:id="@+id/nav_forum_results"
+        android:name="com.dimonvideo.client.ui.forum.ForumFragmentTopics"
+        android:label="@string/search" />
+    <fragment
+        android:id="@+id/nav_member_results"
+        android:name="com.dimonvideo.client.ui.pm.PmFragmentMembers"
+        android:label="@string/search" />
 </navigation>

@@ -49,11 +49,6 @@
             android:icon="@drawable/baseline_save_alt_24"
             android:title="@string/menu_slideshow" />
         <item
-            android:id="@+id/nav_android"
-            android:checkable="true"
-            android:icon="@drawable/baseline_android_24"
-            android:title="@string/menu_android" />
-        <item
             android:id="@+id/nav_tracker"
             android:checkable="true"
             android:icon="@drawable/baseline_cloud_download_24"

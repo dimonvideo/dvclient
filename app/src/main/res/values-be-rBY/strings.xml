@@ -55,9 +55,7 @@
     <string name="tab_categories">Катэгорыі</string>
     <string name="tab_favorites">Абранае</string>
     <string name="cats_text">Файлаў:</string>
-    <string name="menu_android">Android</string>
     <string name="uploader_pref_tab">Налады файлаабменніка</string>
-    <string name="android_pref_tab">Налады раздзела «Android»</string>
     <string name="muzon_pref_tab">Налады раздзела «Музыка»</string>
     <string name="vuploader_pref_tab">Налады раздзела «Відэа»</string>
     <string name="books_pref_tab">Налады бібліятэкі</string>

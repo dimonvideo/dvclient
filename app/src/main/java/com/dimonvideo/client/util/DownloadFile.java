@@ -49,7 +49,7 @@ public class DownloadFile {
                 String url = "https://play.google.com/store/apps/details?id=com.dv.adm";
 
                 if (BuildConfig.RUSTORE)
-                    url = "https://dimonvideo.ru/android/368661";
+                    url = Config.WRITE_URL + "/uploader/368661";
 
                 Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(
                         url));
@@ -79,7 +79,7 @@ public class DownloadFile {
             String url = "https://play.google.com/store/apps/details?id=idm.internet.download.manager";
 
             if (BuildConfig.FLAVOR.equals("DVClientSamsung"))
-                url = "https://dimonvideo.ru/android/381954";
+                url = Config.WRITE_URL + "/uploader/381954";
 
             Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(
                     url));

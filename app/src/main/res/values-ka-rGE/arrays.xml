@@ -15,12 +15,6 @@
         <item>Android-ის თამაშები</item>
         <item>Android-ის აპები</item>
     </string-array>
-    <string-array name="android_entries">
-        <item>ყველა</item>
-        <item>აპები</item>
-        <item>თამაშები</item>
-        <item>თემები და ფონები</item>
-    </string-array>
     <string-array name="vuploader_entries">
         <item>ყველა</item>
         <item>ფილმები</item>

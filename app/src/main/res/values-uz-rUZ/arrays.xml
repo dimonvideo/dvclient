@@ -15,12 +15,6 @@
         <item>Android oʻyinlari</item>
         <item>Android ilovalari</item>
     </string-array>
-    <string-array name="android_entries">
-        <item>Barchasi</item>
-        <item>Ilovalar</item>
-        <item>Oʻyinlar</item>
-        <item>Mavzular va fon rasmlari</item>
-    </string-array>
     <string-array name="vuploader_entries">
         <item>Barchasi</item>
         <item>Filmlar</item>

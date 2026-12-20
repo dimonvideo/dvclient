@@ -55,9 +55,7 @@
     <string name="tab_categories">კატეგორიები</string>
     <string name="tab_favorites">რჩეულები</string>
     <string name="cats_text">ფაილების რაოდენობა:</string>
-    <string name="menu_android">Android</string>
     <string name="uploader_pref_tab">ფაილების გაცვლის პარამეტრები</string>
-    <string name="android_pref_tab">Android-ის განყოფილების პარამეტრები</string>
     <string name="muzon_pref_tab">მუსიკის განყოფილების პარამეტრები</string>
     <string name="vuploader_pref_tab">ვიდეოს განყოფილების პარამეტრები</string>
     <string name="books_pref_tab">ბიბლიოთეკის პარამეტრები</string>

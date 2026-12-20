@@ -15,12 +15,6 @@
         <item>Android-ի խաղեր</item>
         <item>Android-ի հավելվածներ</item>
     </string-array>
-    <string-array name="android_entries">
-        <item>Բոլորը</item>
-        <item>Հավելվածներ</item>
-        <item>Խաղեր</item>
-        <item>Թեմաներ և պաստառներ</item>
-    </string-array>
     <string-array name="vuploader_entries">
         <item>Բոլորը</item>
         <item>Ֆիլմեր</item>

@@ -217,6 +217,7 @@ public class SetPrefsBackup extends AppCompatActivity {
                                 }
                             }
 
+                            AppController.getInstance().migrateSectionPreferences();
                             info.append("\n" + getString(R.string.restart_app));
                             // finishAffinity();
                         } catch (Exception ignored) {

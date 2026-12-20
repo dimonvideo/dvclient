@@ -15,12 +15,6 @@
         <item>بازی‌های اندروید</item>
         <item>برنامه‌های اندروید</item>
     </string-array>
-    <string-array name="android_entries">
-        <item>همه</item>
-        <item>برنامه‌ها</item>
-        <item>بازی‌ها</item>
-        <item>تم و تصویر زمینه</item>
-    </string-array>
     <string-array name="vuploader_entries">
         <item>همه</item>
         <item>فیلم‌ها</item>
