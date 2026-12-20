@@ -7,6 +7,8 @@
 package com.dimonvideo.client.ui.forum;
 
 import android.annotation.SuppressLint;
+import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -35,6 +37,7 @@ import com.dimonvideo.client.util.AppController;
 import com.dimonvideo.client.util.BookmarkChange;
 import com.dimonvideo.client.util.MessageEvent;
 import com.dimonvideo.client.util.NetworkUtils;
+import com.dimonvideo.client.util.auth.SiteSession;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import org.greenrobot.eventbus.EventBus;
@@ -54,6 +57,7 @@ public class ForumFragmentTopics extends Fragment {
     private RecyclerView.Adapter<?> adapter;
     private String bookmarkSection;
     private String owner;
+    private int ownerId;
     private JsonArrayRequest activeRequest;
     private boolean endReached;
 
@@ -69,11 +73,21 @@ public class ForumFragmentTopics extends Fragment {
     private int requestCount = 1;
     private ProgressBar progressBar, ProgressBarBottom;
     private String story = null;
-    private String s_url = "", tab_title;
+    private String tab_title;
     private int id = 0;
     private SwipeRefreshLayout swipLayout;
     private FragmentHomeBinding binding;
     private AppController controller;
+    private final SharedPreferences.OnSharedPreferenceChangeListener accountListener = (prefs, key) -> {
+        if (binding == null || !SiteSession.isSessionKey(key)) return;
+        // Wait for SiteSession to invalidate requests made with the old credentials.
+        binding.getRoot().post(() -> {
+            if (binding == null) return;
+            boolean changed = updateOwner();
+            if (bookmarkSection != null && isResumed()
+                    && (changed || (activeRequest != null && activeRequest.isCanceled()))) refresh();
+        });
+    };
 
     public ForumFragmentTopics() {
         // Required empty public constructor
@@ -128,6 +142,8 @@ public class ForumFragmentTopics extends Fragment {
         recyclerView.setItemAnimator(new DefaultItemAnimator());
         recyclerView.setItemViewCacheSize(10);
         recyclerView.setAdapter(adapter);
+        controller.getSharedPreferences().registerOnSharedPreferenceChangeListener(accountListener);
+        updateOwner();
         if (bookmarkSection == null) getData();
 
 
@@ -171,13 +187,50 @@ public class ForumFragmentTopics extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        updateOwner();
         if (bookmarkSection != null) refresh();
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    private boolean updateOwner() {
+        int memberId = controller.siteSession().memberId();
+        String login = memberId > 0 ? controller.userName("") : "";
+        if (memberId == ownerId && login.equals(owner)) return false;
+        ownerId = memberId;
+        owner = login;
+        if (bookmarkSection != null) {
+            resetPaging();
+            listFeed.clear();
+            adapter.notifyDataSetChanged();
+            progressBar.setVisibility(View.GONE);
+            ProgressBarBottom.setVisibility(View.GONE);
+        } else {
+            for (int i = 0; i < listFeed.size(); i++) {
+                if (listFeed.get(i).getFav() == 1) {
+                    listFeed.get(i).setFav(0);
+                    adapter.notifyItemChanged(i);
+                }
+            }
+        }
+        return true;
     }
 
     /** После записи перечитываем закладки с первой страницы, поскольку позиции остальных строк изменились. */
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onBookmarkChanged(BookmarkChange change) {
-        if (binding == null || bookmarkSection == null || !change.matches(owner, bookmarkSection)) return;
+        if (binding == null || ownerId == 0 || ownerId != controller.siteSession().memberId()
+                || !owner.equals(controller.userName(""))) return;
+        if (bookmarkSection == null) {
+            if (!change.matches(owner, BookmarkChange.TOPICS)) return;
+            for (int i = 0; i < listFeed.size(); i++) {
+                if (listFeed.get(i).getId() == change.id) {
+                    listFeed.get(i).setFav(change.added ? 1 : 0);
+                    adapter.notifyItemChanged(i);
+                }
+            }
+            return;
+        }
+        if (!change.matches(owner, bookmarkSection)) return;
         if (!change.added) {
             for (int i = 0; i < listFeed.size(); i++) {
                 if (listFeed.get(i).getId() == change.id) {
@@ -190,32 +243,24 @@ public class ForumFragmentTopics extends Fragment {
         if (isResumed()) refresh();
     }
 
-    @SuppressLint("NotifyDataSetChanged")
     private void refresh() {
+        resetPaging();
+        getData();
+    }
+
+    private void resetPaging() {
         if (activeRequest != null) activeRequest.cancel();
         activeRequest = null;
         requestCount = 1;
         endReached = false;
-        if (bookmarkSection != null && !controller.userName("").equals(owner)) {
-            listFeed.clear();
-            adapter.notifyDataSetChanged();
-        }
-        getData();
     }
 
     // запрос к серверу апи
     @SuppressLint("NotifyDataSetChanged")
     private JsonArrayRequest getDataFromServer(int requestCount) {
 
-        if (!TextUtils.isEmpty(story)) {
-            s_url = "&story=" + story;
-        }
-
-        owner = controller.userName("");
-
-        if (id > 0) {
-            s_url = "&id=" + id;
-        }
+        String s_url = id > 0 ? "&id=" + id
+                : TextUtils.isEmpty(story) ? "" : "&story=" + Uri.encode(story);
         String url_final = Config.FORUM_FEED_URL + requestCount + s_url;
         if ((tab_title != null) && (tab_title.equalsIgnoreCase(requireContext().getString(R.string.tab_details)))) {
             url_final = Config.FORUM_FEED_NO_POSTS_URL + requestCount + s_url;
@@ -223,10 +268,10 @@ public class ForumFragmentTopics extends Fragment {
         if (bookmarkSection != null) {
             url_final = BookmarkChange.forumUrl(bookmarkSection, requestCount, owner);
         }
-        return new JsonArrayRequest(url_final,
+        return controller.siteSession().read(url_final,
                 response -> {
                     activeRequest = null;
-                    if (bookmarkSection != null && !owner.equals(controller.userName(""))) {
+                    if (bookmarkSection != null && updateOwner()) {
                         refresh();
                         return;
                     }
@@ -279,6 +324,10 @@ public class ForumFragmentTopics extends Fragment {
 
     // получение данных и увеличение номера страницы
     private void getData() {
+        if (bookmarkSection != null) {
+            updateOwner();
+            if (ownerId == 0 || owner.trim().isEmpty()) return;
+        }
         if (activeRequest != null || endReached) return;
         ProgressBarBottom.setVisibility(View.VISIBLE);
         activeRequest = getDataFromServer(requestCount);
@@ -322,6 +371,7 @@ public class ForumFragmentTopics extends Fragment {
 
     @Override
     public void onDestroyView() {
+        controller.getSharedPreferences().unregisterOnSharedPreferenceChangeListener(accountListener);
         if (activeRequest != null) activeRequest.cancel();
         activeRequest = null;
         recyclerView.setAdapter(null);

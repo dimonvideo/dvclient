@@ -6,6 +6,7 @@
 
 package com.dimonvideo.client.util.feed;
 
+import com.dimonvideo.client.Config;
 import com.dimonvideo.client.util.GetRazdelName;
 
 import java.io.UnsupportedEncodingException;
@@ -31,16 +32,25 @@ public final class FeedQuery {
     private final String categories;
     private final String loginName;
     private final int categoryId;
+    private final int memberId;
     private final boolean waiting;
 
-    /** Copies every input, including mutable preference selections, before starting a load. */
     public FeedQuery(String section, int cid, String story, String tabMode, boolean waiting,
                      Set<String> selectedCategories, String loginName) {
+        this(section, cid, story, tabMode, waiting, selectedCategories, loginName, 0);
+    }
+
+    /** Captures the verified account for feeds whose uploader rows depend on the session. */
+    public FeedQuery(String section, int cid, String story, String tabMode, boolean waiting,
+                     Set<String> selectedCategories, String loginName, int memberId) {
         if (tabMode == null) tabMode = LATEST;
         if (!LATEST.equals(tabMode) && !DETAILS.equals(tabMode) && !FAVORITES.equals(tabMode)) {
             throw new IllegalArgumentException("Unknown feed tab");
         }
         this.sectionKey = GetRazdelName.getRazdelName(section, 0);
+        this.memberId = FAVORITES.equals(tabMode) || Config.UPLOADER_RAZDEL.equals(sectionKey)
+                || Config.NEW_RAZDEL.equals(sectionKey)
+                ? Math.max(0, memberId) : 0;
         this.story = story == null || FAVORITES.equals(tabMode) ? "" : story;
         this.tabMode = tabMode;
         this.waiting = waiting;
@@ -53,20 +63,22 @@ public final class FeedQuery {
     /** Builds a page URL without changing or re-encoding the original search text. */
     public String url(int page) {
         if (page < 1) throw new IllegalArgumentException("Feed page must be positive");
+        if (isFavorites()) {
+            return baseUrl + page + "&fav=1&login_name=" + encode(loginName);
+        }
         String filter = !story.isEmpty() ? "&story=" + encode(story)
                 : categoryId > 0 ? "&where=" + categoryId : "";
-        if (FAVORITES.equals(tabMode)) {
-            return baseUrl + page + filter + "&fav=1&login_name=" + encode(loginName);
-        }
         return baseUrl + page + "&c=limit," + PAGE_SIZE + "," + categories + filter
                 + (DETAILS.equals(tabMode) && waiting ? "&st=2" : "");
     }
 
-    /** Hashes the exact first-page request and presentation mode without exposing login or search text. */
+    /** Keeps guest keys stable and isolates account-specific pages without storing credentials. */
     public String scopeKey() {
         try {
+            String scope = tabMode + "\n" + url(1);
+            if (memberId > 0) scope += "\nmember=" + memberId;
             byte[] hash = MessageDigest.getInstance("SHA-256")
-                    .digest((tabMode + "\n" + url(1)).getBytes(StandardCharsets.UTF_8));
+                    .digest(scope.getBytes(StandardCharsets.UTF_8));
             StringBuilder value = new StringBuilder(hash.length * 2);
             for (byte part : hash) {
                 value.append(Character.forDigit((part & 0xff) >>> 4, 16));
@@ -87,6 +99,11 @@ public final class FeedQuery {
         return FAVORITES.equals(tabMode);
     }
 
+    /** Returns zero when this feed uses public visibility. */
+    public int memberId() {
+        return memberId;
+    }
+
     /** Identifies the full-text presentation independently of translated tab captions. */
     public boolean isDetails() {
         return DETAILS.equals(tabMode);
@@ -94,13 +111,13 @@ public final class FeedQuery {
 
     /** Allows old rows only when their section-only index can actually identify the requested list. */
     public boolean isLegacyCacheEligible() {
-        return LATEST.equals(tabMode) && categoryId == 0 && story.isEmpty()
+        return memberId == 0 && LATEST.equals(tabMode) && categoryId == 0 && story.isEmpty()
                 && "all".equals(categories) && !"new".equals(sectionKey);
     }
 
     /** Keeps filtered latest items available to read marking without indexing synthetic search results. */
     public boolean isLatestIndexEligible() {
-        return LATEST.equals(tabMode) && story.isEmpty();
+        return memberId == 0 && LATEST.equals(tabMode) && story.isEmpty();
     }
 
     /** Normalizes missing selections and fixes iteration order before creating a cache identity. */

@@ -229,7 +229,9 @@ public class AdapterForumPosts extends RecyclerView.Adapter<RecyclerView.ViewHol
                 ButtonsActions.like_forum_post(mContext, feed.getId(), 1);
             }
             if (item == 4) {
-                ButtonsActions.add_to_fav_file(mContext, BookmarkChange.POSTS, feed.getId(), saved ? 2 : 1);
+                ButtonsActions.changeBookmark(mContext, BookmarkChange.POSTS, feed.getId(), !saved, success -> {
+                    if (success) feed.setFav(saved ? 0 : 1);
+                });
             }
             if (item == 3) { // copy text
                 try {

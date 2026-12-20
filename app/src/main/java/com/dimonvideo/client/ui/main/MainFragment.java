@@ -111,10 +111,10 @@ public class MainFragment extends Fragment {
         if (!is_opros) opros.setVisibility(View.GONE);
 
         boolean is_more = controller.isMore();
-        boolean is_favor = controller.isTabFavor();
+        boolean is_favor = controller.isTabFavor() && controller.siteSession().memberId() > 0
+                && !controller.userName("").isEmpty();
         final boolean dvc_tab_icons = controller.isTabIcons();
         final boolean is_comment = controller.isCommentTab();
-        String login = controller.userName("");
         final boolean dvc_tab_inline = controller.isTabsInline();
         final boolean is_more_odob = controller.isMoreOdob();
 
@@ -141,7 +141,7 @@ public class MainFragment extends Fragment {
             tabTiles.add(getString(R.string.tab_categories));
             tabIcons.add(R.drawable.outline_category_24);
         }
-        if (login.length() > 2 && is_favor) {
+        if (is_favor) {
             tabTiles.add(getString(R.string.tab_favorites));
             tabIcons.add(R.drawable.outline_star_border_24);
         }
@@ -169,7 +169,7 @@ public class MainFragment extends Fragment {
             categories.setArguments(categoriesArguments);
             adapt.addFragment(categories);
         }
-        if (login.length() > 2 && is_favor) adapt.addFragment(fragment_fav);
+        if (is_favor) adapt.addFragment(fragment_fav);
         if (is_comment) {
             MainFragmentCommentsTab comments = new MainFragmentCommentsTab();
             Bundle commentsArguments = new Bundle();

@@ -17,6 +17,7 @@
         <item name="colorOnSecondaryContainer">@color/black</item>
         <item name="colorSurface">@color/colorList</item>
         <item name="colorOnSurface">@color/text</item>
+        <item name="preferenceCategoryTitleTextColor">@color/form_primary</item>
         <item name="android:windowBackground">@color/colorList</item>
         <!-- Legacy Android uses these theme defaults; Android 15+ enforces transparent system bars. -->
         <item name="android:statusBarColor">@android:color/transparent</item>

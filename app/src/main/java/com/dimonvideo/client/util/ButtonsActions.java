@@ -21,7 +21,9 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
+import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.StringRequest;
@@ -39,6 +41,8 @@ import org.json.JSONObject;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.util.Collections;
+import java.util.Map;
 
 public class ButtonsActions {
 
@@ -125,19 +129,20 @@ public class ButtonsActions {
         star.setImageResource(saved ? R.drawable.favorite_24px_fill : R.drawable.favorite_24px);
         AppController controller = AppController.getInstance();
         String owner = controller.userName("");
+        int ownerId = controller.siteSession().memberId();
         if (id <= 0 || section == null || section.isEmpty() || GetRazdelName.isLegacyAndroid(section)) {
             star.setEnabled(false);
             return;
         }
         // В обычной ленте fav обозначает режим выдачи. Проверяем состояние конкретной карточки.
         JsonArrayRequest lookup;
-        if (!saved && !owner.isEmpty()) {
+        if (!saved && ownerId > 0 && !owner.isEmpty()) {
             String url = Uri.parse(Config.READ_URL + "/dvclient.php?op=1&fav=1").buildUpon()
                     .appendQueryParameter("razdel", section)
                     .appendQueryParameter("lid", String.valueOf(id))
                     .appendQueryParameter("login_name", owner).build().toString();
-            lookup = new JsonArrayRequest(url, rows -> {
-                if (!owner.equals(controller.userName(""))) return;
+            lookup = controller.siteSession().read(url, rows -> {
+                if (ownerId != controller.siteSession().memberId() || !owner.equals(controller.userName(""))) return;
                 JSONObject row = rows.optJSONObject(0);
                 if (row != null && row.optInt(Config.TAG_ID) == id && row.optInt(Config.TAG_FAV) == 1) {
                     star.setSelected(true);
@@ -150,7 +155,7 @@ public class ButtonsActions {
         }
         star.setOnClickListener(v -> {
             if (lookup != null) lookup.cancel();
-            if (!owner.equals(controller.userName(""))) return;
+            if (ownerId != controller.siteSession().memberId() || !owner.equals(controller.userName(""))) return;
             boolean add = !star.isSelected();
             star.setEnabled(false);
             changeBookmark(star.getContext(), section, id, add, success -> {
@@ -167,12 +172,28 @@ public class ButtonsActions {
         changeBookmark(context, section, id, type == 1, success -> {});
     }
 
+    /** auth.php expects query parameters even on POST. Keep the authenticated URL out of Volley logs. */
+    static final class BookmarkRequest extends StringRequest {
+        private BookmarkRequest(String url, Response.Listener<String> success, Response.ErrorListener failure) {
+            super(Method.POST, url, success, failure);
+            setShouldCache(false);
+            setRetryPolicy(new DefaultRetryPolicy(12_000, 0, 1));
+        }
+
+        @Override public Map<String, String> getHeaders() {
+            return Collections.singletonMap("Cache-Control", "no-cache, no-store");
+        }
+
+        @Override public String toString() { return "Site bookmark update"; }
+    }
+
     /** Отправляет изменение для текущего аккаунта и оповещает открытые вкладки после подтверждения. */
-    private static void changeBookmark(Context context, String section, int id, boolean add,
+    public static void changeBookmark(Context context, String section, int id, boolean add,
                                        java.util.function.Consumer<Boolean> done) {
         AppController controller = AppController.getInstance();
         String login = controller.userName("");
-        if (login.isEmpty() || id <= 0 || section == null || section.isEmpty()
+        int ownerId = controller.siteSession().memberId();
+        if (ownerId == 0 || login.isEmpty() || id <= 0 || section == null || section.isEmpty()
                 || GetRazdelName.isLegacyAndroid(section)) {
             Toast.makeText(context, R.string.nav_header_title, Toast.LENGTH_LONG).show();
             done.accept(false);
@@ -184,14 +205,16 @@ public class ButtonsActions {
                 .appendQueryParameter("razdel", section)
                 .appendQueryParameter("id", String.valueOf(id))
                 .appendQueryParameter("addfav", add ? "1" : "2").build().toString();
-        StringRequest request = new StringRequest(Request.Method.GET, url, response -> {
+        StringRequest request = new BookmarkRequest(url, response -> {
             boolean success;
             try {
-                success = new JSONObject(response).optInt(Config.TAG_STATE) == 1;
+                JSONObject result = new JSONObject(response);
+                success = result.optInt(Config.TAG_STATE) == 1
+                        && (!result.has(Config.TAG_UID) || result.optInt(Config.TAG_UID) == ownerId);
             } catch (JSONException invalidResponse) {
                 success = false;
             }
-            if (!login.equals(controller.userName(""))) {
+            if (ownerId != controller.siteSession().memberId() || !login.equals(controller.userName(""))) {
                 done.accept(false);
                 return;
             }

@@ -88,6 +88,40 @@ public class FeedQueryTest {
         }
     }
 
+    @Test
+    public void memberFeedsAreIsolatedFromGuestsOtherMembersAndTheSharedIndex() {
+        for (String section : Arrays.asList("2", "uploader", "11", "android", "18", "new")) {
+            FeedQuery guest = query(section, 0, null, FeedQuery.LATEST, false, null, "user");
+            FeedQuery first = new FeedQuery(section, 0, null, FeedQuery.LATEST, false, null, "user", 41);
+            FeedQuery second = new FeedQuery(section, 0, null, FeedQuery.LATEST, false, null, "user", 42);
+            assertEquals(0, guest.memberId());
+            assertEquals(41, first.memberId());
+            assertEquals(guest.url(1), first.url(1));
+            assertNotEquals(guest.scopeKey(), first.scopeKey());
+            assertNotEquals(first.scopeKey(), second.scopeKey());
+            assertFalse(first.isLegacyCacheEligible());
+            assertFalse(first.isLatestIndexEligible());
+            assertTrue(guest.isLatestIndexEligible());
+            assertEquals("uploader".equals(guest.sectionKey()), guest.isLegacyCacheEligible());
+        }
+    }
+
+    @Test
+    public void memberScopeAlsoAppliesToSearchAndFavoritesWithoutChangingPublicFeeds() {
+        for (String mode : Arrays.asList(FeedQuery.LATEST, FeedQuery.DETAILS, FeedQuery.FAVORITES)) {
+            FeedQuery guest = query("2", 0, "test", mode, false, null, "user");
+            FeedQuery member = new FeedQuery("2", 0, "test", mode, false, null, "user", 41);
+            assertNotEquals(guest.scopeKey(), member.scopeKey());
+            assertEquals(member.scopeKey(),
+                    new FeedQuery("uploader", 0, "test", mode, false, null, "user", 41).scopeKey());
+        }
+        FeedQuery publicFeed = new FeedQuery("3", 0, null, FeedQuery.LATEST, false, null, "user", 41);
+        assertEquals(0, publicFeed.memberId());
+        assertEquals(query("3", 0, null, FeedQuery.LATEST, false, null, null).scopeKey(), publicFeed.scopeKey());
+        assertTrue(publicFeed.isLegacyCacheEligible());
+        assertTrue(publicFeed.isLatestIndexEligible());
+    }
+
     /** Includes the moderation selector only on the detailed tab and isolates its cache. */
     @Test
     public void waitingDetailsHaveADistinctScope() {
@@ -105,10 +139,14 @@ public class FeedQueryTest {
         FeedQuery favorite = query("3", 2, null, FeedQuery.FAVORITES, true,
                 Collections.singleton("video"), "Анна +%&");
         assertEquals(Config.VUPLOADER_URL
-                + "1&where=2&fav=1&login_name=%D0%90%D0%BD%D0%BD%D0%B0+%2B%25%26",
+                + "1&fav=1&login_name=%D0%90%D0%BD%D0%BD%D0%B0+%2B%25%26",
                 favorite.url(1));
         assertNotEquals(favorite.scopeKey(), query("3", 2, null, FeedQuery.FAVORITES,
                 true, Collections.singleton("video"), "other").scopeKey());
+        assertEquals(favorite.scopeKey(), query("3", 0, "ignored", FeedQuery.FAVORITES,
+                false, null, "Анна +%&").scopeKey());
+        assertNotEquals(favorite.scopeKey(), new FeedQuery("3", 0, null, FeedQuery.FAVORITES,
+                false, null, "Анна +%&", 7).scopeKey());
         assertFalse(favorite.url(1).contains("&c="));
         assertFalse(favorite.url(1).contains("&st="));
     }

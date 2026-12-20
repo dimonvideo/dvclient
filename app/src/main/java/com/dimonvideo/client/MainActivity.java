@@ -70,6 +70,7 @@ import com.dimonvideo.client.util.ImageUtils;
 import com.dimonvideo.client.util.MessageEvent;
 import com.dimonvideo.client.util.NetworkUtils;
 import com.dimonvideo.client.util.SafeWindowInsets;
+import com.dimonvideo.client.util.feed.FeedCodec;
 import com.dimonvideo.client.util.feed.FeedQuery;
 import com.dimonvideo.client.util.pm.PmAttachmentEvent;
 import com.dimonvideo.client.util.pm.PmAttachmentOwner;
@@ -80,6 +81,7 @@ import com.google.android.material.navigation.NavigationView;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
+import org.json.JSONException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -96,7 +98,7 @@ public class MainActivity extends AppCompatActivity {
     private NavController navController;
     private MenuItem searchItem;
     private boolean searchVisible;
-    private TextView fab_badge;
+    private UnreadBadgeSubscriber unreadBadgeSubscriber;
     private BroadcastReceiver authReceiver;
     private final String[] permissions = {
             Manifest.permission.WRITE_EXTERNAL_STORAGE,
@@ -169,7 +171,8 @@ public class MainActivity extends AppCompatActivity {
         final boolean is_add_file = controller.isAddFile();
         final boolean is_new_files = controller.isNewFiles();
 
-        fab_badge = binding.appBarMain.fabBadge;
+        TextView fabBadge = binding.appBarMain.fabBadge;
+        unreadBadgeSubscriber = new UnreadBadgeSubscriber(fabBadge);
 
         setSupportActionBar(binding.appBarMain.toolbar);
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
@@ -374,10 +377,10 @@ public class MainActivity extends AppCompatActivity {
                     case Config.INTENT_DELETE_PM:
                         int unread = controller.isPmUnread();
                         if (unread > 0) {
-                            fab_badge.setVisibility(View.VISIBLE);
-                            fab_badge.setText(String.valueOf(unread));
+                            fabBadge.setVisibility(View.VISIBLE);
+                            fabBadge.setText(String.valueOf(unread));
                         } else {
-                            fab_badge.setVisibility(View.GONE);
+                            fabBadge.setVisibility(View.GONE);
                         }
                         break;
                 }
@@ -447,7 +450,6 @@ public class MainActivity extends AppCompatActivity {
 
         // написание личных сообщений
         FloatingActionButton fab = binding.appBarMain.fab;
-        TextView fabBadge = binding.appBarMain.fabBadge;
         fab.setImageDrawable(ContextCompat.getDrawable(this, R.drawable.baseline_mail_24));
         fab.setOnClickListener(view -> fabClick());
         fabBadge.setOnClickListener(view -> fabClick());
@@ -669,15 +671,19 @@ public class MainActivity extends AppCompatActivity {
         owner.complete(requestId, accountKey, filename, outcome, PmDeletionQueue.currentAccountKey());
     }
 
-    @Subscribe(sticky = true, threadMode = ThreadMode.MAIN)
-    public void onMessageEvent(MessageEvent event) {
-        String count_pm = event.count_pm;
-        if (count_pm != null) {
-            fab_badge.setVisibility(View.VISIBLE);
-            fab_badge.setText(count_pm);
+    /** Keep EventBus reflection away from Activity methods referencing types absent on older Android. */
+    public static final class UnreadBadgeSubscriber {
+        private final TextView badge;
+
+        private UnreadBadgeSubscriber(TextView badge) {
+            this.badge = badge;
         }
-        if (count_pm != null && count_pm.equals("0")) {
-            fab_badge.setVisibility(View.GONE);
+
+        @Subscribe(sticky = true, threadMode = ThreadMode.MAIN)
+        public void onMessageEvent(MessageEvent event) {
+            if (event.count_pm == null) return;
+            badge.setText(event.count_pm);
+            badge.setVisibility("0".equals(event.count_pm) ? View.GONE : View.VISIBLE);
         }
     }
 
@@ -750,11 +756,22 @@ public class MainActivity extends AppCompatActivity {
         }
         if (id == R.id.action_mark) {
             String key = GetRazdelName.getRazdelName(razdel, 0);
-            int limit = FeedQuery.READ_MARK_PAGES * FeedQuery.PAGE_SIZE;
+            FeedQuery latest = new FeedQuery(razdel, 0, null, FeedQuery.LATEST, false,
+                    controller.getSharedPreferences().getStringSet("dvc_" + key + "_cat", null),
+                    controller.userName(""), controller.siteSession().memberId());
             controller.getExecutor().execute(() -> {
                 try {
-                    controller.getDatabase().readMarkDao().markRecentRead(key, limit, AppDatabase.feedCutoffSeconds());
-                } catch (RuntimeException error) {
+                    AppDatabase database = controller.getDatabase();
+                    long cutoff = AppDatabase.feedCutoffSeconds();
+                    if (latest.memberId() > 0) {
+                        if (controller.isAuth() != 1 || controller.isUserId() != latest.memberId()) return;
+                        database.readMarkDao().insertAll(FeedCodec.recentMarks(
+                                database.feedPageDao().loadPages(latest.scopeKey()), cutoff));
+                    } else {
+                        int limit = FeedQuery.READ_MARK_PAGES * FeedQuery.PAGE_SIZE;
+                        database.readMarkDao().markRecentRead(key, limit, cutoff);
+                    }
+                } catch (RuntimeException | JSONException error) {
                     Log.w("MainActivity", "Could not save read markers", error);
                     return;
                 }
@@ -834,9 +851,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onDestroy() {
         View activityRoot = findViewById(R.id.activity_safe_root);
-        if (EventBus.getDefault().isRegistered(this)) {
-            EventBus.getDefault().unregister(this);
-        }
+        unregisterUnreadBadge();
         if (authReceiver != null) {
             unregisterReceiver(authReceiver);
         }
@@ -848,8 +863,13 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         super.onStop();
-        if (EventBus.getDefault().isRegistered(this)) {
-            EventBus.getDefault().unregister(this);
+        unregisterUnreadBadge();
+    }
+
+    private void unregisterUnreadBadge() {
+        EventBus bus = EventBus.getDefault();
+        if (bus.isRegistered(unreadBadgeSubscriber)) {
+            bus.unregister(unreadBadgeSubscriber);
         }
     }
 
@@ -863,8 +883,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onStart() {
         super.onStart();
-        if (!EventBus.getDefault().isRegistered(this)) {
-            EventBus.getDefault().register(this);
+        EventBus bus = EventBus.getDefault();
+        if (!bus.isRegistered(unreadBadgeSubscriber)) {
+            bus.register(unreadBadgeSubscriber);
         }
     }
 

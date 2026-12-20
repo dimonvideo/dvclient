@@ -21,7 +21,9 @@ import com.android.volley.toolbox.Volley;
 import com.dimonvideo.client.Config;
 import com.dimonvideo.client.db.AppDatabase;
 import com.dimonvideo.client.ui.pm.PmInbox;
+import com.dimonvideo.client.util.auth.SiteSession;
 import com.dimonvideo.client.util.pm.PmDeletionQueue;
+import com.dimonvideo.client.util.pm.PmHttpTransport;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -35,6 +37,7 @@ public class AppController extends Application {
     private static AppController sInstance;
     private RequestQueue mRequestQueue;
     private PmInbox pmInbox;
+    private SiteSession siteSession;
     private static SharedPreferences sharedPrefs;
     public static final String TAG = AppController.class.getSimpleName();
     private static final int FEED_CLEANUP_BATCH_SIZE = 256;
@@ -76,7 +79,23 @@ public class AppController extends Application {
         if (pmInbox != null) pmInbox.clear();
     }
 
+    @androidx.annotation.MainThread
+    public SiteSession siteSession() {
+        if (siteSession == null) {
+            siteSession = new SiteSession(getSharedPreferences(), request -> PmHttpTransport.queue(this).add(request));
+        }
+        return siteSession;
+    }
+
     public <T> void addToRequestQueue(Request<T> req) {
+        if (req instanceof ButtonsActions.BookmarkRequest) {
+            PmHttpTransport.queue(this).add(req);
+            return;
+        }
+        if (req instanceof SiteSession.MemberRead) {
+            siteSession().enqueue((SiteSession.MemberRead) req);
+            return;
+        }
         req.setTag(Config.TAG);
         req.setRetryPolicy(new DefaultRetryPolicy(
                 6000,

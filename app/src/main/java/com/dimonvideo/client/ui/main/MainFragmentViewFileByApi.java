@@ -53,6 +53,7 @@ import org.xml.sax.XMLReader;
 public class MainFragmentViewFileByApi extends BottomSheetDialogFragment {
 
     private BottomDetailBinding binding;
+    private JsonArrayRequest detailRequest;
     private String razdel;
     private String lid;
     private String file_title;
@@ -318,10 +319,9 @@ public class MainFragmentViewFileByApi extends BottomSheetDialogFragment {
     private JsonArrayRequest getDataFromServer(View views) {
         String url_final = Config.SINGLE_FILE_URL + razdel + "&lid=" + lid;
 
-        Log.e("---", url_final);
         ProgressHelper.showDialog(requireContext(), getString(R.string.please_wait));
 
-        return new JsonArrayRequest(url_final,
+        return controller.siteSession().read(url_final,
                 response -> {
                     Feed jsonFeed = new Feed();
                     JSONObject json;
@@ -360,7 +360,8 @@ public class MainFragmentViewFileByApi extends BottomSheetDialogFragment {
 
     // Получение данных
     private void getData(View views) {
-        controller.addToRequestQueue(getDataFromServer(views));
+        detailRequest = getDataFromServer(views);
+        controller.addToRequestQueue(detailRequest);
     }
 
     public static class TagHandler implements Html.TagHandler {
@@ -373,14 +374,6 @@ public class MainFragmentViewFileByApi extends BottomSheetDialogFragment {
                 output.append("\n•");
             }
         }
-    }
-
-    @Override
-    public void onDestroy() {
-        controller.getRequestQueueV().cancelAll(this);
-        if (ProgressHelper.isDialogVisible()) ProgressHelper.dismissDialog();
-        super.onDestroy();
-        binding = null;
     }
 
     @Override
@@ -400,6 +393,10 @@ public class MainFragmentViewFileByApi extends BottomSheetDialogFragment {
 
     @Override
     public void onDestroyView() {
+        if (detailRequest != null) detailRequest.cancel();
+        detailRequest = null;
+        if (ProgressHelper.isDialogVisible()) ProgressHelper.dismissDialog();
+        binding = null;
         super.onDestroyView();
     }
 }

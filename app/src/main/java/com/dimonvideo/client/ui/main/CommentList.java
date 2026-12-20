@@ -60,7 +60,7 @@ final class CommentList {
             empty.setVisible(false);
             error.setVisibility(View.GONE);
         }
-        request = new JsonArrayRequest(url, response -> {
+        request = AppController.getInstance().siteSession().read(url, response -> {
             request = null;
             finished.run();
             List<FeedForum> page;

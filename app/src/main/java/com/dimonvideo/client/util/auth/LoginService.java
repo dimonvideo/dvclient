@@ -12,9 +12,12 @@ import android.content.SharedPreferences;
 import androidx.preference.PreferenceManager;
 
 import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
+import com.android.volley.Response;
 import com.android.volley.toolbox.StringRequest;
 import com.dimonvideo.client.Config;
+import com.dimonvideo.client.util.AppController;
 import com.dimonvideo.client.util.pm.PmHttpTransport;
 
 import org.json.JSONException;
@@ -23,6 +26,7 @@ import org.json.JSONObject;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 
@@ -135,7 +139,7 @@ public final class LoginService {
         private String login;
         private String password;
         private Callback callback;
-        private StringRequest request;
+        private LoginRequest request;
         private boolean finished;
         private boolean sessionChanged;
         private final SharedPreferences.OnSharedPreferenceChangeListener sessionListener;
@@ -148,7 +152,7 @@ public final class LoginService {
             this.callback = callback;
             sessionListener = (changedPreferences, key) -> {
                 synchronized (Attempt.this) {
-                    if (!finished && isSessionKey(key)) sessionChanged = true;
+                    if (!finished && SiteSession.isSessionKey(key)) sessionChanged = true;
                 }
             };
             preferences.registerOnSharedPreferenceChangeListener(sessionListener);
@@ -224,31 +228,33 @@ public final class LoginService {
                     .putString("auth_posts", profile.posts)
                     .apply();
             if (finished) return;
+            if (siteSession != null) siteSession.onLogin(profile.userId, request.cookies);
             clear();
             recipient.onSuccess(profile);
-        }
-
-        /** Tracks account ownership edits even when another operation later restores the same values. */
-        private boolean isSessionKey(String key) {
-            return "dvc_login".equals(key) || "dvc_password".equals(key)
-                    || "auth_state".equals(key) || "user_id".equals(key) || key == null;
         }
     }
 
     private final SharedPreferences preferences;
     private final Sender sender;
+    private final SiteSession siteSession;
 
     /** Uses the existing preference store and HTTPS stack without its generic queue's hidden retries. */
     public LoginService(Context context) {
         Context application = context.getApplicationContext();
         preferences = PreferenceManager.getDefaultSharedPreferences(application);
         sender = request -> PmHttpTransport.queue(application).add(request);
+        siteSession = application instanceof AppController ? ((AppController) application).siteSession() : null;
     }
 
     /** Injects storage and request delivery for deterministic credential and cancellation tests. */
     LoginService(SharedPreferences preferences, Sender sender) {
+        this(preferences, sender, null);
+    }
+
+    LoginService(SharedPreferences preferences, Sender sender, SiteSession siteSession) {
         this.preferences = preferences;
         this.sender = sender;
+        this.siteSession = siteSession;
     }
 
     /**
@@ -266,16 +272,8 @@ public final class LoginService {
             attempt.fail(Failure.INVALID_PASSWORD);
             return attempt;
         }
-        String address = Config.CHECK_AUTH_URL + "&login_name=" + encode(normalizedLogin)
-                + "&login_password=" + encode(password);
-        StringRequest request = new StringRequest(Request.Method.GET, address, attempt::accept,
-                error -> attempt.fail(Failure.NETWORK_ERROR)) {
-            /** Prevents Volley debug and cancellation messages from exposing the authenticated URL. */
-            @Override
-            public String toString() { return "Site login verification"; }
-        };
-        request.setShouldCache(false);
-        request.setRetryPolicy(new DefaultRetryPolicy(12_000, 0, 1));
+        LoginRequest request = new LoginRequest(normalizedLogin, password, attempt::accept,
+                error -> attempt.fail(Failure.NETWORK_ERROR));
         request.setTag(attempt);
         attempt.request = request;
         try {
@@ -284,6 +282,33 @@ public final class LoginService {
             attempt.fail(Failure.NETWORK_ERROR);
         }
         return attempt;
+    }
+
+    /** Both interactive login and session restoration use the same uncached op=10 exchange. */
+    static final class LoginRequest extends StringRequest {
+        SiteSession.Cookies cookies;
+
+        LoginRequest(String login, String password, Response.Listener<String> success,
+                     Response.ErrorListener failure) {
+            super(Request.Method.POST, Config.CHECK_AUTH_URL + "&login_name=" + encode(login)
+                    + "&login_password=" + encode(password), success, failure);
+            setShouldCache(false);
+            setRetryPolicy(new DefaultRetryPolicy(12_000, 0, 1));
+        }
+
+        @Override
+        public Map<String, String> getHeaders() {
+            return Collections.singletonMap("Cache-Control", "no-cache, no-store");
+        }
+
+        @Override
+        protected Response<String> parseNetworkResponse(NetworkResponse response) {
+            cookies = SiteSession.Cookies.parse(response);
+            return super.parseNetworkResponse(response);
+        }
+
+        @Override
+        public String toString() { return "Site login verification"; }
     }
 
     /** Encodes API query values as UTF-8 while preserving the exact entered password. */

@@ -10,7 +10,7 @@ import android.annotation.SuppressLint;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
-import android.util.Log;
+import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -38,8 +38,6 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.UnsupportedEncodingException;
-import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -144,15 +142,8 @@ public class ForumFragmentPostSearch extends BottomSheetDialogFragment {
     // запрос к серверу апи
     @SuppressLint("NotifyDataSetChanged")
     private JsonArrayRequest getDataFromServer(int requestCount) {
-        try {
-            story = URLEncoder.encode(story, "utf-8");
-        } catch (UnsupportedEncodingException ignored) {
-
-        }
-        String url = Config.FORUM_POSTS_URL;
-        Log.e("---", "Process search: "+ url + requestCount + "&id=" + tid + "&story=" + story);
-
-        return new JsonArrayRequest(url + requestCount + "&id=" + tid + "&story=" + story,
+        String url = Config.FORUM_POSTS_URL + requestCount + "&id=" + tid + "&story=" + Uri.encode(story);
+        return new JsonArrayRequest(url,
                 response -> {
                     progressBar.setVisibility(View.GONE);
                     ProgressBarBottom.setVisibility(View.GONE);

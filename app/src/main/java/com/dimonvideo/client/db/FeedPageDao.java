@@ -53,7 +53,7 @@ public abstract class FeedPageDao {
 
     /** Removes an obsolete snapshot before storing its newly refreshed first page. */
     @Query("DELETE FROM feed_pages WHERE scope_key = :scopeKey")
-    protected abstract void deleteScope(String scopeKey);
+    public abstract void deleteScope(String scopeKey);
 
     /** Evicts every page of older scopes together rather than leaving partial orphan snapshots. */
     @Query("DELETE FROM feed_pages WHERE scope_key NOT IN "

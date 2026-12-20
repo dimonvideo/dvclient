@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.SimpleItemAnimator;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.dimonvideo.client.Config;
 import com.dimonvideo.client.MainActivity;
@@ -44,6 +45,7 @@ import com.dimonvideo.client.util.GetRazdelName;
 import com.dimonvideo.client.util.MessageEvent;
 import com.dimonvideo.client.util.NetworkUtils;
 import com.dimonvideo.client.util.UpdatePm;
+import com.dimonvideo.client.util.auth.SiteSession;
 import com.dimonvideo.client.util.feed.FeedCodec;
 import com.dimonvideo.client.util.feed.FeedQuery;
 
@@ -74,6 +76,20 @@ public class MainFragmentContent extends Fragment {
     private int viewGeneration, requestGeneration, nextPage = 1, failedPage = 1;
     private int readMarkItemCount;
     private boolean loading, cacheLoaded, freshFirstPage, loadFailed, endReached;
+
+    // Let all preference listeners finish invalidating the old session before starting another read.
+    private final SharedPreferences.OnSharedPreferenceChangeListener accountListener = (prefs, key) -> {
+        if (SiteSession.isSessionKey(key)) handler.post(() -> {
+            if (query != null && !query.isFavorites()) {
+                for (int i = 0; i < listFeed.size(); i++) {
+                    if (listFeed.get(i).getFav() == 0) continue;
+                    listFeed.get(i).setFav(0);
+                    adapter.notifyItemChanged(i);
+                }
+            }
+            checkQuery();
+        });
+    };
 
     /** Provides the public empty constructor required when Android restores the fragment. */
     public MainFragmentContent() { }
@@ -140,6 +156,7 @@ public class MainFragmentContent extends Fragment {
             }
         });
         binding.fabTop.setOnClickListener(v -> markReadAndScrollToTop());
+        sharedPrefs.registerOnSharedPreferenceChangeListener(accountListener);
         startQuery(createQuery());
         if (MainActivity.binding != null) {
             Toolbar toolbar = MainActivity.binding.appBarMain.toolbar;
@@ -154,21 +171,51 @@ public class MainFragmentContent extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        checkQuery();
+    }
+
+    private void checkQuery() {
         if (binding != null && query != null) {
             FeedQuery current = createQuery();
-            if (!query.scopeKey().equals(current.scopeKey())) startQuery(current);
+            if (!query.scopeKey().equals(current.scopeKey())
+                    || (activeRequest != null && activeRequest.isCanceled())) startQuery(current);
             else if (query.isFavorites() && !loading) refresh();
         }
     }
 
-    /** Обновляет только избранное текущего пользователя и затронутого раздела. */
+    /** Обновляет звезду в обычной ленте и перечитывает затронутый список закладок. */
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onBookmarkChanged(BookmarkChange change) {
-        if (binding == null || query == null || !query.isFavorites()
-                || !change.matches(controller.userName(""), query.sectionKey())) return;
+        if (binding == null || query == null || controller.siteSession().memberId() == 0) return;
+        String login = controller.userName("");
+        if (!query.isFavorites()) {
+            for (int i = 0; i < listFeed.size(); i++) {
+                Feed feed = listFeed.get(i);
+                if (feed.getId() == change.id && change.matches(login, feed.getRazdel())) {
+                    feed.setFav(change.added ? 1 : 0);
+                    adapter.notifyItemChanged(i);
+                    break;
+                }
+            }
+            return;
+        }
+        if (!change.matches(login, query.sectionKey())
+                || query.memberId() != controller.siteSession().memberId()) return;
         if (!change.added) {
+            // A late disk load or a failed refresh must not restore a confirmed deletion.
+            String scope = query.scopeKey();
+            viewGeneration++;
+            cacheLoaded = true;
+            controller.getExecutor().execute(() -> {
+                try {
+                    database.feedPageDao().deleteScope(scope);
+                } catch (RuntimeException error) {
+                    Log.w("MainFragmentContent", "Could not invalidate saved bookmarks");
+                }
+            });
             List<Feed> kept = new ArrayList<>(listFeed);
             kept.removeIf(feed -> feed.getId() == change.id);
+            readMarkItemCount = Math.min(readMarkItemCount, kept.size());
             replaceFeed(kept);
         }
         refresh();
@@ -185,12 +232,14 @@ public class MainFragmentContent extends Fragment {
         }
         String sectionKey = GetRazdelName.getRazdelName(razdel, 0);
         return new FeedQuery(razdel, cid, story, mode, controller.isMoreOdob(),
-                sharedPrefs.getStringSet("dvc_" + sectionKey + "_cat", null), controller.userName(""));
+                sharedPrefs.getStringSet("dvc_" + sectionKey + "_cat", null), controller.userName(""),
+                controller.siteSession().memberId());
     }
 
     /** Cancels obsolete work and restores only data belonging to the newly selected query. */
     private void startQuery(FeedQuery selected) {
         if (activeRequest != null) activeRequest.cancel();
+        activeRequest = null;
         viewGeneration++;
         requestGeneration++;
         query = selected;
@@ -203,6 +252,12 @@ public class MainFragmentContent extends Fragment {
         freshFirstPage = false;
         loadFailed = false;
         endReached = false;
+        if (selected.isFavorites() && selected.memberId() == 0) {
+            cacheLoaded = true;
+            endReached = true;
+            renderState();
+            return;
+        }
         loadSavedData(viewGeneration, selected);
         requestPage(1);
     }
@@ -265,12 +320,17 @@ public class MainFragmentContent extends Fragment {
             startQuery(createQuery());
             return;
         }
+        if (selected.isFavorites() && selected.memberId() == 0) {
+            binding.swipeLayout.setRefreshing(false);
+            return;
+        }
         int viewToken = viewGeneration;
         int requestToken = ++requestGeneration;
         loading = true;
         loadFailed = false;
+        binding.offlineExplanation.setText(R.string.feed_offline_message);
         renderState();
-        activeRequest = new JsonArrayRequest(selected.url(page), response -> {
+        activeRequest = controller.siteSession().read(selected.url(page), response -> {
             if (!isCurrentRequest(viewToken, requestToken, selected)) return;
             final List<Feed> feeds;
             try {
@@ -298,7 +358,9 @@ public class MainFragmentContent extends Fragment {
             persistPage(selected, page, response.toString(), feeds);
             renderState();
         }, error -> {
-            if (isCurrentRequest(viewToken, requestToken, selected)) handleFailure(page);
+            if (!isCurrentRequest(viewToken, requestToken, selected)) return;
+            if (error instanceof AuthFailureError) binding.offlineExplanation.setText(R.string.unsuccess_auth);
+            handleFailure(page);
         });
         controller.addToRequestQueue(activeRequest);
     }
@@ -430,6 +492,7 @@ public class MainFragmentContent extends Fragment {
         requestGeneration++;
         if (activeRequest != null) activeRequest.cancel();
         activeRequest = null;
+        sharedPrefs.unregisterOnSharedPreferenceChangeListener(accountListener);
         handler.removeCallbacksAndMessages(null);
         if (adapter != null) adapter.cleanup();
         binding = null;
