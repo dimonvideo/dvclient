@@ -39,6 +39,7 @@ import com.dimonvideo.client.db.FeedPageEntity;
 import com.dimonvideo.client.db.ReadMarkEntity;
 import com.dimonvideo.client.model.Feed;
 import com.dimonvideo.client.util.AppController;
+import com.dimonvideo.client.util.BookmarkChange;
 import com.dimonvideo.client.util.GetRazdelName;
 import com.dimonvideo.client.util.MessageEvent;
 import com.dimonvideo.client.util.NetworkUtils;
@@ -156,7 +157,21 @@ public class MainFragmentContent extends Fragment {
         if (binding != null && query != null) {
             FeedQuery current = createQuery();
             if (!query.scopeKey().equals(current.scopeKey())) startQuery(current);
+            else if (query.isFavorites() && !loading) refresh();
         }
+    }
+
+    /** Обновляет только избранное текущего пользователя и затронутого раздела. */
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onBookmarkChanged(BookmarkChange change) {
+        if (binding == null || query == null || !query.isFavorites()
+                || !change.matches(controller.userName(""), query.sectionKey())) return;
+        if (!change.added) {
+            List<Feed> kept = new ArrayList<>(listFeed);
+            kept.removeIf(feed -> feed.getId() == change.id);
+            replaceFeed(kept);
+        }
+        refresh();
     }
 
     /** Captures section, tab, search, category preferences and favorites account in a stable identity. */

@@ -14,7 +14,6 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
-import android.util.Log;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Button;
@@ -24,6 +23,7 @@ import android.widget.Toast;
 
 import com.android.volley.Request;
 import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.StringRequest;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestManager;
@@ -33,6 +33,7 @@ import com.dimonvideo.client.Config;
 import com.dimonvideo.client.R;
 import com.dimonvideo.client.ui.video.VideoPlayerDialogFragment;
 
+import org.greenrobot.eventbus.EventBus;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -118,43 +119,94 @@ public class ButtonsActions {
         });
     }
 
-    // добавление или удаление файла из избранного
-    public static void add_to_fav_file(Context context, String razdel, int id, int type){
-        new Handler(Looper.getMainLooper()).post(() -> {
-            String is_name = AppController.getInstance().userName("null");
-            final String password = AppController.getInstance().userPassword();
-            String pass = password;
-            try {
-                pass = URLEncoder.encode(password, "utf-8");
-                is_name = URLEncoder.encode(is_name, "utf-8");
-            } catch (UnsupportedEncodingException ignored) {
-
-            }
-
-            String url = Config.CHECK_AUTH_URL + "&login_name=" + is_name + "&login_password=" + pass + "&razdel=" + razdel + "&id=" + id + "&addfav=" + type;
-            Log.w(Config.TAG, "FAV: "+type+" | RAZDEL: "+razdel+" | URL: "+url);
-            StringRequest stringRequest = new StringRequest(Request.Method.GET, url,
-                    response -> {
-                        try {
-                            JSONObject jsonObject = new JSONObject(response);
-                            int state = jsonObject.getInt(Config.TAG_STATE);
-
-                            if (state == 1) {
-                                if (type == 1)
-                                    Toast.makeText(context, context.getString(R.string.favorites_btn), Toast.LENGTH_LONG).show();
-                                else
-                                    Toast.makeText(context, context.getString(R.string.unfavorites_btn), Toast.LENGTH_LONG).show();
-                            } else
-                                Toast.makeText(context, context.getString(R.string.nav_header_title), Toast.LENGTH_LONG).show();
-
-                        } catch (JSONException ignored) {
-
-                        }
-                    }, error -> showErrorToast(context, error)
-            );
-            stringRequest.setShouldCache(false);
-            AppController.getInstance().addToRequestQueue(stringRequest);
+    /** Звезда меняет состояние только после успешной записи на сервере. */
+    public static void bindBookmark(ImageView star, String section, int id, boolean saved) {
+        star.setSelected(saved);
+        star.setImageResource(saved ? R.drawable.favorite_24px_fill : R.drawable.favorite_24px);
+        AppController controller = AppController.getInstance();
+        String owner = controller.userName("");
+        if (id <= 0 || section == null || section.isEmpty() || GetRazdelName.isLegacyAndroid(section)) {
+            star.setEnabled(false);
+            return;
+        }
+        // В обычной ленте fav обозначает режим выдачи. Проверяем состояние конкретной карточки.
+        JsonArrayRequest lookup;
+        if (!saved && !owner.isEmpty()) {
+            String url = Uri.parse(Config.READ_URL + "/dvclient.php?op=1&fav=1").buildUpon()
+                    .appendQueryParameter("razdel", section)
+                    .appendQueryParameter("lid", String.valueOf(id))
+                    .appendQueryParameter("login_name", owner).build().toString();
+            lookup = new JsonArrayRequest(url, rows -> {
+                if (!owner.equals(controller.userName(""))) return;
+                JSONObject row = rows.optJSONObject(0);
+                if (row != null && row.optInt(Config.TAG_ID) == id && row.optInt(Config.TAG_FAV) == 1) {
+                    star.setSelected(true);
+                    star.setImageResource(R.drawable.favorite_24px_fill);
+                }
+            }, error -> { /* Карточка остаётся доступной при ошибке чтения. */ });
+            controller.addToRequestQueue(lookup);
+        } else {
+            lookup = null;
+        }
+        star.setOnClickListener(v -> {
+            if (lookup != null) lookup.cancel();
+            if (!owner.equals(controller.userName(""))) return;
+            boolean add = !star.isSelected();
+            star.setEnabled(false);
+            changeBookmark(star.getContext(), section, id, add, success -> {
+                star.setEnabled(true);
+                if (success) {
+                    star.setSelected(add);
+                    star.setImageResource(add ? R.drawable.favorite_24px_fill : R.drawable.favorite_24px);
+                }
+            });
         });
+    }
+
+    public static void add_to_fav_file(Context context, String section, int id, int type) {
+        changeBookmark(context, section, id, type == 1, success -> {});
+    }
+
+    /** Отправляет изменение для текущего аккаунта и оповещает открытые вкладки после подтверждения. */
+    private static void changeBookmark(Context context, String section, int id, boolean add,
+                                       java.util.function.Consumer<Boolean> done) {
+        AppController controller = AppController.getInstance();
+        String login = controller.userName("");
+        if (login.isEmpty() || id <= 0 || section == null || section.isEmpty()
+                || GetRazdelName.isLegacyAndroid(section)) {
+            Toast.makeText(context, R.string.nav_header_title, Toast.LENGTH_LONG).show();
+            done.accept(false);
+            return;
+        }
+        String url = Uri.parse(Config.CHECK_AUTH_URL).buildUpon()
+                .appendQueryParameter("login_name", login)
+                .appendQueryParameter("login_password", controller.userPassword())
+                .appendQueryParameter("razdel", section)
+                .appendQueryParameter("id", String.valueOf(id))
+                .appendQueryParameter("addfav", add ? "1" : "2").build().toString();
+        StringRequest request = new StringRequest(Request.Method.GET, url, response -> {
+            boolean success;
+            try {
+                success = new JSONObject(response).optInt(Config.TAG_STATE) == 1;
+            } catch (JSONException invalidResponse) {
+                success = false;
+            }
+            if (!login.equals(controller.userName(""))) {
+                done.accept(false);
+                return;
+            }
+            done.accept(success);
+            if (success) {
+                EventBus.getDefault().post(new BookmarkChange(login, section, id, add));
+            }
+            int message = success ? (add ? R.string.favorites_btn : R.string.unfavorites_btn)
+                    : R.string.error_server;
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show();
+        }, error -> {
+            done.accept(false);
+            Toast.makeText(context, R.string.error_network, Toast.LENGTH_LONG).show();
+        });
+        controller.addToRequestQueue(request);
     }
 
     // добавление или удаление user из избранного

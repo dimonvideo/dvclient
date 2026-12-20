@@ -6,7 +6,6 @@
 
 package com.dimonvideo.client.adater;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -27,6 +26,7 @@ import com.dimonvideo.client.R;
 import com.dimonvideo.client.model.FeedForum;
 import com.dimonvideo.client.ui.forum.ForumFragmentPosts;
 import com.dimonvideo.client.util.AppController;
+import com.dimonvideo.client.util.BookmarkChange;
 import com.dimonvideo.client.util.ButtonsActions;
 
 import java.util.Calendar;
@@ -57,7 +57,7 @@ public class AdapterForum extends RecyclerView.Adapter<AdapterForum.ViewHolder> 
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
 
-        final FeedForum Feed =  jsonFeed.get(holder.getBindingAdapterPosition());
+        final FeedForum Feed = jsonFeed.get(position);
         Calendar cal = Calendar.getInstance();
         cal.set(Calendar.HOUR_OF_DAY, 0);
         cal.set(Calendar.MINUTE, 0);
@@ -131,12 +131,12 @@ public class AdapterForum extends RecyclerView.Adapter<AdapterForum.ViewHolder> 
             fragment.show(((AppCompatActivity)context).getSupportFragmentManager(), "ForumFragmentPosts");
 
         });
-        if (Feed.getFav() > 0) {
-            holder.fav_star.setVisibility(View.VISIBLE);
-            holder.fav_star.setOnClickListener(v -> removeFav(holder.getBindingAdapterPosition()));
-        }
+        boolean saved = Feed.getFav() == 1;
+        holder.fav_star.setVisibility(saved ? View.VISIBLE : View.GONE);
+        holder.fav_star.setOnClickListener(saved ? v ->
+                ButtonsActions.add_to_fav_file(context, BookmarkChange.TOPICS, Feed.getId(), 2) : null);
         holder.itemView.setOnLongClickListener(view -> {
-            final CharSequence[] items = {context.getString(R.string.menu_share_title), context.getString(R.string.action_open), context.getString(R.string.menu_fav)};
+            final CharSequence[] items = {context.getString(R.string.menu_share_title), context.getString(R.string.action_open), context.getString(saved ? R.string.menu_unfav : R.string.menu_fav)};
 
             AlertDialog.Builder builder = new AlertDialog.Builder(context);
             holder.url = Config.WRITE_URL + "/forum/topic_" + Feed.getId();
@@ -165,7 +165,7 @@ public class AdapterForum extends RecyclerView.Adapter<AdapterForum.ViewHolder> 
                     }
                 }
                 if (item == 2) { // fav
-                    ButtonsActions.add_to_fav_file(context, "forum", Feed.getId(), 1);
+                    ButtonsActions.add_to_fav_file(context, BookmarkChange.TOPICS, Feed.getId(), saved ? 2 : 1);
                 }
 
             });
@@ -178,15 +178,6 @@ public class AdapterForum extends RecyclerView.Adapter<AdapterForum.ViewHolder> 
     @Override
     public int getItemCount() {
         return jsonFeed.size();
-    }
-
-    // swipe to remove favorites
-    @SuppressLint("NotifyDataSetChanged")
-    public void removeFav(int position) {
-        final FeedForum Feed = jsonFeed.get(position);
-        jsonFeed.remove(position);
-        notifyDataSetChanged();
-        ButtonsActions.add_to_fav_file(context, "forum", Feed.getId(), 2);
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

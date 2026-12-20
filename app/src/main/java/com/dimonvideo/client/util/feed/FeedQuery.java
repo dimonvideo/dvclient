@@ -41,7 +41,7 @@ public final class FeedQuery {
             throw new IllegalArgumentException("Unknown feed tab");
         }
         this.sectionKey = GetRazdelName.getRazdelName(section, 0);
-        this.story = story == null ? "" : story;
+        this.story = story == null || FAVORITES.equals(tabMode) ? "" : story;
         this.tabMode = tabMode;
         this.waiting = waiting;
         this.categoryId = Math.max(0, cid);
@@ -81,6 +81,10 @@ public final class FeedQuery {
     /** Returns the canonical API section used by the legacy index and read marks. */
     public String sectionKey() {
         return sectionKey;
+    }
+
+    public boolean isFavorites() {
+        return FAVORITES.equals(tabMode);
     }
 
     /** Identifies the full-text presentation independently of translated tab captions. */
