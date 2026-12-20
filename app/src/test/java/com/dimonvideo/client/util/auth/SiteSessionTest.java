@@ -16,8 +16,10 @@ import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.JsonObjectRequest;
 import com.dimonvideo.client.Config;
 
+import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -69,6 +71,57 @@ public class SiteSessionTest {
         String parsed = login.parseNetworkResponse(response(body, values)).result;
         ReflectionHelpers.callInstanceMethod(login, "deliverResponse",
                 ReflectionHelpers.ClassParameter.from(String.class, parsed));
+    }
+
+    private void confirm(Request<?> check, String body) throws Exception {
+        ReflectionHelpers.callInstanceMethod(check, "deliverResponse",
+                ReflectionHelpers.ClassParameter.from(Object.class, new JSONObject(body)));
+    }
+
+    @Test
+    public void missingHeadersRequireOneServerConfirmationBeforeReadingBooks() throws Exception {
+        prefs.edit().putString("dvc_password", "Книга + &?").commit();
+        SiteSession.MemberRead books = read(BOOKS);
+        reply(SUCCESS);
+        assertEquals(2, sent.size());
+        Request<?> check = sent.get(1);
+        assertTrue(check instanceof JsonObjectRequest);
+        assertEquals(Request.Method.POST, check.getMethod());
+        assertEquals(Config.WRITE_URL + "/apps/dvclient.php", check.getUrl());
+        assertNull(check.getBody());
+        assertFalse(check.shouldCache());
+        assertTrue(check.getHeaders().get("Cache-Control").contains("no-store"));
+        // Результат PHP md5 для строки в UTF-8 из параметра login_password.
+        String header = "dvs_user_id=7; dvs_password=3507014e9be8d575b4c8d26306b4fdf0";
+        assertEquals(header, check.getHeaders().get("Cookie"));
+        SiteSession.MemberRead category = read(Config.UPLOADER_URL + "1&where=9");
+        assertEquals(2, sent.size());
+        assertThrows(AuthFailureError.class, books::getHeaders);
+        confirm(check, "{\"state\":1}");
+        assertSame(books, sent.get(2));
+        assertSame(category, sent.get(3));
+        assertEquals(header, books.getHeaders().get("Cookie"));
+        assertEquals(header, read(BOOKS).getHeaders().get("Cookie"));
+        assertFalse(prefs.getAll().containsValue("3507014e9be8d575b4c8d26306b4fdf0"));
+        assertTrue(failures.isEmpty());
+    }
+
+    @Test
+    public void rejectedOrCancelledConfirmationNeverReleasesMemberPages() throws Exception {
+        read(BOOKS);
+        reply(SUCCESS);
+        confirm(sent.get(1), "{\"state\":0}");
+        assertEquals(2, sent.size());
+        assertEquals(1, failures.size());
+        assertTrue(failures.get(0) instanceof AuthFailureError);
+        SiteSession.MemberRead books = read(BOOKS);
+        reply(SUCCESS);
+        Request<?> check = sent.get(3);
+        prefs.edit().putInt("auth_state", 0).commit();
+        assertTrue(check.isCanceled());
+        assertTrue(books.isCanceled());
+        confirm(check, "{\"state\":1}");
+        assertEquals(4, sent.size());
     }
 
     @Test
@@ -144,12 +197,13 @@ public class SiteSessionTest {
             reply(body, USER, PASSWORD);
         }
         for (String[] values : new String[][]{{USER}, {PASSWORD}, {"dvs_user_id=8", PASSWORD},
+                {"dvs_user_id=7; Domain=example.test"}, {"dvs_password=; Max-Age=0"},
                 {USER, PASSWORD + "; Max-Age=0"}, {USER, "dvs_password=bad; Domain=example.test"},
                 {USER, "dvs_password=bad; Path=/other"}, {USER, PASSWORD, "dvs_password=; Max-Age=0"}}) {
             read(BOOKS);
             reply(SUCCESS, values);
         }
-        assertEquals(11, failures.size());
+        assertEquals(13, failures.size());
         assertEquals(failures.size(), sent.size());
         for (VolleyError failure : failures) assertTrue(failure instanceof AuthFailureError);
     }

@@ -18,6 +18,7 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.JsonObjectRequest;
 import com.dimonvideo.client.Config;
 
 import org.json.JSONArray;
@@ -32,6 +33,7 @@ import java.util.function.Consumer;
 
 import okhttp3.Cookie;
 import okhttp3.HttpUrl;
+import okio.ByteString;
 
 /** The site checks cookies, independently of the app's local auth_state and the favorites login_name. */
 public final class SiteSession implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -40,7 +42,7 @@ public final class SiteSession implements SharedPreferences.OnSharedPreferenceCh
     private final SharedPreferences preferences;
     private final Consumer<Request<?>> send;
     private final List<MemberRead> pending = new ArrayList<>();
-    private LoginService.LoginRequest renewal;
+    private Request<?> renewal;
     private volatile Cookies cookies;
     private volatile int generation;
 
@@ -72,14 +74,54 @@ public final class SiteSession implements SharedPreferences.OnSharedPreferenceCh
         }
     }
 
-    /** Called only after LoginService has verified the response and committed the account. */
+    /** После успешного op=10 принимаем только сессию текущего аккаунта. */
     @MainThread
     void onLogin(int userId, Cookies issued) {
-        if (userId == memberId() && issued != null && issued.validFor(userId)) {
+        if (userId != memberId()) return;
+        if (renewal != null) renewal.cancel();
+        cookies = null;
+        if (issued != null && issued.validFor(userId)) {
             cookies = issued;
-            if (renewal != null) renewal.cancel();
             finishRenewal(null);
+            return;
         }
+        // Старый кеш Nginx скрывает все Set-Cookie. Частичную или отозванную пару не заменяем.
+        String password = preferences.getString("dvc_password", "");
+        if (issued == null || issued.hasSetCookie || password.isEmpty()) {
+            finishRenewal(new AuthFailureError());
+            return;
+        }
+        confirmSession(userId, Cookies.forLegacyLogin(userId, password));
+    }
+
+    /** Без op сайт проверяет переданные cookie и подтверждение почты, не меняя формат ленты. */
+    private void confirmSession(int userId, Cookies candidate) {
+        int owner = generation;
+        renewal = new JsonObjectRequest(Request.Method.POST, ENDPOINT, null, result -> {
+            if (owner != generation || userId != memberId() || renewal == null) return;
+            if ("1".equals(result.optString(Config.TAG_STATE))) {
+                cookies = candidate;
+                finishRenewal(null);
+            } else {
+                finishRenewal(new AuthFailureError());
+            }
+        }, error -> {
+            if (owner == generation && renewal != null) finishRenewal(error);
+        }) {
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                if (isCanceled() || owner != generation || userId != memberId()) throw new AuthFailureError();
+                return candidate.headers();
+            }
+
+            @Override
+            protected Response<JSONObject> parseNetworkResponse(NetworkResponse response) {
+                if (Cookies.parse(response).revokedFor(userId)) return Response.error(new AuthFailureError());
+                return super.parseNetworkResponse(response);
+            }
+        };
+        renewal.setShouldCache(false);
+        send.accept(renewal);
     }
 
     /** A login identifies the list. Only a verified session gives the viewer the owner's rights. */
@@ -123,15 +165,14 @@ public final class SiteSession implements SharedPreferences.OnSharedPreferenceCh
         }
         int owner = generation;
         renewal = new LoginService.LoginRequest(login, password, body -> {
-            if (owner != generation || renewal == null) return;
+            if (owner != generation || !(renewal instanceof LoginService.LoginRequest)) return;
             try {
                 JSONObject result = new JSONObject(body);
-                Cookies issued = renewal.cookies;
                 if ("1".equals(result.optString(Config.TAG_STATE))
-                        && String.valueOf(read.userId).equals(result.optString(Config.TAG_UID))
-                        && issued != null && issued.validFor(read.userId)) {
-                    cookies = issued;
-                    finishRenewal(null);
+                        && String.valueOf(read.userId).equals(result.optString(Config.TAG_UID))) {
+                    Cookies issued = ((LoginService.LoginRequest) renewal).cookies;
+                    renewal = null;
+                    onLogin(read.userId, issued);
                     return;
                 }
             } catch (JSONException ignored) {
@@ -176,10 +217,7 @@ public final class SiteSession implements SharedPreferences.OnSharedPreferenceCh
         public Map<String, String> getHeaders() throws AuthFailureError {
             Cookies current = cookies;
             if (isCanceled() || current == null || !current.validFor(userId)) throw new AuthFailureError();
-            Map<String, String> headers = new HashMap<>();
-            headers.put("Cookie", current.header());
-            headers.put("Cache-Control", "no-cache, no-store");
-            return headers;
+            return current.headers();
         }
 
         @Override
@@ -203,12 +241,23 @@ public final class SiteSession implements SharedPreferences.OnSharedPreferenceCh
     static final class Cookies {
         private Cookie id;
         private Cookie password;
+        private boolean hasSetCookie;
+
+        /** Формат apps/dvclient/auth.php. До проверки сайтом эту пару нельзя использовать для чтения. */
+        static Cookies forLegacyLogin(int userId, String password) {
+            Cookies result = new Cookies();
+            result.id = Cookie.parse(SITE, "dvs_user_id=" + userId + "; Secure; HttpOnly");
+            result.password = Cookie.parse(SITE, "dvs_password=" + ByteString.encodeUtf8(password).md5().hex()
+                    + "; Secure; HttpOnly");
+            return result;
+        }
 
         static Cookies parse(NetworkResponse response) {
             Cookies result = new Cookies();
             if (response.allHeaders == null) return result;
             for (Header header : response.allHeaders) {
                 if (!"Set-Cookie".equalsIgnoreCase(header.getName())) continue;
+                result.hasSetCookie = true;
                 Cookie cookie = Cookie.parse(SITE, header.getValue());
                 if (cookie == null || !cookie.matches(SITE)) continue;
                 if ("dvs_user_id".equals(cookie.name())) result.id = cookie;
@@ -227,8 +276,11 @@ public final class SiteSession implements SharedPreferences.OnSharedPreferenceCh
                     || (password != null && (password.expiresAt() <= now || password.value().isEmpty()));
         }
 
-        String header() {
-            return id.name() + "=" + id.value() + "; " + password.name() + "=" + password.value();
+        Map<String, String> headers() {
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Cookie", id.name() + "=" + id.value() + "; " + password.name() + "=" + password.value());
+            headers.put("Cache-Control", "no-cache, no-store");
+            return headers;
         }
     }
 }
