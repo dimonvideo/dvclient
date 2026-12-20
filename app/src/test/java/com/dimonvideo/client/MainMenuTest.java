@@ -9,8 +9,10 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.os.Looper;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
@@ -53,6 +55,24 @@ public class MainMenuTest {
         AppController.getInstance().getExecutor().shutdownNow();
         AppController.getInstance().getDatabase().close();
         EventBus.getDefault().removeAllStickyEvents();
+    }
+
+    @Test
+    @org.robolectric.annotation.Config(sdk = {27, 30})
+    public void oldAndroidReceivesUnreadEventsWithoutRegisteringTheActivity() {
+        EventBus bus = EventBus.getDefault();
+        assertFalse(bus.isRegistered(activity.get()));
+        TextView badge = MainActivity.binding.appBarMain.fabBadge;
+        bus.post(new MessageEvent(null, null, null, "3", null, null));
+        assertEquals("3", badge.getText().toString());
+        assertEquals(View.VISIBLE, badge.getVisibility());
+
+        activity.pause().stop();
+        bus.postSticky(new MessageEvent(null, null, null, "0", null, null));
+        assertEquals("3", badge.getText().toString());
+        activity.restart().resume();
+        assertEquals(View.GONE, badge.getVisibility());
+        assertEquals("0", badge.getText().toString());
     }
 
     @Test
