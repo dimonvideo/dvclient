@@ -10,6 +10,11 @@ import com.dimonvideo.client.Config;
 
 public class GetRazdelName {
 
+    // До объединения с Обменником в настройках хранился номер, а в кэше — имя раздела.
+    public static boolean isLegacyAndroid(String section) {
+        return "11".equals(section) || "android".equals(section);
+    }
+
     // получение данных по номеру раздела
     public static String getRazdelName(String razdel, int op) {
 
@@ -23,7 +28,7 @@ public class GetRazdelName {
                 search_url = Config.GALLERY_SEARCH_URL;
                 key = Config.GALLERY_RAZDEL;
             }
-            if (razdel.equals("2") || razdel.equals("uploader")) {
+            if (razdel.equals("2") || razdel.equals("uploader") || isLegacyAndroid(razdel)) {
                 url = Config.UPLOADER_URL;
                 search_url = Config.UPLOADER_SEARCH_URL;
                 key = Config.UPLOADER_RAZDEL;
@@ -57,11 +62,6 @@ public class GetRazdelName {
                 url = Config.ARTICLES_URL;
                 search_url = Config.ARTICLES_SEARCH_URL;
                 key = Config.ARTICLES_RAZDEL;
-            }
-            if (razdel.equals("11") || razdel.equals("android")) {
-                url = Config.ANDROID_URL;
-                search_url = Config.ANDROID_SEARCH_URL;
-                key = Config.ANDROID_RAZDEL;
             }
             if (razdel.equals("14") || razdel.equals("tracker")) {
                 url = Config.TRACKER_URL;

@@ -92,6 +92,25 @@ public class MainActivityNavigationTest {
         }
     }
 
+    @Test
+    public void oldTaggedHostAndSearchOverlayAreReplacedTogether() {
+        Intent launch = new Intent(RuntimeEnvironment.getApplication(), LayoutHostActivity.class)
+                .putExtra("legacy-host", true).putExtra("legacy-tag", "main_nav_host");
+        ActivityController<LayoutHostActivity> activity =
+                Robolectric.buildActivity(LayoutHostActivity.class, launch).setup();
+        try {
+            activity.get().getSupportFragmentManager().beginTransaction()
+                    .add(R.id.nav_host_fragment, new RefreshFragment(), "search").commitNow();
+            activity.recreate();
+            FragmentManager fragments = activity.get().getSupportFragmentManager();
+            assertNull(fragments.findFragmentByTag("main_nav_host"));
+            assertNull(fragments.findFragmentByTag("search"));
+            assertSame(activity.get().navHost, fragments.findFragmentById(R.id.nav_host_fragment));
+        } finally {
+            activity.pause().stop().destroy();
+        }
+    }
+
     private void openRefresh(FragmentManager fragments) {
         fragments.beginTransaction()
                 .replace(R.id.nav_host_fragment, new RefreshFragment(), "refresh")
@@ -118,7 +137,8 @@ public class MainActivityNavigationTest {
             FragmentManager fragments = getSupportFragmentManager();
             if (savedInstanceState == null && getIntent().getBooleanExtra("legacy-host", false)) {
                 navHost = new NavHostFragment();
-                fragments.beginTransaction().add(R.id.nav_host_fragment, navHost)
+                fragments.beginTransaction().add(R.id.nav_host_fragment, navHost,
+                                getIntent().getStringExtra("legacy-tag"))
                         .setPrimaryNavigationFragment(navHost)
                         .commitNow();
             } else {

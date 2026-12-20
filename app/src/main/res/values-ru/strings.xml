@@ -17,7 +17,6 @@
     <string name="menu_news">Новости</string>
     <string name="menu_share_title">Поделится</string>
     <string name="menu_forum">Форум</string>
-    <string name="menu_android">Android</string>
     <string name="menu_fav">В избранное</string>
     <string name="Comments">Комментарии</string>
     <string name="no_more">Файлов больше нет</string>
@@ -75,7 +74,6 @@
     <string name="tab_topics">Новое</string>
     <string name="cats_text">Файлов:</string>
     <string name="uploader_pref_tab">Настройки Обменника</string>
-    <string name="android_pref_tab">Настройки раздела Андроид</string>
     <string name="muzon_pref_tab">Настройки раздела Музыка</string>
     <string name="vuploader_pref_tab">Настройки раздела Видео</string>
     <string name="books_pref_tab">Настройки Библиотеки</string>

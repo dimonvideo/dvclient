@@ -55,9 +55,7 @@
     <string name="tab_categories">Санаттар</string>
     <string name="tab_favorites">Таңдаулылар</string>
     <string name="cats_text">Файл саны:</string>
-    <string name="menu_android">Android</string>
     <string name="uploader_pref_tab">Файл алмасу баптаулары</string>
-    <string name="android_pref_tab">Android бөлімінің баптаулары</string>
     <string name="muzon_pref_tab">«Музыка» бөлімінің баптаулары</string>
     <string name="vuploader_pref_tab">«Бейне» бөлімінің баптаулары</string>
     <string name="books_pref_tab">Кітапхана баптаулары</string>

@@ -9,6 +9,7 @@ package com.dimonvideo.client.util.feed;
 import com.dimonvideo.client.Config;
 import com.dimonvideo.client.db.FeedEntity;
 import com.dimonvideo.client.model.Feed;
+import com.dimonvideo.client.util.GetRazdelName;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -35,6 +36,8 @@ public final class FeedCodec {
             feed.setTitle(requiredString(row, Config.TAG_TITLE));
             String section = requiredString(row, Config.TAG_RAZDEL);
             if (section.isEmpty()) throw new JSONException("Missing feed section");
+            // A cached mixed feed can still contain cards whose moderation and comment URLs are obsolete.
+            if (GetRazdelName.isLegacyAndroid(section)) continue;
             feed.setRazdel(section);
             String text = requiredString(row, Config.TAG_TEXT);
             String fullText = requiredString(row, Config.TAG_FULL_TEXT);
@@ -68,7 +71,8 @@ public final class FeedCodec {
         List<Feed> feeds = new ArrayList<>();
         if (entities == null) return feeds;
         for (FeedEntity entity : entities) {
-            if (entity == null || entity.lid < 0 || entity.razdel == null || entity.razdel.isEmpty()) continue;
+            if (entity == null || entity.lid < 0 || entity.razdel == null || entity.razdel.isEmpty()
+                    || GetRazdelName.isLegacyAndroid(entity.razdel)) continue;
             Feed feed = new Feed();
             feed.setId(entity.lid);
             feed.setPost_id(entity.lid);

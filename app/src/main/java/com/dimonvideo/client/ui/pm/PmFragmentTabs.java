@@ -18,7 +18,6 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
@@ -145,20 +144,14 @@ public class PmFragmentTabs extends Fragment {
         Toolbar toolbar = MainActivity.binding.appBarMain.toolbar;
         toolbar.setTitle(R.string.tab_pm);
 
-        SearchView searchView = toolbar.findViewById(R.id.action_search);
-        if (searchView != null) searchView.setVisibility(View.INVISIBLE);
-
         // прячем поиск и кнопку где не используется
         tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
                 int pos = tab.getPosition();
                 toolbar.setSubtitle(tabTiles.get(pos));
-                if (pos == 1) {
-                    if (searchView != null) searchView.setVisibility(View.VISIBLE);
-
-                } else {
-                    if (searchView != null) searchView.setVisibility(View.INVISIBLE);
+                if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) requireActivity()).setSearchVisible(pos == 1);
                 }
             }
 

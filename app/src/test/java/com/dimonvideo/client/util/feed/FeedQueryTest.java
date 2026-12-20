@@ -63,17 +63,29 @@ public class FeedQueryTest {
     /** Captures preference selections and gives equal sets equal requests regardless of insertion order. */
     @Test
     public void selectedCategoriesAreSortedAndCopied() {
-        Set<String> selections = new HashSet<>(Arrays.asList("soft", "games"));
-        FeedQuery query = query("11", 0, null, FeedQuery.LATEST, false, selections, null);
+        Set<String> selections = new HashSet<>(Arrays.asList("androidsoft", "androidgames"));
+        FeedQuery query = query("2", 0, null, FeedQuery.LATEST, false, selections, null);
         selections.clear();
-        String expected = Config.ANDROID_URL + "1&c=limit,10,games,soft";
+        String expected = Config.UPLOADER_URL + "1&c=limit,10,androidgames,androidsoft";
         assertEquals(expected, query.url(1));
-        assertEquals(query.scopeKey(), query("11", 0, null, FeedQuery.LATEST, false,
-                new HashSet<>(Arrays.asList("games", "soft")), null).scopeKey());
-        assertNotEquals(query.scopeKey(), query("11", 0, null, FeedQuery.LATEST,
-                false, Collections.singleton("games"), null).scopeKey());
-        assertEquals(Config.ANDROID_URL + "1&c=limit,10,all", query("11", 0, null,
+        assertEquals(query.scopeKey(), query("2", 0, null, FeedQuery.LATEST, false,
+                new HashSet<>(Arrays.asList("androidgames", "androidsoft")), null).scopeKey());
+        assertNotEquals(query.scopeKey(), query("2", 0, null, FeedQuery.LATEST,
+                false, Collections.singleton("androidgames"), null).scopeKey());
+        assertEquals(Config.UPLOADER_URL + "1&c=limit,10,all", query("2", 0, null,
                 FeedQuery.LATEST, false, Collections.emptySet(), null).url(1));
+    }
+
+    @Test
+    public void savedAndroidSectionUsesUploaderForFeedAndSearch() {
+        for (String legacy : Arrays.asList("11", "android")) {
+            FeedQuery feed = query(legacy, 0, null, FeedQuery.LATEST, false,
+                    Collections.singleton("android"), null);
+            assertEquals("uploader", feed.sectionKey());
+            assertEquals(Config.UPLOADER_URL + "1&c=limit,10,android", feed.url(1));
+            assertEquals(Config.UPLOADER_SEARCH_URL + "1&c=limit,10,all&story=test",
+                    query(legacy, 0, "test", FeedQuery.LATEST, false, null, null).url(1));
+        }
     }
 
     /** Includes the moderation selector only on the detailed tab and isolates its cache. */

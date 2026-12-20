@@ -19,7 +19,6 @@ public class Config {
     public static final String MUZON_RAZDEL = "muzon";
     public static final String BOOKS_RAZDEL = "books";
     public static final String ARTICLES_RAZDEL = "articles";
-    public static final String ANDROID_RAZDEL = "android";
     public static final String TRACKER_RAZDEL = "tracker";
     public static final String BLOG_RAZDEL = "blog";
     public static final String SUPLOADER_RAZDEL = "suploader";
@@ -45,8 +44,6 @@ public class Config {
     public static final String BOOKS_SEARCH_URL = READ_URL + "/dvclient.php?op=3&razdel="+BOOKS_RAZDEL+"&min=";
     public static final String ARTICLES_URL = READ_URL + "/dvclient.php?op=1&razdel="+ARTICLES_RAZDEL+"&min=";
     public static final String ARTICLES_SEARCH_URL = READ_URL + "/dvclient.php?op=3&razdel="+ARTICLES_RAZDEL+"&min=";
-    public static final String ANDROID_URL = READ_URL + "/dvclient.php?op=1&razdel="+ANDROID_RAZDEL+"&min=";
-    public static final String ANDROID_SEARCH_URL = READ_URL + "/dvclient.php?op=3&razdel="+ANDROID_RAZDEL+"&min=";
     public static final String TRACKER_URL = READ_URL + "/dvclient.php?op=1&razdel="+TRACKER_RAZDEL+"&min=";
     public static final String TRACKER_SEARCH_URL = READ_URL + "/dvclient.php?op=3&razdel="+TRACKER_RAZDEL+"&min=";
     public static final String BLOG_URL = READ_URL + "/dvclient.php?op=1&razdel="+BLOG_RAZDEL+"&min=";
@@ -112,7 +109,6 @@ public class Config {
 
     // Public store url
     public static final String GOOGLE_PLAY_URL = "https://play.google.com/store/apps/dev?id=6091758746633814135";
-    public static final String DIMONVIDEO_URL = "https://dimonvideo.ru/android/14/dimonvideo/0/0";
 
     public static final String GOOGLE_PLAY_RATE_URL = "https://play.google.com/store/apps/details?id=com.dimonvideo.client";
     public static final String SAMSUNG_RATE_URL = "https://galaxystore.samsung.com/detail/com.dimonvideo.client";

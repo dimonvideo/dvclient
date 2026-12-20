@@ -55,9 +55,7 @@
     <string name="tab_categories">Կատեգորիաներ</string>
     <string name="tab_favorites">Ընտրյալներ</string>
     <string name="cats_text">Ֆայլերի քանակը՝</string>
-    <string name="menu_android">Android</string>
     <string name="uploader_pref_tab">Ֆայլերի փոխանակման կարգավորումներ</string>
-    <string name="android_pref_tab">«Android» բաժնի կարգավորումներ</string>
     <string name="muzon_pref_tab">«Երաժշտություն» բաժնի կարգավորումներ</string>
     <string name="vuploader_pref_tab">«Տեսանյութեր» բաժնի կարգավորումներ</string>
     <string name="books_pref_tab">Գրադարանի կարգավորումներ</string>

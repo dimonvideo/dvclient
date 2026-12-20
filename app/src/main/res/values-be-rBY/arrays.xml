@@ -15,12 +15,6 @@
         <item>Гульні для Android</item>
         <item>Праграмы для Android</item>
     </string-array>
-    <string-array name="android_entries">
-        <item>Усе</item>
-        <item>Праграмы</item>
-        <item>Гульні</item>
-        <item>Тэмы і шпалеры</item>
-    </string-array>
     <string-array name="vuploader_entries">
         <item>Усе</item>
         <item>Фільмы</item>

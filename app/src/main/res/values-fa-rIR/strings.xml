@@ -55,9 +55,7 @@
     <string name="tab_categories">دسته‌ها</string>
     <string name="tab_favorites">علاقه‌مندی‌ها</string>
     <string name="cats_text">"تعداد فایل‌ها: "</string>
-    <string name="menu_android">اندروید</string>
     <string name="uploader_pref_tab">تنظیمات اشتراک فایل</string>
-    <string name="android_pref_tab">تنظیمات بخش اندروید</string>
     <string name="muzon_pref_tab">تنظیمات موسیقی</string>
     <string name="vuploader_pref_tab">تنظیمات ویدئو</string>
     <string name="books_pref_tab">تنظیمات کتابخانه</string>

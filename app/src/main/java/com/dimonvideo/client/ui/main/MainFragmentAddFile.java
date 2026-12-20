@@ -38,8 +38,6 @@ import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.SearchView;
-import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
@@ -268,9 +266,6 @@ public class MainFragmentAddFile extends Fragment {
         btnClose.setVisibility(View.INVISIBLE);
 
         imgBtn = binding.imgBtn;
-        Toolbar toolbar = MainActivity.binding.appBarMain.toolbar;
-        SearchView searchView = toolbar.findViewById(R.id.action_search);
-        searchView.setVisibility(View.INVISIBLE);
         title.requestFocus();
         imm = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         imm.showSoftInput(title, InputMethodManager.SHOW_IMPLICIT);

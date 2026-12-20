@@ -19,16 +19,14 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.dimonvideo.client.Config;
+import com.dimonvideo.client.MainActivity;
 import com.dimonvideo.client.R;
 import com.dimonvideo.client.adater.AdapterTabs;
 import com.dimonvideo.client.databinding.FragmentTabsBinding;
@@ -107,6 +105,8 @@ public class ForumFragment extends Fragment  {
         }
 
         // вкладки
+        tabTiles.clear();
+        tabIcons.clear();
         tabTiles.add(getString(R.string.tab_topics));
         tabIcons.add(R.drawable.baseline_home_24);
         tabTiles.add(getString(R.string.tab_forums));
@@ -158,12 +158,8 @@ public class ForumFragment extends Fragment  {
                 if (pos == 0) {
                     if (is_opros) opros.setVisibility(View.VISIBLE);
                 } else opros.setVisibility(View.GONE);
-                SearchView searchView = toolbar.findViewById(R.id.action_search);
-                if ((searchView != null) && (pos != 0)) {
-                    searchView.setVisibility(View.INVISIBLE);
-                }
-                if ((searchView != null) && (pos == 0)) {
-                    searchView.setVisibility(View.VISIBLE);
+                if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) requireActivity()).setSearchVisible(pos == 0);
                 }
             }
 
@@ -174,19 +170,9 @@ public class ForumFragment extends Fragment  {
 
             @Override
             public void onTabReselected(TabLayout.Tab tab) {
-                int pos = tab.getPosition();
-                if (pos == 0) {
-                    toolbar.setSubtitle(tabTiles.get(pos));
-                    Fragment fragment = new ForumFragment();
-                    Bundle bundle = new Bundle();
-                    fragment.setArguments(bundle);
-                    FragmentManager fragmentManager = requireActivity().getSupportFragmentManager();
-                    FragmentTransaction ft = fragmentManager.beginTransaction();
-                    ft.addToBackStack(fragment.toString());
-                    ft.replace(R.id.nav_host_fragment, fragment);
-                    ft.commit();
+                if (tab.getPosition() == 0 && navController != null) {
+                    MainActivity.refreshDestination(navController);
                 }
-
             }
         });
 

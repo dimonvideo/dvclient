@@ -55,9 +55,7 @@
     <string name="tab_categories">Категорії</string>
     <string name="tab_favorites">Обране</string>
     <string name="cats_text">Файлів:</string>
-    <string name="menu_android">Android</string>
     <string name="uploader_pref_tab">Налаштування файлообмінника</string>
-    <string name="android_pref_tab">Налаштування розділу «Android»</string>
     <string name="muzon_pref_tab">Налаштування розділу «Музика»</string>
     <string name="vuploader_pref_tab">Налаштування розділу «Відео»</string>
     <string name="books_pref_tab">Налаштування бібліотеки</string>

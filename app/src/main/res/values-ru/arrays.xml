@@ -50,21 +50,6 @@
         <item>androidsoft</item>
     </string-array>
 
-    <!-- Android Preference -->
-    <string-array name="android_entries">
-        <item>Все</item>
-        <item>Программы</item>
-        <item>Игры</item>
-        <item>Темы, обои</item>
-    </string-array>
-
-    <string-array name="android_values">
-        <item>all</item>
-        <item>soft</item>
-        <item>games</item>
-        <item>themes</item>
-    </string-array>
-
     <!-- vUploader Preference -->
     <string-array name="vuploader_entries">
         <item>Все</item>

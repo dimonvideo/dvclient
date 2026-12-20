@@ -50,6 +50,7 @@ public class AppController extends Application {
         super.onCreate();
         sInstance = this;
 
+        migrateSectionPreferences();
         applyTheme();
         PmDeletionQueue.resume(this);
     }
@@ -192,6 +193,17 @@ public class AppController extends Application {
         return sharedPrefs;
     }
 
+    /** Also runs after importing a backup created before the sections were merged. */
+    void migrateSectionPreferences() {
+        SharedPreferences prefs = getSharedPreferences();
+        boolean oldStart = GetRazdelName.isLegacyAndroid(mainRazdel());
+        if (!oldStart && !prefs.contains("dvc_android") && !prefs.contains("dvc_android_cat")) return;
+
+        SharedPreferences.Editor editor = prefs.edit().remove("dvc_android").remove("dvc_android_cat");
+        if (oldStart) editor.putString("dvc_main_razdel", "2");
+        editor.apply();
+    }
+
     /** Saves a preference without exposing credential or message values to logs. */
     public void putPreference(String key, Object value) {
         SharedPreferences.Editor editor = getSharedPreferences().edit();
@@ -289,9 +301,6 @@ public class AppController extends Application {
         return getSharedPreferences().getBoolean("dvc_uploader", true);
     }
 
-    public boolean isAndroid() {
-        return getSharedPreferences().getBoolean("dvc_android", false);
-    }
     public boolean isNewFiles() {
         return getSharedPreferences().getBoolean("dvc_new_files", false);
     }

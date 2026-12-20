@@ -20,11 +20,8 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.viewpager2.widget.ViewPager2;
@@ -210,9 +207,8 @@ public class MainFragment extends Fragment {
                 }
                 Toolbar toolbar = MainActivity.binding.appBarMain.toolbar;
                 toolbar.setSubtitle(tabTiles.get(pos));
-                SearchView searchView = toolbar.findViewById(R.id.action_search);
-                if (searchView != null) {
-                    searchView.setVisibility(pos == 0 ? View.VISIBLE : View.INVISIBLE);
+                if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) requireActivity()).setSearchVisible(pos == 0);
                 }
             }
 
@@ -222,17 +218,8 @@ public class MainFragment extends Fragment {
 
             @Override
             public void onTabReselected(TabLayout.Tab tab) {
-                int pos = tab.getPosition();
-                if (pos == 0) {
-                    Fragment fragment = new MainFragmentContent();
-                    fragment.setArguments(feedArguments(section, search, "latest", getString(R.string.tab_last)));
-                    FragmentManager fragmentManager = requireActivity().getSupportFragmentManager();
-                    FragmentTransaction ft = fragmentManager.beginTransaction();
-                    ft.addToBackStack(fragment.toString());
-                    ft.replace(R.id.container_frag, fragment);
-                    ft.commit();
-                    Toolbar toolbar = MainActivity.binding.appBarMain.toolbar;
-                    toolbar.setSubtitle("");
+                if (tab.getPosition() == 0 && navController != null) {
+                    MainActivity.refreshDestination(navController);
                 }
             }
         });

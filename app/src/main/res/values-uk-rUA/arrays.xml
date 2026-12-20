@@ -15,12 +15,6 @@
         <item>Ігри для Android</item>
         <item>Застосунки для Android</item>
     </string-array>
-    <string-array name="android_entries">
-        <item>Усі</item>
-        <item>Застосунки</item>
-        <item>Ігри</item>
-        <item>Теми та шпалери</item>
-    </string-array>
     <string-array name="vuploader_entries">
         <item>Усі</item>
         <item>Фільми</item>

@@ -47,8 +47,12 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavArgument;
+import androidx.navigation.NavBackStackEntry;
 import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
 import androidx.navigation.NavGraph;
+import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
@@ -58,12 +62,6 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.request.RequestOptions;
 import com.dimonvideo.client.databinding.ActivityMainBinding;
 import com.dimonvideo.client.db.AppDatabase;
-import com.dimonvideo.client.ui.forum.ForumFragmentTopics;
-import com.dimonvideo.client.ui.main.MainFragment;
-import com.dimonvideo.client.ui.main.MainFragmentAddFile;
-import com.dimonvideo.client.ui.main.MainFragmentContent;
-import com.dimonvideo.client.ui.pm.PmFragmentMembers;
-import com.dimonvideo.client.ui.pm.PmFragmentTabs;
 import com.dimonvideo.client.util.Analytics;
 import com.dimonvideo.client.util.AppController;
 import com.dimonvideo.client.util.ButtonsActions;
@@ -89,12 +87,15 @@ import java.util.Objects;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String MAIN_NAV_HOST_TAG = "main_nav_host";
+    // Older hosts can contain the removed Android destination or an activity-level search overlay.
+    private static final String MAIN_NAV_HOST_TAG = "main_nav_host_v2";
     public static ActivityResultLauncher<PickVisualMediaRequest> pickMedia;
     public static ActivityMainBinding binding;
     private ActivityResultLauncher<PickVisualMediaRequest> mediaPicker;
     private NavigationView navigationView;
     private NavController navController;
+    private MenuItem searchItem;
+    private boolean searchVisible;
     private TextView fab_badge;
     private BroadcastReceiver authReceiver;
     private final String[] permissions = {
@@ -105,7 +106,6 @@ public class MainActivity extends AppCompatActivity {
     private String pmPickerRequestId;
     private String pmPickerAccountKey;
     private PmAttachmentOwner pmAttachments;
-    private Fragment homeFrag;
     private AppBarConfiguration mAppBarConfiguration;
     private AppController controller;
     private ActivityResultLauncher<String[]> permissionLauncher;
@@ -147,10 +147,6 @@ public class MainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         SafeWindowInsets.apply(getWindow(), binding.getRoot());
 
-        if (!EventBus.getDefault().isRegistered(this)) {
-            EventBus.getDefault().register(this);
-        }
-
         final String main_razdel = controller.mainRazdel();
         final String image_url = controller.imageUrl();
         final String login_name = controller.userName(getString(R.string.nav_header_title));
@@ -159,7 +155,6 @@ public class MainActivity extends AppCompatActivity {
         final boolean is_pm_notify = controller.isPmNotify();
 
         final boolean is_uploader = controller.isUploader();
-        final boolean is_android = controller.isAndroid();
         final boolean is_vuploader = controller.isVuploader();
         final boolean is_news = controller.isUsernews();
         final boolean is_gallery = controller.isGallery();
@@ -199,32 +194,31 @@ public class MainActivity extends AppCompatActivity {
         mAppBarConfiguration = new AppBarConfiguration.Builder(
                 R.id.nav_home, R.id.nav_new, R.id.nav_forum, R.id.nav_news,
                 R.id.nav_vuploader, R.id.nav_muzon, R.id.nav_books, R.id.nav_uploader,
-                R.id.nav_android, R.id.nav_articles, R.id.nav_tracker, R.id.nav_blog, R.id.nav_suploader, R.id.nav_device)
+                R.id.nav_gallery, R.id.nav_articles, R.id.nav_tracker, R.id.nav_blog, R.id.nav_suploader, R.id.nav_device)
                 .setOpenableLayout(drawerLayout)
                 .build();
         navController = resolveMainNavHost(getSupportFragmentManager()).getNavController();
-        NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
-        NavigationUI.setupWithNavController(navigationView, navController);
-
-        navigationView.post(() -> {
-            NavGraph navGraph = navController.getNavInflater().inflate(R.navigation.mobile_navigation);
-            // выбор главного раздела
-            if (Integer.parseInt(main_razdel) == 10) navGraph.setStartDestination(R.id.nav_home);
-            if (Integer.parseInt(main_razdel) == 4) navGraph.setStartDestination(R.id.nav_news);
-            if (Integer.parseInt(main_razdel) == 1) navGraph.setStartDestination(R.id.nav_gallery);
-            if (Integer.parseInt(main_razdel) == 3) navGraph.setStartDestination(R.id.nav_vuploader);
-            if (Integer.parseInt(main_razdel) == 5) navGraph.setStartDestination(R.id.nav_muzon);
-            if (Integer.parseInt(main_razdel) == 6) navGraph.setStartDestination(R.id.nav_books);
-            if (Integer.parseInt(main_razdel) == 2) navGraph.setStartDestination(R.id.nav_uploader);
-            if (Integer.parseInt(main_razdel) == 11) navGraph.setStartDestination(R.id.nav_android);
-            if (Integer.parseInt(main_razdel) == 7) navGraph.setStartDestination(R.id.nav_articles);
-            if (Integer.parseInt(main_razdel) == 14) navGraph.setStartDestination(R.id.nav_tracker);
-            if (Integer.parseInt(main_razdel) == 15) navGraph.setStartDestination(R.id.nav_blog);
-            if (Integer.parseInt(main_razdel) == 16) navGraph.setStartDestination(R.id.nav_suploader);
-            if (Integer.parseInt(main_razdel) == 17) navGraph.setStartDestination(R.id.nav_device);
-            if (Integer.parseInt(main_razdel) == 18) navGraph.setStartDestination(R.id.nav_new);
-            navController.setGraph(navGraph);
+        if (navController.getCurrentDestination() == null) {
+            NavGraph graph = navController.getNavInflater().inflate(R.navigation.mobile_navigation);
+            for (NavDestination destination : graph) {
+                NavArgument section = destination.getArguments().get(Config.TAG_CATEGORY);
+                if (section != null && main_razdel.equals(section.getDefaultValue())
+                        && mAppBarConfiguration.getTopLevelDestinations().contains(destination.getId())) {
+                    graph.setStartDestination(destination.getId());
+                    break;
+                }
+            }
+            navController.setGraph(graph);
+        }
+        // Only navigation changes the active section. PM counters and uploads can arrive late.
+        navController.addOnDestinationChangedListener((nav, destination, args) -> {
+            razdel = args == null ? "10" : args.getString(Config.TAG_CATEGORY, "10");
+            setSearchVisible(destination.getId() != R.id.nav_add && destination.getId() != R.id.nav_pm);
         });
+        NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
+        // The drawer selects a section, not the last search or PM screen opened above it.
+        // NavHost still restores the active back stack when the activity is recreated.
+        NavigationUI.setupWithNavController(navigationView, navController, false);
 
         ImageView status = navigationView.getHeaderView(0).findViewById(R.id.status);
         status.setImageResource(R.drawable.ic_status_gray);
@@ -398,7 +392,6 @@ public class MainActivity extends AppCompatActivity {
 
         // скрываем пункты бокового меню
         if (!is_uploader) navigationView.getMenu().removeItem(R.id.nav_uploader);
-        if (!is_android) navigationView.getMenu().removeItem(R.id.nav_android);
         if (!is_news) navigationView.getMenu().removeItem(R.id.nav_news);
         if (!is_gallery) navigationView.getMenu().removeItem(R.id.nav_gallery);
         if (!is_vuploader) navigationView.getMenu().removeItem(R.id.nav_vuploader);
@@ -419,7 +412,7 @@ public class MainActivity extends AppCompatActivity {
 
         // открываем лс из уведомления
         Intent intent_pm = getIntent();
-        if (intent_pm != null) {
+        if (savedInstanceState == null && intent_pm != null) {
             String action = intent_pm.getStringExtra("action");
             Log.d(Config.TAG, "Main intent: " + action);
             if (action != null) {
@@ -434,7 +427,7 @@ public class MainActivity extends AppCompatActivity {
 
         // открываем раздел из dvadmin
         Intent intent_admin = getIntent();
-        if (intent_admin != null) {
+        if (savedInstanceState == null && intent_admin != null) {
             String action_admin = intent_admin.getStringExtra("action_admin");
             if (action_admin != null) {
                 if (action_admin.equalsIgnoreCase(Config.UPLOADER_RAZDEL))
@@ -612,14 +605,14 @@ public class MainActivity extends AppCompatActivity {
         shortcutManager.setDynamicShortcuts(shortcuts);
     }
 
-    /** Finds the host even when a search or refresh fragment also uses the container. */
+    /** Reuses the current host and clears obsolete navigation transactions from older versions. */
     static NavHostFragment resolveMainNavHost(FragmentManager fragments) {
         Fragment taggedHost = fragments.findFragmentByTag(MAIN_NAV_HOST_TAG);
         if (taggedHost instanceof NavHostFragment) {
             return (NavHostFragment) taggedHost;
         }
 
-        // Legacy activity back-stack entries can restore an untagged XML host over the new host.
+        // Pop legacy replacements before creating the new host so Back cannot reveal the old one.
         if (fragments.findFragmentById(R.id.nav_host_fragment) != null
                 && fragments.getBackStackEntryCount() > 0) {
             int oldestEntry = fragments.getBackStackEntryAt(0).getId();
@@ -646,7 +639,6 @@ public class MainActivity extends AppCompatActivity {
 
     // вызов личных сообщений по кнопке
     public void fabClick() {
-        razdel = "13";
         navigationView.post(() -> navController.navigate(R.id.nav_pm));
     }
 
@@ -679,7 +671,6 @@ public class MainActivity extends AppCompatActivity {
 
     @Subscribe(sticky = true, threadMode = ThreadMode.MAIN)
     public void onMessageEvent(MessageEvent event) {
-        razdel = event.razdel;
         String count_pm = event.count_pm;
         if (count_pm != null) {
             fab_badge.setVisibility(View.VISIBLE);
@@ -688,7 +679,12 @@ public class MainActivity extends AppCompatActivity {
         if (count_pm != null && count_pm.equals("0")) {
             fab_badge.setVisibility(View.GONE);
         }
-        Log.d("MainActivity", "Main activity razdel: " + razdel);
+    }
+
+    /** Restored fragments may select their tab before the toolbar menu is inflated. */
+    public void setSearchVisible(boolean visible) {
+        searchVisible = visible;
+        if (searchItem != null) searchItem.setVisible(visible);
     }
 
     @Override
@@ -697,7 +693,9 @@ public class MainActivity extends AppCompatActivity {
 
         // search
         SearchManager searchManager = (SearchManager) getSystemService(Context.SEARCH_SERVICE);
-        SearchView searchView = (SearchView) menu.findItem(R.id.action_search).getActionView();
+        searchItem = menu.findItem(R.id.action_search);
+        searchItem.setVisible(searchVisible);
+        SearchView searchView = (SearchView) searchItem.getActionView();
         if (searchView != null) {
             final EditText searchEditText = searchView.findViewById(R.id.search_src_text);
             searchEditText.setHint(getString(R.string.search));
@@ -709,28 +707,31 @@ public class MainActivity extends AppCompatActivity {
 
             searchEditText.setOnEditorActionListener((view, actionId, event) -> {
                 if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                    FragmentManager fragmentManager = getSupportFragmentManager();
-                    homeFrag = new MainFragmentContent();
-                    if (razdel.equals("8")) homeFrag = new ForumFragmentTopics();
-                    if (razdel.equals("13")) homeFrag = new PmFragmentMembers();
-                    if (razdel.equals("0")) homeFrag = new MainFragmentAddFile();
+                    int destination = R.id.nav_feed_results;
+                    if ("8".equals(razdel)) destination = R.id.nav_forum_results;
+                    if ("13".equals(razdel)) destination = R.id.nav_member_results;
 
                     Bundle bundle = new Bundle();
                     String story = searchEditText.getText().toString().trim();
-                    if (TextUtils.isEmpty(story)) story = null;
-                    bundle.putSerializable(Config.TAG_STORY, story);
+                    bundle.putString(Config.TAG_STORY, TextUtils.isEmpty(story) ? null : story);
                     bundle.putString(Config.TAG_CATEGORY, razdel);
-                    bundle.putString("feed_tab", "latest");
-                    homeFrag.setArguments(bundle);
-
-                    fragmentManager.beginTransaction()
-                            .add(R.id.nav_host_fragment, homeFrag)
-                            .commit();
+                    bundle.putString("feed_tab", FeedQuery.LATEST);
+                    navController.navigate(destination, bundle, new NavOptions.Builder()
+                            .setLaunchSingleTop(true).build());
+                    searchView.clearFocus();
                 }
                 return true;
             });
         }
         return true;
+    }
+
+    /** Recreate just the current destination, preserving its arguments and the drawer's host. */
+    public static void refreshDestination(NavController nav) {
+        NavBackStackEntry current = nav.getCurrentBackStackEntry();
+        if (current == null) return;
+        nav.navigate(current.getDestination().getId(), current.getArguments(),
+                new NavOptions.Builder().setLaunchSingleTop(true).build());
     }
 
     // menu
@@ -744,21 +745,7 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         if (id == R.id.action_refresh) {
-            FragmentManager fragmentManager = getSupportFragmentManager();
-            homeFrag = new MainFragment();
-            EventBus.getDefault().postSticky(new MessageEvent(razdel, null, null, null, null, null));
-            if (razdel != null) {
-                if (razdel.equals("8")) homeFrag = new ForumFragmentTopics();
-                if (razdel.equals("13")) homeFrag = new PmFragmentTabs();
-                if (razdel.equals("0")) homeFrag = new MainFragmentAddFile();
-            }
-            Bundle sectionArguments = new Bundle();
-            sectionArguments.putString(Config.TAG_CATEGORY, razdel);
-            homeFrag.setArguments(sectionArguments);
-            fragmentManager.beginTransaction()
-                    .replace(R.id.nav_host_fragment, homeFrag)
-                    .addToBackStack(null)
-                    .commit();
+            refreshDestination(navController);
             return true;
         }
         if (id == R.id.action_mark) {

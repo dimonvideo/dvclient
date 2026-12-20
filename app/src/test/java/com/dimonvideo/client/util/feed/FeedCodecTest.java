@@ -60,6 +60,19 @@ public class FeedCodecTest {
         assertEquals(2, feed.getStatus());
     }
 
+    @Test
+    public void cachedMixedFeedSkipsOnlyRetiredSectionCards() throws JSONException {
+        JSONArray page = new JSONArray().put(row().put("razdel", "android"))
+                .put(row().put("razdel", "uploader"));
+        List<Feed> items = FeedCodec.parse(page, false);
+        assertEquals(1, items.size());
+        assertEquals("uploader", items.get(0).getRazdel());
+
+        FeedEntity old = new FeedEntity();
+        old.razdel = "android";
+        assertTrue(FeedCodec.fromLegacy(Collections.singletonList(old), false).isEmpty());
+    }
+
     /** Presents the full HTML on the details tab without mutating the JSON saved for other modes. */
     @Test
     public void detailsOnlyChangeDisplayedText() throws JSONException {
