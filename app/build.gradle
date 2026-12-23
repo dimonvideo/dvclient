@@ -30,7 +30,7 @@ android {
         applicationId "com.dimonvideo.client"
         minSdkVersion 27
         targetSdkVersion 37
-        versionCode 300000090
+        versionCode 300000091
         versionName "5.2"
 
         buildConfigField("String", "BASE64_ENCODED_PUBLIC_KEY", "\"" + localProperties['base64EncodedPublicKey'] + "\"")
@@ -113,12 +113,12 @@ dependencies {
     annotationProcessor 'com.github.bumptech.glide:compiler:5.0.10'
 
     implementation 'org.greenrobot:eventbus:3.3.1'
-    implementation 'androidx.media3:media3-exoplayer:1.11.1'
-    implementation 'androidx.media3:media3-ui:1.11.1'
-    implementation 'androidx.media3:media3-exoplayer-hls:1.11.1'
-    implementation 'androidx.media3:media3-exoplayer-dash:1.11.1'
-    implementation 'androidx.media3:media3-exoplayer-smoothstreaming:1.11.1'
-    implementation 'androidx.media3:media3-exoplayer-rtsp:1.11.1'
+    implementation 'androidx.media3:media3-exoplayer:1.11.2'
+    implementation 'androidx.media3:media3-ui:1.11.2'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.11.2'
+    implementation 'androidx.media3:media3-exoplayer-dash:1.11.2'
+    implementation 'androidx.media3:media3-exoplayer-smoothstreaming:1.11.2'
+    implementation 'androidx.media3:media3-exoplayer-rtsp:1.11.2'
 
     // Room dependencies
     implementation 'androidx.room:room-runtime:2.8.5'
